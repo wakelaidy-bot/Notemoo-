@@ -3154,6 +3154,10 @@
             categories = res.categories;
             ensureDefaultCategories();
           }
+          if (res.targets && typeof res.targets === 'object') {
+            targets = res.targets;
+            safeSetStorage('driver_targets_v1', targets);
+          }
           safeSetStorage('driver_ledger_v1', transactions);
           safeSetStorage('driver_categories_v1', categories);
           renderAll();
