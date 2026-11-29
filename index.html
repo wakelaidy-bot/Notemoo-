@@ -1348,6 +1348,8 @@
   let targets = safeGetStorage('driver_targets_v1', { month: 60000, year: 800000 });
   let localUpdatedAt = Number(safeGetRaw('driver_ledger_updated_at_v1', '0')) || 0;
   let pendingCloudPush = safeGetRaw('driver_ledger_pending_push_v1', '0') === '1';
+  let deletedIds = safeGetStorage('driver_deleted_ids_v1', {});
+  let replaceAllOnNextPush = safeGetRaw('driver_replace_all_v1', '0') === '1';
   let lastSyncedClock = safeGetRaw('driver_ledger_last_sync_clock_v1', '');
 
   let currentYear = new Date().getFullYear();
@@ -1396,6 +1398,10 @@
     pendingCloudPush = true;
     safeSetStorage('driver_ledger_updated_at_v1', String(localUpdatedAt));
     safeSetStorage('driver_ledger_pending_push_v1', '1');
+  }
+
+  function pendingChangedSince(ts) {
+    return localUpdatedAt !== ts;
   }
 
   function clearLocalDirty() {
@@ -1560,11 +1566,48 @@
       else syncWithCloud();
     });
 
+    let lastAutoSync = Date.now();
+    const autoSync = () => {
+      if (Date.now() - lastAutoSync < 3000) return;
+      lastAutoSync = Date.now();
+      if (pendingCloudPush) saveDataToCloud();
+      else syncWithCloud();
+    };
     document.addEventListener('visibilitychange', () => {
-      if (!document.hidden && pendingCloudPush) {
-        saveDataToCloud();
-      }
+      if (!document.hidden) autoSync();
     });
+    window.addEventListener('pageshow', (e) => { if (e.persisted) autoSync(); });
+
+    setInterval(checkPendingWarning, 15000);
+    checkPendingWarning();
+  }
+
+  function checkPendingWarning() {
+    let since = Number(safeGetRaw('driver_pending_since_v1', '0')) || 0;
+    if (pendingCloudPush && !since) {
+      since = Date.now();
+      safeSetStorage('driver_pending_since_v1', String(since));
+    }
+    if (!pendingCloudPush && since) {
+      since = 0;
+      safeSetStorage('driver_pending_since_v1', '0');
+    }
+    let bar = document.getElementById('pendingWarnBar');
+    const show = pendingCloudPush && since && (Date.now() - since > 3 * 60 * 1000);
+    if (!show) {
+      if (bar) bar.style.display = 'none';
+      return;
+    }
+    if (!bar) {
+      bar = document.createElement('div');
+      bar.id = 'pendingWarnBar';
+      bar.style.cssText = 'position:fixed;left:12px;right:12px;top:calc(env(safe-area-inset-top,0px) + 8px);z-index:9999;background:#d93025;color:#fff;padding:12px 14px;border-radius:12px;font-size:15px;font-weight:600;box-shadow:0 4px 16px rgba(0,0,0,.4);text-align:center;';
+      bar.onclick = () => saveDataToCloud();
+      document.body.appendChild(bar);
+    }
+    const mins = Math.floor((Date.now() - since) / 60000);
+    bar.textContent = `⚠️ 已有 ${mins} 分鐘資料未上傳雲端，請確認網路後點此重試（先別用另一支手機記帳）`;
+    bar.style.display = 'block';
   }
 
   function handleAmountKeydown(e) {
@@ -2701,6 +2744,8 @@
   function deleteTx(id) {
     if (!confirm('確定要刪除這筆紀錄嗎？')) return;
     transactions = transactions.filter(t => t.id !== id);
+    deletedIds[String(id)] = Date.now();
+    safeSetStorage('driver_deleted_ids_v1', deletedIds);
     markLocalDirty();
     saveDataToCloud();
     renderAll();
@@ -2751,6 +2796,8 @@
         savePreImportSnapshot();
 
         transactions = importedRecords;
+        replaceAllOnNextPush = true;
+        safeSetStorage('driver_replace_all_v1', '1');
         if (parsed && !Array.isArray(parsed) && parsed.categories && typeof parsed.categories === 'object') {
           categories = parsed.categories;
           ensureDefaultCategories();
@@ -3012,7 +3059,7 @@
 
       if (res && res.success) {
         const remoteTs = computeRemoteTimestamp(res);
-        const localHasNewer = pendingCloudPush || (localUpdatedAt > 0 && localUpdatedAt > remoteTs);
+        const localHasNewer = pendingCloudPush;
 
         if (localHasNewer) {
           safeSetStorage('driver_ledger_v1', transactions);
@@ -3036,6 +3083,7 @@
           }
           clearLocalDirty();
           safeSetStorage('driver_ledger_v1', transactions);
+          checkPendingWarning();
           safeSetStorage('driver_categories_v1', categories);
           renderAll();
           setSyncLabel('已同步');
@@ -3070,17 +3118,22 @@
     safeSetStorage('driver_targets_v1', targets);
     setSyncLabel('上傳中...');
 
+    const sentDeleted = Object.assign({}, deletedIds);
+    const sentReplaceAll = replaceAllOnNextPush;
     const payload = {
       action: 'save',
       updatedAt: localUpdatedAt,
       data: {
         updatedAt: localUpdatedAt,
         records: transactions,
+        deleted: sentDeleted,
+        replaceAll: sentReplaceAll,
         categories: categories,
         targets: targets
       }
     };
 
+    const payloadTs = localUpdatedAt;
     fetch(API_URL, {
       method: 'POST',
       body: JSON.stringify(payload)
@@ -3088,8 +3141,30 @@
     .then(res => res.json())
     .then(res => {
       if (res && res.success) {
-        clearLocalDirty();
+        const changedMeanwhile = pendingChangedSince(payloadTs);
+        Object.keys(sentDeleted).forEach(k => { if (deletedIds[k] === sentDeleted[k]) delete deletedIds[k]; });
+        safeSetStorage('driver_deleted_ids_v1', deletedIds);
+        if (sentReplaceAll) {
+          replaceAllOnNextPush = false;
+          safeSetStorage('driver_replace_all_v1', '0');
+        }
+        if (Array.isArray(res.records) && !changedMeanwhile) {
+          transactions = res.records;
+          if (res.categories && Array.isArray(res.categories.income) && res.categories.income.length) {
+            categories = res.categories;
+            ensureDefaultCategories();
+          }
+          safeSetStorage('driver_ledger_v1', transactions);
+          safeSetStorage('driver_categories_v1', categories);
+          renderAll();
+        }
+        if (typeof res.updatedAt === 'number' && !changedMeanwhile) {
+          localUpdatedAt = res.updatedAt;
+          safeSetStorage('driver_ledger_updated_at_v1', String(localUpdatedAt));
+        }
+        if (!changedMeanwhile) clearLocalDirty();
         setSyncLabel('已同步');
+        checkPendingWarning();
       } else {
         setSyncLabel('待補傳');
       }
