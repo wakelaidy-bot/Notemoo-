@@ -215,11 +215,13 @@
     }
     .cal-grid {
       display: grid;
-      grid-template-columns: repeat(7, 1fr);
+      grid-template-columns: repeat(7, minmax(0, 1fr));
       gap: 4px;
     }
     .cal-cell {
-      min-height: 52px;
+      min-width: 0;
+      height: 56px;
+      overflow: hidden;
       border-radius: 12px;
       padding: 6px 2px;
       display: flex;
@@ -308,6 +310,28 @@
     .mini-copy-btn:active {
       opacity: 0.7;
     }
+    .shift-card {
+      background: linear-gradient(135deg, #1c1c1f 0%, #121214 100%);
+      border: 0.5px solid var(--border);
+      border-radius: 16px;
+      padding: 12px 14px;
+      margin-bottom: 8px;
+    }
+    .shift-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+    .shift-status { display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 600; color: var(--text); }
+    .shift-dot { width: 9px; height: 9px; border-radius: 50%; background: #636366; }
+    .shift-card.online .shift-dot { background: #30D158; box-shadow: 0 0 0 0 rgba(48,209,88,.6); animation: shiftPulse 1.6s infinite; }
+    @keyframes shiftPulse { 0% { box-shadow: 0 0 0 0 rgba(48,209,88,.6); } 70% { box-shadow: 0 0 0 8px rgba(48,209,88,0); } 100% { box-shadow: 0 0 0 0 rgba(48,209,88,0); } }
+    .shift-btn { border: none; border-radius: 999px; padding: 7px 18px; font-size: 14px; font-weight: 700; background: #30D158; color: #000; }
+    .shift-card.online .shift-btn { background: #FF453A; color: #fff; }
+    .shift-btn:disabled { opacity: .5; }
+    .shift-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; text-align: center; }
+    .shift-stats > div { background: rgba(255,255,255,.04); border-radius: 12px; padding: 8px 4px; display: flex; flex-direction: column; gap: 3px; }
+    .shift-label { font-size: 11px; color: var(--text-muted); }
+    .shift-stats strong { font-size: 16px; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--text); }
+    .shift-stats strong.shift-rate { color: #30D158; font-size: 18px; }
+    .shift-segs { margin-top: 8px; font-size: 11.5px; color: var(--text-muted); text-align: center; }
+    .shift-segs:empty { display: none; }
     .day-kpi-grid {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
@@ -1032,6 +1056,18 @@
           <span id="dayOrderCountText">當日單數: 0 筆</span>
           <button type="button" class="mini-copy-btn" id="copyDaySummaryBtn" onclick="copyDaySummary()">複製摘要</button>
         </div>
+      </div>
+      <div class="shift-card" id="shiftCard">
+        <div class="shift-top">
+          <div class="shift-status"><span class="shift-dot" id="shiftDot"></span><span id="shiftStatusText">離線中</span></div>
+          <button type="button" class="shift-btn" id="shiftBtn" onclick="toggleShift()">上線</button>
+        </div>
+        <div class="shift-stats">
+          <div><span class="shift-label">上線時數</span><strong id="shiftHours">0h 0m</strong></div>
+          <div><span class="shift-label">時薪</span><strong class="shift-rate" id="shiftRate">--</strong></div>
+          <div><span class="shift-label">本月時薪</span><strong id="shiftMonthRate">--</strong></div>
+        </div>
+        <div class="shift-segs" id="shiftSegs"></div>
       </div>
       <div class="day-kpi-grid">
         <div class="day-kpi-item">
@@ -2042,7 +2078,92 @@
     }
   }
 
+  let shifts = safeGetStorage('driver_shifts_v1', []);
+  let shiftTimer = null;
+
+  function fmtHM(ms) {
+    const m = Math.max(0, Math.floor(ms / 60000));
+    return `${Math.floor(m / 60)}h ${m % 60}m`;
+  }
+  function clockStr(ms) {
+    const d = new Date(ms);
+    return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+  }
+  function shiftMs(s) { return (s.end || Date.now()) - s.start; }
+  function dayRange(dateStr) {
+    const d0 = parseDateYMD(dateStr).getTime();
+    const d1 = new Date(d0); d1.setDate(d1.getDate() + 1);
+    return [d0, d1.getTime()];
+  }
+  function overlapMs(s, a, b) {
+    const st = Math.max(s.start, a), en = Math.min(s.end || Date.now(), b);
+    return Math.max(0, en - st);
+  }
+  function netIncomeOf(list) {
+    return list.filter(t => t.type === 'income').reduce((a, t) => a + (Number(t.amount) || 0), 0);
+  }
+
+  function renderShiftCard() {
+    const card = document.getElementById('shiftCard');
+    if (!card) return;
+    const open = shifts.find(s => !s.end);
+    card.classList.toggle('online', !!open);
+    document.getElementById('shiftStatusText').textContent = open ? `上線中 · ${clockStr(open.start)} 起` : '離線中';
+    document.getElementById('shiftBtn').textContent = open ? '下線' : '上線';
+
+    const [d0, d1] = dayRange(selectedDateStr);
+    const daySh = shifts.filter(s => overlapMs(s, d0, d1) > 0).sort((a, b) => a.start - b.start);
+    const dayMs = daySh.reduce((a, s) => a + overlapMs(s, d0, d1), 0);
+    const dayInc = netIncomeOf(transactions.filter(t => t.date === selectedDateStr));
+    document.getElementById('shiftHours').textContent = fmtHM(dayMs);
+    document.getElementById('shiftRate').textContent = dayMs >= 60000 ? `$${Math.round(dayInc / (dayMs / 3600000)).toLocaleString()}` : '--';
+
+    const prefix = selectedDateStr.slice(0, 7);
+    const [m0] = dayRange(prefix + '-01');
+    const mEnd = new Date(m0); mEnd.setMonth(mEnd.getMonth() + 1);
+    const m1 = mEnd.getTime();
+    const monMs = shifts.reduce((a, s) => a + overlapMs(s, m0, m1), 0);
+    const monDays = new Set();
+    shifts.forEach(s => {
+      for (let t = Math.max(s.start, m0); t < Math.min(s.end || Date.now(), m1); t += 3600000) monDays.add(formatDateYMD(new Date(t)));
+      const e = Math.min(s.end || Date.now(), m1) - 1;
+      if (e >= m0 && e >= s.start) monDays.add(formatDateYMD(new Date(e)));
+    });
+    const monInc = netIncomeOf(transactions.filter(t => monDays.has(t.date)));
+    document.getElementById('shiftMonthRate').textContent = monMs >= 60000 ? `$${Math.round(monInc / (monMs / 3600000)).toLocaleString()}` : '--';
+
+    document.getElementById('shiftSegs').textContent = daySh.map(s => {
+      const a = s.start < d0 ? '(前日)' + clockStr(s.start) : clockStr(s.start);
+      const b = !s.end ? '進行中' : (s.end >= d1 ? '(隔日)' + clockStr(s.end) : clockStr(s.end));
+      return `${a}–${b}`;
+    }).join('　');
+
+    if (open && !shiftTimer) shiftTimer = setInterval(renderShiftCard, 30000);
+    if (!open && shiftTimer) { clearInterval(shiftTimer); shiftTimer = null; }
+  }
+
+  function toggleShift() {
+    const btn = document.getElementById('shiftBtn');
+    btn.disabled = true;
+    const cb = 'clock_cb_' + Date.now();
+    const el = document.createElement('script');
+    const done = () => { btn.disabled = false; try { delete window[cb]; } catch (_) {} el.remove(); };
+    window[cb] = (res) => {
+      done();
+      if (res && res.success) {
+        if (navigator.vibrate) navigator.vibrate(30);
+        syncWithCloud();
+      } else {
+        alert('打卡失敗：' + (res && res.message || '請稍後再試'));
+      }
+    };
+    el.onerror = () => { done(); alert('打卡失敗，請確認網路'); };
+    el.src = `${API_URL}?action=clock&type=toggle&callback=${cb}&_=${Date.now()}`;
+    document.head.appendChild(el);
+  }
+
   function renderSelectedDayView() {
+    renderShiftCard();
     const dayList = transactions
       .filter(t => t.date === selectedDateStr)
       .sort((a, b) => b.id - a.id);
@@ -3060,6 +3181,7 @@
       if (res && res.success) {
         const remoteTs = computeRemoteTimestamp(res);
         const localHasNewer = pendingCloudPush;
+        if (localHasNewer && Array.isArray(res.shifts)) { shifts = res.shifts; safeSetStorage('driver_shifts_v1', shifts); }
 
         if (localHasNewer) {
           safeSetStorage('driver_ledger_v1', transactions);
@@ -3069,6 +3191,7 @@
           saveDataToCloud();
         } else {
           if (Array.isArray(res.records)) transactions = res.records;
+          if (Array.isArray(res.shifts)) { shifts = res.shifts; safeSetStorage('driver_shifts_v1', shifts); }
           if (res.categories && typeof res.categories === 'object') {
             categories = res.categories;
             ensureDefaultCategories();
