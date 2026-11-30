@@ -956,16 +956,37 @@
       font-weight: 600;
       white-space: nowrap;
       cursor: pointer;
+      transition: transform 0.08s ease, background 0.12s ease, border-color 0.12s ease, opacity 0.12s ease;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+    .quick-amt-btn:active,
+    .quick-amt-btn.pressed {
+      transform: scale(0.9);
+      background: #3A3A3C;
+      border-color: #5A5A5E;
     }
     .quick-amt-btn.undo {
       background: transparent;
       border: 0.5px solid #48484A;
       color: var(--text-muted);
     }
+    .quick-amt-btn.undo:active,
+    .quick-amt-btn.undo.pressed {
+      background: rgba(142, 142, 147, 0.18);
+      border-color: #636366;
+      color: var(--text);
+    }
     .quick-amt-btn.clear {
       background: rgba(255, 69, 58, 0.12);
       border: 0.5px solid rgba(255, 69, 58, 0.35);
       color: #FF453A;
+    }
+    .quick-amt-btn.clear:active,
+    .quick-amt-btn.clear.pressed {
+      background: rgba(255, 69, 58, 0.28);
+      border-color: #FF453A;
+      transform: scale(0.9);
     }
 
     .calc-mode-box { margin-bottom: 10px; }
@@ -1403,14 +1424,14 @@
     </div>
 
     <div class="quick-amount-bar">
-      <button type="button" class="quick-amt-btn" onclick="addQuickAmount(10)">+$10</button>
-      <button type="button" class="quick-amt-btn" onclick="addQuickAmount(50)">+$50</button>
-      <button type="button" class="quick-amt-btn" onclick="addQuickAmount(100)">+$100</button>
-      <button type="button" class="quick-amt-btn" onclick="addQuickAmount(300)">+$300</button>
-      <button type="button" class="quick-amt-btn" onclick="addQuickAmount(500)">+$500</button>
-      <button type="button" class="quick-amt-btn" onclick="addQuickAmount(1000)">+$1,000</button>
-      <button type="button" class="quick-amt-btn undo" id="undoQuickAmtBtn" onclick="undoQuickAmount()">退回</button>
-      <button type="button" class="quick-amt-btn clear" onclick="clearAmount()">清除</button>
+      <button type="button" class="quick-amt-btn" onclick="addQuickAmount(10, this)">+$10</button>
+      <button type="button" class="quick-amt-btn" onclick="addQuickAmount(50, this)">+$50</button>
+      <button type="button" class="quick-amt-btn" onclick="addQuickAmount(100, this)">+$100</button>
+      <button type="button" class="quick-amt-btn" onclick="addQuickAmount(300, this)">+$300</button>
+      <button type="button" class="quick-amt-btn" onclick="addQuickAmount(500, this)">+$500</button>
+      <button type="button" class="quick-amt-btn" onclick="addQuickAmount(1000, this)">+$1,000</button>
+      <button type="button" class="quick-amt-btn undo" id="undoQuickAmtBtn" onclick="undoQuickAmount(this)">退回</button>
+      <button type="button" class="quick-amt-btn clear" onclick="clearAmount(this)">清除</button>
     </div>
 
     <div class="calc-mode-box" id="calcModeBox">
@@ -3004,7 +3025,14 @@
     } catch (_) {}
   }
 
-  function addQuickAmount(addVal) {
+  function flashQuickBtn(el) {
+    if (!el) return;
+    el.classList.add('pressed');
+    setTimeout(() => el.classList.remove('pressed'), 120);
+    lightVibrate(12);
+  }
+
+  function addQuickAmount(addVal, btn) {
     const input = document.getElementById('inputAmount');
     const cur = parseFloat(input.value);
     const base = Number.isFinite(cur) && cur > 0 ? cur : 0;
@@ -3013,10 +3041,10 @@
     quickAmountHistory.push(step);
     input.value = String(nextVal);
     updateCalcPreview();
-    lightVibrate(12);
+    flashQuickBtn(btn || (typeof event !== 'undefined' ? event.currentTarget : null));
   }
 
-  function undoQuickAmount() {
+  function undoQuickAmount(btn) {
     if (quickAmountHistory.length === 0) return;
     const lastStep = quickAmountHistory.pop();
     const input = document.getElementById('inputAmount');
@@ -3025,15 +3053,15 @@
     const nextVal = Math.max(0, Math.round((base - lastStep) * 100) / 100);
     input.value = nextVal > 0 ? String(nextVal) : '';
     updateCalcPreview();
-    lightVibrate(16);
+    flashQuickBtn(btn || (typeof event !== 'undefined' ? event.currentTarget : null));
   }
 
-  function clearAmount() {
+  function clearAmount(btn) {
     const input = document.getElementById('inputAmount');
     input.value = '';
     quickAmountHistory = [];
     updateCalcPreview();
-    lightVibrate(20);
+    flashQuickBtn(btn || (typeof event !== 'undefined' ? event.currentTarget : null));
   }
 
   function getActiveFixedReturn() {
