@@ -957,6 +957,16 @@
       white-space: nowrap;
       cursor: pointer;
     }
+    .quick-amt-btn.undo {
+      background: transparent;
+      border: 0.5px solid #48484A;
+      color: var(--text-muted);
+    }
+    .quick-amt-btn.clear {
+      background: rgba(255, 69, 58, 0.12);
+      border: 0.5px solid rgba(255, 69, 58, 0.35);
+      color: #FF453A;
+    }
 
     .calc-mode-box { margin-bottom: 10px; }
     .calc-options {
@@ -1394,14 +1404,13 @@
 
     <div class="quick-amount-bar">
       <button type="button" class="quick-amt-btn" onclick="addQuickAmount(10)">+$10</button>
+      <button type="button" class="quick-amt-btn" onclick="addQuickAmount(50)">+$50</button>
       <button type="button" class="quick-amt-btn" onclick="addQuickAmount(100)">+$100</button>
-      <button type="button" class="quick-amt-btn" onclick="addQuickAmount(150)">+$150</button>
-      <button type="button" class="quick-amt-btn" onclick="addQuickAmount(200)">+$200</button>
       <button type="button" class="quick-amt-btn" onclick="addQuickAmount(300)">+$300</button>
       <button type="button" class="quick-amt-btn" onclick="addQuickAmount(500)">+$500</button>
       <button type="button" class="quick-amt-btn" onclick="addQuickAmount(1000)">+$1,000</button>
-      <button type="button" class="quick-amt-btn" id="undoQuickAmtBtn" onclick="undoQuickAmount()">退回</button>
-      <button type="button" class="quick-amt-btn" onclick="clearAmount()">清除</button>
+      <button type="button" class="quick-amt-btn undo" id="undoQuickAmtBtn" onclick="undoQuickAmount()">退回</button>
+      <button type="button" class="quick-amt-btn clear" onclick="clearAmount()">清除</button>
     </div>
 
     <div class="calc-mode-box" id="calcModeBox">
@@ -2989,6 +2998,12 @@
     renderChart(getFilteredTransactions());
   }
 
+  function lightVibrate(ms = 14) {
+    try {
+      if (navigator.vibrate) navigator.vibrate(ms);
+    } catch (_) {}
+  }
+
   function addQuickAmount(addVal) {
     const input = document.getElementById('inputAmount');
     const cur = parseFloat(input.value);
@@ -2998,6 +3013,7 @@
     quickAmountHistory.push(step);
     input.value = String(nextVal);
     updateCalcPreview();
+    lightVibrate(12);
   }
 
   function undoQuickAmount() {
@@ -3009,6 +3025,7 @@
     const nextVal = Math.max(0, Math.round((base - lastStep) * 100) / 100);
     input.value = nextVal > 0 ? String(nextVal) : '';
     updateCalcPreview();
+    lightVibrate(16);
   }
 
   function clearAmount() {
@@ -3016,6 +3033,7 @@
     input.value = '';
     quickAmountHistory = [];
     updateCalcPreview();
+    lightVibrate(20);
   }
 
   function getActiveFixedReturn() {
