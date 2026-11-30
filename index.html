@@ -181,6 +181,7 @@
       font-size: 12px;
       color: var(--text-muted);
     }
+    .cal-badge-inc.neg { background: rgba(255,69,58,.18); color: #FF453A; }
     .cal-legend {
       display: flex;
       align-items: center;
@@ -540,6 +541,33 @@
       gap: 8px;
     }
 
+    .work-card {
+      background: linear-gradient(140deg, #0f2a1a 0%, #141416 65%);
+      border: 0.5px solid rgba(48,209,88,.35);
+      border-radius: 20px;
+      padding: 16px;
+      margin-bottom: 16px;
+    }
+    .work-head { display: flex; justify-content: space-between; align-items: center; font-size: 14px; font-weight: 600; margin-bottom: 10px; }
+    .work-head small { color: var(--text-muted); font-weight: 500; font-size: 12px; }
+    .work-hero { display: flex; align-items: center; gap: 12px; }
+    .work-hero > div:first-child { flex: 1; }
+    .work-hero-label { font-size: 12px; color: var(--text-muted); }
+    .work-hero-val { font-size: 34px; font-weight: 800; color: #30D158; font-variant-numeric: tabular-nums; letter-spacing: -1px; }
+    .work-hero-val small { font-size: 14px; font-weight: 600; color: var(--text-muted); margin-left: 2px; }
+    .work-hero-side { display: flex; flex-direction: column; gap: 6px; min-width: 120px; }
+    .work-hero-side > div { display: flex; justify-content: space-between; gap: 10px; font-size: 12px; background: rgba(255,255,255,.05); border-radius: 8px; padding: 5px 8px; }
+    .work-hero-side span { color: var(--text-muted); }
+    .work-hero-side strong { font-variant-numeric: tabular-nums; }
+    .work-note { font-size: 10.5px; color: var(--text-muted); margin-top: 10px; }
+    .weekly-toggle { display: flex; justify-content: space-between; align-items: center; cursor: pointer; }
+    .weekly-toggle-title { font-size: 15px; font-weight: 600; }
+    .weekly-toggle-sub { font-size: 12px; color: var(--text-muted); margin-top: 3px; font-variant-numeric: tabular-nums; }
+    .weekly-chev { font-size: 22px; color: var(--text-muted); transition: transform .2s; transform: rotate(90deg); }
+    .weekly-card.collapsed .weekly-chev { transform: rotate(0deg); }
+    .weekly-card.collapsed .weekly-body { display: none; }
+    .weekly-card.collapsed { padding: 14px 18px; }
+    .weekly-body { margin-top: 14px; }
     .weekly-nav-bar {
       display: flex;
       justify-content: space-between;
@@ -1066,7 +1094,7 @@
     <div class="calendar-card">
       <div class="cal-toolbar">
         <div class="cal-legend">
-          <span class="cal-legend-item"><span class="cal-badge-inc" style="padding:1px 4px;width:auto;">$</span>收入</span>
+          <span class="cal-legend-item"><span class="cal-badge-inc" style="padding:1px 4px;width:auto;">$</span>日淨額</span>
           <span class="cal-legend-item"><span class="cal-exp-dot"></span>有支出</span>
         </div>
         <button type="button" class="header-btn" style="padding:3px 9px; font-size:11px;" onclick="jumpToToday()">今天</button>
@@ -1096,7 +1124,6 @@
           </div>
           <div class="shift-mini"><span>時數</span><strong id="shiftHours">0h 0m</strong></div>
           <div class="shift-mini"><span>時薪</span><strong class="shift-rate" id="shiftRate">--</strong></div>
-          <div class="shift-mini"><span>月時薪</span><strong id="shiftMonthRate">--</strong></div>
           <button type="button" class="shift-btn" id="shiftBtn" onclick="toggleShift()">上線</button>
         </div>
       </div>
@@ -1169,9 +1196,36 @@
       </div>
     </div>
 
-    <div class="chart-card">
+    <div class="work-card">
+      <div class="work-head">
+        <span>⏱️ 本月工時效率</span>
+        <small id="workMonthLabel">--</small>
+      </div>
+      <div class="work-hero">
+        <div>
+          <div class="work-hero-label">平均時薪</div>
+          <div class="work-hero-val" id="workMonthRate">--</div>
+        </div>
+        <div class="work-hero-side">
+          <div><span>總上線</span><strong id="workMonthHours">0h 0m</strong></div>
+          <div><span>上線天數</span><strong id="workMonthDays">0 天</strong></div>
+          <div><span>日均上線</span><strong id="workDayAvg">--</strong></div>
+        </div>
+      </div>
+      <div class="work-note" id="workNote">以有上線紀錄的日子之收入計算</div>
+    </div>
+
+    <div class="chart-card weekly-card collapsed" id="weeklyCard">
+      <div class="weekly-toggle" onclick="toggleWeeklyCard()">
+        <div>
+          <div class="weekly-toggle-title">📅 每週營收</div>
+          <div class="weekly-toggle-sub" id="weeklyToggleSub">點擊展開查看週一～週日明細</div>
+        </div>
+        <span class="weekly-chev">›</span>
+      </div>
+      <div class="weekly-body">
       <div class="weekly-nav-bar">
-        <span style="font-size:14px; font-weight:600;">📅 週區間總覽（週一～週日）</span>
+        <span style="font-size:13px; color:var(--text-muted);">選擇週次</span>
         <div style="display:flex; align-items:center; gap:6px;">
           <button class="month-btn" style="width:24px; height:24px; font-size:12px;" onclick="changeWeek(-1)">‹</button>
           <span class="weekly-range-label" id="weeklyRangeLabel">--</span>
@@ -1189,6 +1243,7 @@
       </div>
       <div class="weekly-days-row" id="weeklyDaysRow"></div>
       <div id="weeklyBreakdownList"></div>
+      </div>
     </div>
 
     <div class="chart-card">
@@ -1940,6 +1995,9 @@
     const weekNetIncome = Math.max(0, weekTotalInc - weekTipTotal);
 
     document.getElementById('weeklyTotalAmount').textContent = `$${weekTotalInc.toLocaleString()}`;
+    const wsub = document.getElementById('weeklyToggleSub');
+    const wrl = document.getElementById('weeklyRangeLabel');
+    if (wsub) wsub.textContent = `${wrl ? wrl.textContent + '　' : ''}週營收 $${weekTotalInc.toLocaleString()}`;
     document.getElementById('weeklyPeakNote').textContent = `本週單日最高：${peakVal > 0 ? peakLabel : '尚無收入'} · 共 ${weekOrderCount} 單`;
 
     document.getElementById('weeklyDaysRow').innerHTML = dayMeta.map(m => `
@@ -2025,16 +2083,24 @@
     });
   }
 
+  function fmtCalAmt(n) {
+    const a = Math.abs(n), sign = n < 0 ? '-' : '';
+    if (a >= 100000) return sign + (a / 10000).toFixed(a >= 1000000 ? 0 : 1).replace(/\.0$/, '') + '萬';
+    return sign + a.toLocaleString();
+  }
+
   function renderCalendar() {
     const grid = document.getElementById('calendarGrid');
     const dailyStats = {};
 
     transactions.forEach(t => {
       if (!t.date) return;
-      if (!dailyStats[t.date]) dailyStats[t.date] = { inc: 0, hasExp: false };
+      if (!dailyStats[t.date]) dailyStats[t.date] = { inc: 0, exp: 0, any: false, hasExp: false };
+      dailyStats[t.date].any = true;
       if (t.type === 'income') {
         dailyStats[t.date].inc += t.amount;
       } else if (t.type === 'expense' && (t.amount || 0) > 0) {
+        dailyStats[t.date].exp += t.amount;
         dailyStats[t.date].hasExp = true;
       }
     });
@@ -2055,7 +2121,8 @@
       const isWeekend = dayOfWeek === 0 || dayOfWeek === 6;
 
       const stat = dailyStats[cellDateStr];
-      const incHtml = stat && stat.inc > 0 ? `<div class="cal-badge-inc">${Math.round(stat.inc).toLocaleString()}</div>` : '';
+      const calNet = stat ? Math.round(stat.inc - stat.exp) : 0;
+      const incHtml = stat && stat.any && calNet !== 0 ? `<div class="cal-badge-inc${calNet < 0 ? ' neg' : ''}">${fmtCalAmt(calNet)}</div>` : '';
       const expDotHtml = stat && stat.hasExp ? `<span class="cal-exp-dot" title="當日有支出"></span>` : '';
 
       html += `
@@ -2170,7 +2237,7 @@
     document.getElementById('shiftHours').textContent = fmtHM(dayMs);
     document.getElementById('shiftRate').textContent = dayMs >= 60000 ? `$${Math.round(dayInc / (dayMs / 3600000)).toLocaleString()}` : '--';
 
-    const prefix = selectedDateStr.slice(0, 7);
+    const prefix = `${currentYear}-${String(currentMonth + 1).padStart(2, '0')}`;
     const [m0] = dayRange(prefix + '-01');
     const mEnd = new Date(m0); mEnd.setMonth(mEnd.getMonth() + 1);
     const m1 = mEnd.getTime();
@@ -2182,7 +2249,7 @@
       if (e >= m0 && e >= s.start) monDays.add(formatDateYMD(new Date(e)));
     });
     const monInc = netIncomeOf(transactions.filter(t => monDays.has(t.date)));
-    document.getElementById('shiftMonthRate').textContent = monMs >= 60000 ? `$${Math.round(monInc / (monMs / 3600000)).toLocaleString()}` : '--';
+    renderWorkStats(monMs, monInc, monDays);
 
     document.getElementById('shiftSegs').textContent = daySh.length ? `${daySh.length} 段 · 管理時段 ›` : '管理時段 ›';
     if (document.getElementById('shiftModalBackdrop').classList.contains('open')) renderShiftList();
@@ -2290,6 +2357,23 @@
   function deleteShift(id) {
     if (!confirm('確定刪除這段時段嗎？')) return;
     postShift({ op: 'delete', id });
+  }
+
+  function renderWorkStats(monMs, monInc, monDays) {
+    const el = document.getElementById('workMonthRate');
+    if (!el) return;
+    const days = monDays.size;
+    document.getElementById('workMonthLabel').textContent = `${currentYear}年${currentMonth + 1}月`;
+    el.innerHTML = monMs >= 60000 ? `$${Math.round(monInc / (monMs / 3600000)).toLocaleString()}<small>/時</small>` : '--';
+    document.getElementById('workMonthHours').textContent = fmtHM(monMs);
+    document.getElementById('workMonthDays').textContent = `${days} 天`;
+    document.getElementById('workDayAvg').textContent = days ? fmtHM(monMs / days) : '--';
+  }
+
+  function toggleWeeklyCard() {
+    const c = document.getElementById('weeklyCard');
+    c.classList.toggle('collapsed');
+    if (!c.classList.contains('collapsed') && typeof renderWeeklyOverview === 'function') renderWeeklyOverview();
   }
 
   function renderSelectedDayView() {
