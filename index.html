@@ -541,6 +541,28 @@
       gap: 8px;
     }
 
+    .fold-head { display: flex; justify-content: space-between; align-items: center; cursor: pointer; margin-bottom: 0 !important; }
+    .fold-right { display: flex; align-items: center; gap: 8px; }
+    .fold-right b { color: #30D158; font-variant-numeric: tabular-nums; }
+    .fold-chev { font-size: 22px; color: var(--text-muted); transition: transform .2s; transform: rotate(90deg); display: inline-block; }
+    .fold.collapsed .fold-chev { transform: rotate(0deg); }
+    .fold.collapsed .fold-body { display: none; }
+    .fold .fold-body { margin-top: 12px; }
+    .fold.collapsed { padding-top: 14px; padding-bottom: 14px; }
+    .chart-type-seg { display: flex; background: var(--card-elevated); border-radius: 10px; padding: 3px; margin-bottom: 12px; }
+    .chart-type-seg button { flex: 1; border: none; background: none; color: var(--text-muted); font-size: 13px; font-weight: 600; padding: 7px; border-radius: 8px; }
+    .chart-type-seg button.on { background: #3A3A3C; color: var(--text); }
+    .ret-wrap { margin-top: 18px; padding-top: 14px; border-top: 1px dashed var(--border); }
+    .ret-title { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 4px; }
+    .ret-title b { font-size: 14px; color: var(--deduct); }
+    .ret-title strong { font-size: 18px; color: var(--deduct); font-variant-numeric: tabular-nums; }
+    .ret-sub { font-size: 11px; color: var(--text-muted); margin-bottom: 10px; }
+    .ret-item { margin-bottom: 10px; }
+    .ret-row { display: flex; justify-content: space-between; font-size: 13.5px; margin-bottom: 4px; }
+    .ret-row small { color: var(--text-muted); font-size: 11px; margin-left: 4px; }
+    .ret-row strong { font-variant-numeric: tabular-nums; }
+    .ret-bar { height: 6px; background: var(--border); border-radius: 3px; overflow: hidden; }
+    .ret-bar i { display: block; height: 100%; background: var(--deduct); border-radius: 3px; }
     .work-card {
       background: linear-gradient(140deg, #0f2a1a 0%, #141416 65%);
       border: 0.5px solid rgba(48,209,88,.35);
@@ -1171,15 +1193,15 @@
 
       <div class="sub-metrics">
         <div class="metric-box">
-          <span id="incomeTitleLabel">營收 / 收入</span>
+          <span id="incomeTitleLabel">實收</span>
           <strong class="inc-color" id="totalIncome">$0</strong>
         </div>
         <div class="metric-box">
-          <span id="expenseTitleLabel">營運成本 / 支出</span>
+          <span id="expenseTitleLabel">營運支出</span>
           <strong class="exp-color" id="totalExpense">$0</strong>
         </div>
         <div class="metric-box">
-          <span>回金總金額</span>
+          <span>回金合計</span>
           <strong class="deduct-color" id="totalDeduction">$0</strong>
         </div>
       </div>
@@ -1196,11 +1218,12 @@
       </div>
     </div>
 
-    <div class="work-card">
-      <div class="work-head">
-        <span>⏱️ 本月工時效率</span>
-        <small id="workMonthLabel">--</small>
+    <div class="work-card fold collapsed" id="workCard">
+      <div class="work-head fold-head" onclick="toggleFold('workCard')">
+        <span>⏱️ 工時效率 <small id="workMonthLabel">--</small></span>
+        <span class="fold-right"><b id="workFoldRate">--</b><span class="fold-chev">›</span></span>
       </div>
+      <div class="fold-body">
       <div class="work-hero">
         <div>
           <div class="work-hero-label">平均時薪</div>
@@ -1212,7 +1235,8 @@
           <div><span>日均上線</span><strong id="workDayAvg">--</strong></div>
         </div>
       </div>
-      <div class="work-note" id="workNote">以有上線紀錄的日子之收入計算</div>
+      <div class="work-note" id="workNote">平均時薪 = 有上線紀錄那幾天的實收 ÷ 上線時數</div>
+      </div>
     </div>
 
     <div class="chart-card weekly-card collapsed" id="weeklyCard">
@@ -1246,16 +1270,18 @@
       </div>
     </div>
 
-    <div class="chart-card">
-      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
-        <span style="font-size:14px; font-weight:600;" id="chartTitle">收入圓環圖與統計</span>
-        <button class="header-btn" onclick="toggleChartType()" id="chartToggleBtn">切換支出統計</button>
+    <div class="chart-card fold collapsed" id="catChartCard">
+      <div class="fold-head" onclick="toggleFold('catChartCard')">
+        <span style="font-size:15px; font-weight:600;" id="chartTitle">🍩 收入分類統計</span>
+        <span class="fold-right"><span class="fold-chev">›</span></span>
       </div>
-      
-      <div id="expenseChartSubToggle" style="display:none; gap:6px; margin-bottom:12px;">
-        <button class="header-btn" id="expSubAllBtn" style="font-size:11px; padding:4px 10px; background:var(--accent); color:#fff;" onclick="setExpenseViewMode('all')">全部支出</button>
-        <button class="header-btn" id="expSubOpBtn" style="font-size:11px; padding:4px 10px;" onclick="setExpenseViewMode('op')">純營運成本(不含回金)</button>
+      <div class="fold-body">
+      <div class="chart-type-seg">
+        <button type="button" id="segInc" class="on" onclick="if(chartMode!=='income')toggleChartType()">收入</button>
+        <button type="button" id="segExp" onclick="if(chartMode!=='expense')toggleChartType()">營運支出 ＋ 回金</button>
       </div>
+      <span id="chartToggleBtn" style="display:none;"></span>
+      <div id="expenseChartSubToggle" style="display:none;"></div>
 
       <div class="chart-wrapper">
         <canvas id="categoryChart"></canvas>
@@ -1268,6 +1294,9 @@
       <div id="rankCardList" class="rank-card-list"></div>
       <div id="categoryBreakdown" style="margin-top: 10px;"></div>
       <div id="categoryDrilldown"></div>
+      </div>
+    </div>
+    <div class="chart-card" style="padding:14px 18px;">
 
       <div class="backup-bar">
         <span class="backup-title">本地備份 / 還原</span>
@@ -1500,7 +1529,7 @@
   let selectedDateStr = formatDateYMD(new Date());
   let weekAnchorDate = parseDateYMD(selectedDateStr);
   let viewMode = 'month';
-  let expenseViewMode = 'all';
+  let expenseViewMode = 'op';
 
   let currentTxType = 'income';
   let selectedCategory = (categories.income && categories.income[0] && categories.income[0].id) || 'fare';
@@ -1772,15 +1801,15 @@
     if (viewMode === 'month') {
       document.getElementById('currentPeriodLabel').textContent = `${currentYear}年 ${currentMonth + 1}月`;
       document.getElementById('netProfitLabel').textContent = '本月淨利結餘';
-      document.getElementById('incomeTitleLabel').textContent = '營收 / 收入';
-      document.getElementById('expenseTitleLabel').textContent = '營運成本 / 支出';
+      document.getElementById('incomeTitleLabel').textContent = '實收';
+      document.getElementById('expenseTitleLabel').textContent = '營運支出';
       document.getElementById('countLabel').textContent = '日單均價';
       document.getElementById('viewModeBadge').textContent = '月份模式';
     } else {
       document.getElementById('currentPeriodLabel').textContent = `${currentYear}年度`;
       document.getElementById('netProfitLabel').textContent = '年度淨利結餘';
-      document.getElementById('incomeTitleLabel').textContent = '年度總收入';
-      document.getElementById('expenseTitleLabel').textContent = '年度總支出';
+      document.getElementById('incomeTitleLabel').textContent = '年度實收';
+      document.getElementById('expenseTitleLabel').textContent = '年度營運支出';
       document.getElementById('countLabel').textContent = '單均價';
       document.getElementById('viewModeBadge').textContent = '年度模式';
     }
@@ -1888,7 +1917,7 @@
     renderSelectedDayView();
 
     const periodList = getFilteredTransactions();
-    let inc = 0, exp = 0, totalDeduction = 0;
+    let inc = 0, exp = 0, opExp = 0, totalDeduction = 0;
 
     periodList.forEach(t => {
       if (t.type === 'income') {
@@ -1898,6 +1927,8 @@
         exp += t.amount;
         if (isFixedDeductExpense(t) || isOtherDeductExpense(t)) {
           totalDeduction += t.amount;
+        } else {
+          opExp += t.amount;
         }
       }
     });
@@ -1906,7 +1937,7 @@
     document.getElementById('netAmount').textContent = `${net < 0 ? '-' : ''}$${Math.abs(net).toLocaleString()}`;
     document.getElementById('netAmount').style.color = net >= 0 ? 'var(--text)' : 'var(--income)';
     document.getElementById('totalIncome').textContent = `$${inc.toLocaleString()}`;
-    document.getElementById('totalExpense').textContent = `$${exp.toLocaleString()}`;
+    document.getElementById('totalExpense').textContent = `$${opExp.toLocaleString()}`;
     document.getElementById('totalDeduction').textContent = `$${totalDeduction.toLocaleString()}`;
 
     const targetVal = viewMode === 'month' ? targets.month : targets.year;
@@ -2364,10 +2395,18 @@
     if (!el) return;
     const days = monDays.size;
     document.getElementById('workMonthLabel').textContent = `${currentYear}年${currentMonth + 1}月`;
+    const fr = document.getElementById('workFoldRate');
+    if (fr) fr.textContent = monMs >= 60000 ? `$${Math.round(monInc / (monMs / 3600000)).toLocaleString()}/時` : '--';
     el.innerHTML = monMs >= 60000 ? `$${Math.round(monInc / (monMs / 3600000)).toLocaleString()}<small>/時</small>` : '--';
     document.getElementById('workMonthHours').textContent = fmtHM(monMs);
     document.getElementById('workMonthDays').textContent = `${days} 天`;
     document.getElementById('workDayAvg').textContent = days ? fmtHM(monMs / days) : '--';
+  }
+
+  function toggleFold(id) {
+    const c = document.getElementById(id);
+    c.classList.toggle('collapsed');
+    if (id === 'catChartCard' && !c.classList.contains('collapsed')) renderChart(getFilteredTransactions());
   }
 
   function toggleWeeklyCard() {
@@ -2601,7 +2640,7 @@
       centerValEl.textContent = `$${grandTotal.toLocaleString()}`;
       centerValEl.className = 'doughnut-center-value inc-color';
     } else {
-      centerLabelEl.textContent = expenseViewMode === 'op' ? '純營運成本' : '總支出';
+      centerLabelEl.textContent = '營運支出';
       centerValEl.textContent = `$${grandTotal.toLocaleString()}`;
       centerValEl.className = 'doughnut-center-value exp-color';
     }
@@ -2642,7 +2681,7 @@
     const amountColTitle = chartMode === 'income' ? '總收入' : '總金額';
 
     if (rawItems.length === 0) {
-      htmlContent = `<div class="empty-state" style="padding:20px; border:none;">${periodNameStr}無${chartMode === 'expense' ? (expenseViewMode==='op'?'純營運成本':'支出') : '收入'}數據</div>`;
+      htmlContent = `<div class="empty-state" style="padding:20px; border:none;">${periodNameStr}無${chartMode === 'expense' ? '營運支出' : '收入'}數據</div>`;
     } else {
       const tableRows = rawItems.map(item => {
         const activeRowCls = selectedDrillCategoryId === item.id ? 'active-row' : '';
@@ -2716,21 +2755,24 @@
         }
       });
 
+      const retTotal = fixedReturnTotal + percentReturnTotal + otherDeductTotal;
+      const retItems = [
+        { icon: '🔄', name: '固定回金', count: fixedReturnCount, total: fixedReturnTotal },
+        { icon: '💯', name: '百分比回金', count: percentReturnCount, total: percentReturnTotal },
+        { icon: '🔁', name: '其他回金', count: otherDeductCount, total: otherDeductTotal }
+      ];
       htmlContent += `
-        <div style="margin-top:20px; padding-top:14px; border-top: 1px dashed var(--border);">
-          <div style="font-size:14px; font-weight:700; margin-bottom:10px; color:var(--deduct);">📊 分類回金類別統計</div>
-          <div class="stat-row">
-            <div>🔄 固定回金 <span style="color:var(--text-muted); font-size:12px;">(${fixedReturnCount}筆)</span></div>
-            <strong class="deduct-color" style="font-variant-numeric: tabular-nums;">$${fixedReturnTotal.toLocaleString()}</strong>
-          </div>
-          <div class="stat-row">
-            <div>💯 百回 <span style="color:var(--text-muted); font-size:12px;">(${percentReturnCount}筆)</span></div>
-            <strong class="deduct-color" style="font-variant-numeric: tabular-nums;">$${percentReturnTotal.toLocaleString()}</strong>
-          </div>
-          <div class="stat-row">
-            <div>🔁 其他回金 <span style="color:var(--text-muted); font-size:12px;">(${otherDeductCount}筆)</span></div>
-            <strong class="deduct-color" style="font-variant-numeric: tabular-nums;">$${otherDeductTotal.toLocaleString()}</strong>
-          </div>
+        <div class="ret-wrap">
+          <div class="ret-title"><b>💸 回金明細</b><strong>$${retTotal.toLocaleString()}</strong></div>
+          <div class="ret-sub">回金已從實收中扣除，這裡列出被扣掉的部分</div>
+          ${retItems.map(r => {
+            const pct = retTotal > 0 ? Math.round(r.total / retTotal * 100) : 0;
+            const avg = r.count > 0 ? Math.round(r.total / r.count) : 0;
+            return `<div class="ret-item">
+              <div class="ret-row"><span>${r.icon} ${r.name}<small>${r.count} 筆 · 平均 $${avg.toLocaleString()}</small></span><strong>$${r.total.toLocaleString()} <small>${pct}%</small></strong></div>
+              <div class="ret-bar"><i style="width:${pct}%"></i></div>
+            </div>`;
+          }).join('')}
         </div>
       `;
     }
@@ -2796,7 +2838,10 @@
   function toggleChartType() {
     chartMode = chartMode === 'expense' ? 'income' : 'expense';
     selectedDrillCategoryId = null;
-    document.getElementById('chartTitle').textContent = chartMode === 'expense' ? '支出圓環圖與統計' : '收入圓環圖與統計';
+    document.getElementById('chartTitle').textContent = chartMode === 'expense' ? '🍩 支出分類統計' : '🍩 收入分類統計';
+    document.getElementById('segInc').classList.toggle('on', chartMode === 'income');
+    document.getElementById('segExp').classList.toggle('on', chartMode === 'expense');
+    expenseViewMode = 'op';
     document.getElementById('chartToggleBtn').textContent = chartMode === 'expense' ? '切換收入統計' : '切換支出統計';
     renderChart(getFilteredTransactions());
   }
