@@ -251,7 +251,7 @@
       max-width: 402px;
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 8px;
       background: rgba(26, 26, 30, 0.86);
       backdrop-filter: blur(24px) saturate(180%);
       -webkit-backdrop-filter: blur(24px) saturate(180%);
@@ -262,7 +262,9 @@
     }
     .tabbar .segment-control {
       position: relative;
-      flex: 1;
+      flex: 1 1 auto;
+      min-width: 0;
+      max-width: 210px;
       margin: 0;
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -294,13 +296,14 @@
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      gap: 2px;
-      font-size: 11px;
+      gap: 1px;
+      font-size: 10.5px;
       font-weight: 600;
-      padding: 0;
+      padding: 0 2px;
       color: var(--text-muted);
       cursor: pointer;
       transition: color .25s, transform .2s var(--ease);
+      white-space: nowrap;
     }
     .tabbar .segment-btn.active {
       color: var(--text);
@@ -320,18 +323,18 @@
     .tabbar .fab {
       position: static;
       transform: none;
-      flex: 0 0 116px;
+      flex: 0 0 148px;
       justify-content: center;
       height: 48px;
-      padding: 0 14px;
+      padding: 0 16px;
       border-radius: 18px;
       border: none;
       background: linear-gradient(180deg, #1E90FF 0%, #0A84FF 100%);
       color: #fff;
       display: inline-flex;
       align-items: center;
-      gap: 4px;
-      font-size: 15px;
+      gap: 5px;
+      font-size: 15.5px;
       font-weight: 700;
       cursor: pointer;
       box-shadow: 0 6px 18px rgba(10, 132, 255, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.28);
@@ -372,13 +375,19 @@
     .cal-legend {
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 12px;
       font-size: 11px;
+      flex-wrap: nowrap;
+      white-space: nowrap;
+      min-width: 0;
     }
     .cal-legend-item {
       display: inline-flex;
       align-items: center;
       gap: 4px;
+      white-space: nowrap;
+      flex-shrink: 0;
+      writing-mode: horizontal-tb;
     }
     .cal-exp-dot {
       width: 5px;
@@ -388,7 +397,25 @@
       display: inline-block;
       flex-shrink: 0;
     }
-    .legend-badge { padding: 1px 5px; width: auto; }
+    .legend-badge {
+      padding: 1px 5px;
+      width: auto !important;
+      max-width: none;
+      display: inline-block;
+      white-space: nowrap;
+      writing-mode: horizontal-tb;
+      letter-spacing: 0;
+    }
+    /* 今天按鈕：非今日時高亮提示可點回 */
+    #todayJumpBtn.is-away {
+      color: #fff;
+      background: linear-gradient(180deg, #1E90FF 0%, #0A84FF 100%);
+      border-color: rgba(10, 132, 255, 0.55);
+      box-shadow: 0 2px 10px rgba(10, 132, 255, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.2);
+    }
+    #todayJumpBtn.is-today {
+      opacity: 0.55;
+    }
     .cal-weekdays {
       display: grid;
       grid-template-columns: repeat(7, 1fr);
@@ -531,6 +558,7 @@
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
+      max-width: 140px;
     }
     .shift-mini {
       flex: 0 0 auto;
@@ -865,7 +893,7 @@
       font-size: 12.5px;
       font-weight: 700;
       color: var(--text-muted);
-      margin: 18px 4px 8px;
+      margin: 16px 4px 8px;
       letter-spacing: .5px;
     }
 
@@ -912,6 +940,45 @@
       opacity: 0;
     }
     .fold-inner { min-height: 0; overflow: hidden; }
+
+    /* ---------- 營運分析展開區優化 ---------- */
+    .section-title {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .work-card.fold, .weekly-card, #catChartCard.fold {
+      transition: box-shadow .25s var(--ease), border-color .25s;
+    }
+    .work-card.fold:not(.collapsed),
+    .weekly-card:not(.collapsed),
+    #catChartCard.fold:not(.collapsed) {
+      border-color: rgba(10, 132, 255, 0.22);
+      box-shadow: var(--card-shadow), 0 0 0 1px rgba(10, 132, 255, 0.08);
+    }
+    .fold-head, .weekly-toggle {
+      user-select: none;
+      -webkit-user-select: none;
+    }
+    .fold-head:active, .weekly-toggle:active {
+      opacity: 0.88;
+    }
+    .weekly-toggle-sub {
+      max-width: 240px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .backup-card .backup-btns {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .backup-card .backup-btns .header-btn {
+      flex: 1 1 calc(50% - 8px);
+      min-width: 120px;
+    }
+
 
     /* ---------- 工時效率分析卡片（含每日效率排行） ---------- */
     .work-card {
@@ -1653,7 +1720,7 @@
           <span class="cal-legend-item"><span class="cal-badge-inc legend-badge">$</span>日淨額</span>
           <span class="cal-legend-item"><span class="cal-exp-dot"></span>有支出</span>
         </div>
-        <button type="button" class="header-btn btn-sm" onclick="jumpToToday()">今天</button>
+        <button type="button" class="header-btn btn-sm is-today" id="todayJumpBtn" onclick="jumpToToday()">今天</button>
       </div>
       <div class="cal-weekdays">
         <span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span><span>日</span>
@@ -1751,10 +1818,10 @@
       </div>
     </div>
 
-    <div class="section-title">深入分析</div>
+    <div class="section-title">深入分析 · 點擊展開</div>
 
     <!-- 工時與時薪效率分析 -->
-    <div class="work-card fold" id="workCard">
+    <div class="work-card fold collapsed" id="workCard">
       <div class="work-head fold-head" onclick="toggleFold('workCard')">
         <span class="fold-title">⏱️ 工時效率 <small id="workMonthLabel">--</small></span>
         <span class="fold-right"><b id="workFoldRate">--</b><span class="fold-chev">›</span></span>
@@ -2590,6 +2657,16 @@
   function jumpToCurrentWeek() {
     weekAnchorDate = new Date();
     renderWeeklyOverview();
+  }
+
+  function updateTodayBtnState() {
+    const btn = document.getElementById('todayJumpBtn');
+    if (!btn) return;
+    const todayStr = formatDateYMD(new Date());
+    const isToday = selectedDateStr === todayStr;
+    btn.classList.toggle('is-today', isToday);
+    btn.classList.toggle('is-away', !isToday);
+    btn.title = isToday ? '目前為今天' : '返回今天';
   }
 
   function jumpToToday() {
@@ -4415,6 +4492,7 @@
   }
 
   function renderShiftCard() {
+    updateTodayBtnState();
     const card = document.getElementById('shiftCard');
     if (!card) return;
     const active = getActiveShift();
@@ -4451,8 +4529,11 @@
     if (segs.length === 0) {
       segsEl.textContent = '點此補登時段 ›';
     } else {
-      const parts = segs.map(s => `${formatHM(s.start)}~${s.end ? formatHM(s.end) : '現在'}`);
-      segsEl.textContent = `${parts.join(' · ')}（管理 ›）`;
+      const activeSeg = segs.some(s => !s.end);
+      const n = segs.length;
+      segsEl.textContent = activeSeg
+        ? `${n} 段進行中 · 管理 ›`
+        : `${n} 段 · 管理 ›`;
     }
   }
 
