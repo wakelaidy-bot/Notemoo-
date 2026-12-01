@@ -803,26 +803,53 @@
     .empty-state.flat { padding: 24px 16px; border: none; background: transparent; }
 
     /* ---------- 營運分析總覽卡片 ---------- */
-    .summary-card { padding: 18px; }
+    .summary-card { padding: 18px 16px 16px; }
     .summary-top {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-bottom: 4px;
+      margin-bottom: 2px;
+      gap: 10px;
     }
     .net-label { font-size: 13px; color: var(--text-muted); font-weight: 500; }
     .net-amount {
-      font-size: 40px;
+      font-size: 38px;
       font-weight: 800;
-      letter-spacing: -1px;
-      margin-bottom: 14px;
-      text-shadow: 0 0 28px rgba(10, 132, 255, 0.2);
+      letter-spacing: -1.2px;
+      margin-bottom: 12px;
+      line-height: 1.1;
+      text-shadow: 0 0 28px rgba(10, 132, 255, 0.18);
     }
-    .target-box {
-      margin-bottom: 14px;
+    .view-mode-pill {
+      display: inline-flex;
       background: var(--card-elevated);
       border: 0.5px solid var(--border);
-      padding: 12px;
+      border-radius: 10px;
+      padding: 2px;
+      gap: 0;
+    }
+    .vmp-btn {
+      min-width: 36px;
+      min-height: 28px;
+      padding: 0 10px;
+      border: none;
+      border-radius: 8px;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .vmp-btn.on {
+      background: var(--gray-btn-2);
+      color: var(--text);
+      box-shadow: 0 1px 4px rgba(0,0,0,0.35);
+    }
+    .target-box {
+      margin-bottom: 12px;
+      background: var(--card-elevated);
+      border: 0.5px solid var(--border);
+      padding: 11px 12px;
       border-radius: var(--radius-md);
       cursor: pointer;
     }
@@ -836,7 +863,7 @@
     }
     .target-label { color: var(--text-muted); }
     .target-pct { font-weight: 800; font-size: 15px; color: var(--accent); font-variant-numeric: tabular-nums; }
-    .target-track { background: rgba(255, 255, 255, 0.08); height: 9px; border-radius: 5px; overflow: hidden; }
+    .target-track { background: rgba(255, 255, 255, 0.08); height: 8px; border-radius: 5px; overflow: hidden; }
     .target-fill {
       background: linear-gradient(90deg, var(--accent), #64D2FF);
       height: 100%;
@@ -844,58 +871,62 @@
       border-radius: 5px;
       transition: width .5s var(--ease);
     }
-    .target-hint { font-size: 11px; color: var(--text-muted); margin-top: 6px; text-align: right; }
+    .target-hint { font-size: 10.5px; color: var(--text-muted); margin-top: 6px; text-align: right; }
 
-    .sub-metrics {
+    /* 五格 KPI 馬賽克：三主二輔，同一視覺系統 */
+    .kpi-mosaic {
       display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 8px;
-      padding-top: 14px;
-      border-top: 0.5px solid var(--border);
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      gap: 6px;
     }
-    .metric-box {
+    .kpi-cell {
+      grid-column: span 2;
       background: var(--card-elevated);
       border: 0.5px solid var(--border);
-      border-radius: var(--radius-sm);
-      padding: 9px 8px;
+      border-radius: 12px;
+      padding: 10px 8px;
+      text-align: center;
+      min-width: 0;
     }
-    .metric-box span {
+    .kpi-cell.m-avg, .kpi-cell.m-rev {
+      grid-column: span 3;
+      display: flex;
+      flex-direction: row;
+      align-items: center;
+      justify-content: space-between;
+      text-align: left;
+      padding: 10px 12px;
+    }
+    .kpi-cell span {
       display: block;
-      font-size: 11.5px;
+      font-size: 11px;
       color: var(--text-muted);
       margin-bottom: 3px;
       white-space: nowrap;
     }
-    .metric-box strong {
-      font-size: 16px;
+    .kpi-cell.m-avg span, .kpi-cell.m-rev span { margin-bottom: 0; }
+    .kpi-cell strong {
+      font-size: 15.5px;
       font-weight: 800;
       white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      display: block;
     }
-    .mini-stats {
-      margin-top: 8px;
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
-    }
-    .mini-stat {
-      background: var(--card-elevated);
-      border: 0.5px solid var(--border);
-      padding: 9px 12px;
-      border-radius: var(--radius-sm);
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    }
-    .mini-stat span { font-size: 12px; color: var(--text-muted); }
-    .mini-stat strong { font-size: 14.5px; font-weight: 700; }
+    .kpi-cell.m-avg strong, .kpi-cell.m-rev strong { font-size: 15px; }
+
+    /* 相容舊 class（若 JS 有引用） */
+    .sub-metrics, .mini-stats { display: none !important; }
+    .metric-box, .mini-stat { display: none !important; }
 
     .section-title {
-      font-size: 12.5px;
+      font-size: 12px;
       font-weight: 700;
       color: var(--text-muted);
-      margin: 16px 4px 8px;
-      letter-spacing: .5px;
+      margin: 14px 4px 8px;
+      letter-spacing: .4px;
     }
+
 
     /* ---------- 深入分析折疊卡片 ---------- */
     .fold, .weekly-card { padding: 15px 16px !important; }
@@ -1093,13 +1124,14 @@
       color: var(--text);
       white-space: nowrap;
       font-variant-numeric: tabular-nums;
+      min-width: 88px;
+      text-align: center;
     }
     .weekly-jump-row {
       display: flex;
       align-items: center;
-      justify-content: space-between;
       gap: 8px;
-      margin-bottom: 10px;
+      margin-bottom: 12px;
     }
     .weekly-date-jump {
       background: var(--card-elevated);
@@ -1107,23 +1139,41 @@
       color: var(--text);
       border-radius: 12px;
       padding: 0 10px;
-      min-height: 38px;
-      font-size: 13.5px;
+      min-height: 36px;
+      font-size: 13px;
       outline: none;
       flex: 1;
+      width: 100%;
+      color-scheme: dark;
     }
+    .weekly-hero-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+    .weekly-hero-label { font-size: 11.5px; color: var(--text-muted); margin-bottom: 2px; }
     .weekly-total-amount {
-      font-size: 28px;
+      font-size: 26px;
       font-weight: 800;
       color: var(--day-income);
-      margin-bottom: 4px;
+      margin-bottom: 0;
       font-variant-numeric: tabular-nums;
+      line-height: 1.15;
     }
     .weekly-peak-note {
       font-size: 11.5px;
       color: var(--text-muted);
-      margin-bottom: 10px;
+      margin-bottom: 0;
+      text-align: right;
+      max-width: 52%;
+      line-height: 1.35;
     }
+    .weekly-fold-amt { color: var(--day-income); font-size: 14px; }
+    .fold-head-main { min-width: 0; }
+    .weekly-breakdown-wrap { margin-top: 4px; }
+    .breakdown-title.soft { margin-top: 4px; }
     .chart-wrapper {
       position: relative;
       height: 220px;
@@ -1335,12 +1385,36 @@
     .ret-bar i { display: block; height: 100%; background: var(--deduct); border-radius: 3px; }
 
     /* ---------- 資料管理卡片 ---------- */
-    .backup-card { padding: 15px 16px !important; }
-    .backup-bar { display: flex; flex-direction: column; gap: 10px; }
+        .backup-card { padding: 15px 16px !important; }
+    .backup-bar { display: flex; flex-direction: column; gap: 12px; }
     .backup-title { font-size: 12.5px; font-weight: 700; color: var(--text-muted); }
     .backup-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; width: 100%; }
     .backup-btns .header-btn { width: 100%; font-size: 13px; padding: 0 8px; }
-    .backup-hint { width: 100%; font-size: 11px; color: var(--text-muted); }
+    .backup-hint { width: 100%; font-size: 11px; color: var(--text-muted); line-height: 1.4; }
+    .backup-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    .backup-tile {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 2px;
+      text-align: left;
+      padding: 12px 12px;
+      min-height: 72px;
+      border-radius: 14px;
+      border: 0.5px solid var(--border);
+      background: var(--card-elevated);
+      color: var(--text);
+      cursor: pointer;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.04);
+    }
+    .backup-tile:active { transform: scale(.97); opacity: .88; }
+    .bt-ico { font-size: 18px; line-height: 1; margin-bottom: 4px; }
+    .bt-lab { font-size: 13.5px; font-weight: 700; }
+    .bt-sub { font-size: 11px; color: var(--text-muted); font-weight: 500; }
 
     /* ---------- 底部彈出面板（Bottom Sheets） ---------- */
     .modal-backdrop {
@@ -1775,12 +1849,17 @@
 
   <!-- 營運分析分頁 -->
   <div id="chartView" class="tab-view" style="display:none;">
+
+    <!-- ① 總覽：一眼看懂本期成績 -->
     <div class="summary-card">
       <div class="summary-top">
         <div class="net-label" id="netProfitLabel">本月淨利結餘</div>
-        <button class="header-btn btn-sm" onclick="toggleViewMode()">切換：<span id="viewModeBadge">月份模式</span></button>
+        <div class="view-mode-pill" role="group" aria-label="檢視模式">
+          <button type="button" class="vmp-btn on" id="viewModeMonthBtn" onclick="if(viewMode!=='month')toggleViewMode()">月</button>
+          <button type="button" class="vmp-btn" id="viewModeYearBtn" onclick="if(viewMode!=='year')toggleViewMode()">年</button>
+        </div>
       </div>
-      <div class="net-amount" id="netAmount">$0</div>
+      <div class="net-amount tabular" id="netAmount">$0</div>
 
       <div class="target-box" onclick="editTarget()" title="點擊修改目標金額">
         <div class="target-row">
@@ -1791,36 +1870,102 @@
         <div class="target-hint">點此修改目標 ✎</div>
       </div>
 
-      <div class="sub-metrics">
-        <div class="metric-box m-inc">
+      <div class="kpi-mosaic">
+        <div class="kpi-cell m-inc">
           <span id="incomeTitleLabel">實收</span>
-          <strong class="inc-color" id="totalIncome">$0</strong>
+          <strong class="inc-color tabular" id="totalIncome">$0</strong>
         </div>
-        <div class="metric-box m-exp">
+        <div class="kpi-cell m-exp">
           <span id="expenseTitleLabel">營運支出</span>
-          <strong class="exp-color" id="totalExpense">$0</strong>
+          <strong class="exp-color tabular" id="totalExpense">$0</strong>
         </div>
-        <div class="metric-box m-ded">
+        <div class="kpi-cell m-ded">
           <span>回金合計</span>
-          <strong class="deduct-color" id="totalDeduction">$0</strong>
+          <strong class="deduct-color tabular" id="totalDeduction">$0</strong>
         </div>
-      </div>
-
-      <div class="mini-stats">
-        <div class="mini-stat">
+        <div class="kpi-cell m-avg">
           <span id="countLabel">日單均價</span>
-          <strong id="statDailyAvgPrice">$0</strong>
+          <strong class="avg-color tabular" id="statDailyAvgPrice">$0</strong>
         </div>
-        <div class="mini-stat">
+        <div class="kpi-cell m-rev">
           <span>日均營收</span>
-          <strong id="statDailyAvgRevenue">$0</strong>
+          <strong class="day-inc-color tabular" id="statDailyAvgRevenue">$0</strong>
         </div>
       </div>
     </div>
 
-    <div class="section-title">深入分析 · 點擊展開</div>
+    <div class="section-title">深入分析 · 點標題展開</div>
 
-    <!-- 工時與時薪效率分析 -->
+    <!-- ② 本週快覽（最常查） -->
+    <div class="chart-card weekly-card collapsed" id="weeklyCard">
+      <div class="weekly-toggle" onclick="toggleWeeklyCard()">
+        <div class="fold-head-main">
+          <div class="weekly-toggle-title">📅 本週營收</div>
+          <div class="weekly-toggle-sub" id="weeklyToggleSub">點擊展開 · 週一～日與時薪</div>
+        </div>
+        <span class="fold-right"><b id="weeklyFoldAmount" class="weekly-fold-amt">$0</b><span class="weekly-chev fold-chev">›</span></span>
+      </div>
+      <div class="weekly-body"><div class="fold-inner">
+        <div class="weekly-nav-bar">
+          <div class="week-stepper">
+            <button type="button" class="month-btn btn-icon btn-icon-sm" onclick="event.stopPropagation();changeWeek(-1)" aria-label="上一週">‹</button>
+            <span class="weekly-range-label" id="weeklyRangeLabel">--</span>
+            <button type="button" class="month-btn btn-icon btn-icon-sm" onclick="event.stopPropagation();changeWeek(1)" aria-label="下一週">›</button>
+          </div>
+          <button type="button" class="header-btn btn-sm" onclick="event.stopPropagation();jumpToCurrentWeek()">本週</button>
+        </div>
+        <div class="weekly-jump-row">
+          <input type="date" class="weekly-date-jump" id="weeklyJumpInput" onchange="jumpToWeekByDate(this.value)" title="選擇日期跳到該週" />
+        </div>
+        <div class="weekly-hero-row">
+          <div>
+            <div class="weekly-hero-label">本週實收</div>
+            <div class="weekly-total-amount" id="weeklyTotalAmount">$0</div>
+          </div>
+          <div class="weekly-peak-note" id="weeklyPeakNote">本週單日最高：—</div>
+        </div>
+        <div class="chart-wrapper weekly-chart-wrap">
+          <canvas id="weeklyBarChart"></canvas>
+        </div>
+        <div class="weekly-days-row" id="weeklyDaysRow"></div>
+        <div id="weeklyHourlyList"></div>
+        <div class="weekly-breakdown-wrap">
+          <div class="breakdown-title soft">本週收入分類</div>
+          <div id="weeklyBreakdownList"></div>
+        </div>
+      </div></div>
+    </div>
+
+    <!-- ③ 分類結構 -->
+    <div class="chart-card fold collapsed" id="catChartCard">
+      <div class="fold-head" onclick="toggleFold('catChartCard')">
+        <span class="fold-title" id="chartTitle">🍩 分類結構</span>
+        <span class="fold-right"><span class="fold-chev">›</span></span>
+      </div>
+      <div class="fold-body"><div class="fold-inner">
+        <div class="chart-type-seg">
+          <button type="button" id="segInc" class="on" onclick="if(chartMode!=='income')toggleChartType()">收入</button>
+          <button type="button" id="segExp" onclick="if(chartMode!=='expense')toggleChartType()">支出＋回金</button>
+        </div>
+        <span id="chartToggleBtn" hidden></span>
+        <div id="expenseChartSubToggle" style="display:none;"></div>
+
+        <div class="chart-wrapper">
+          <canvas id="categoryChart"></canvas>
+          <div class="doughnut-center-overlay">
+            <span class="doughnut-center-label" id="doughnutCenterLabel">總實收</span>
+            <strong class="doughnut-center-value inc-color" id="doughnutCenterValue">$0</strong>
+          </div>
+        </div>
+        <div class="chart-tip">點圓環或下方項目可鑽取明細</div>
+
+        <div id="rankCardList" class="rank-card-list"></div>
+        <div id="categoryBreakdown" class="cat-breakdown"></div>
+        <div id="categoryDrilldown"></div>
+      </div></div>
+    </div>
+
+    <!-- ④ 工時與時薪（深度） -->
     <div class="work-card fold collapsed" id="workCard">
       <div class="work-head fold-head" onclick="toggleFold('workCard')">
         <span class="fold-title">⏱️ 工時效率 <small id="workMonthLabel">--</small></span>
@@ -1840,90 +1985,49 @@
         </div>
         <div id="workBestDayBox"></div>
         <div id="weekdayEffContainer"></div>
-        <div class="work-note" id="workNote">平均時薪 = 有上線紀錄那幾天的實收 ÷ 上線時數（週一～日排行可判斷哪天跑單時薪效益最好）</div>
+        <div class="work-note" id="workNote">平均時薪 = 有上線日的實收 ÷ 上線時數。星期排行可看出哪天時薪效益最好。</div>
       </div></div>
     </div>
 
-    <!-- 每週營收與時薪對照 -->
-    <div class="chart-card weekly-card collapsed" id="weeklyCard">
-      <div class="weekly-toggle" onclick="toggleWeeklyCard()">
-        <div>
-          <div class="weekly-toggle-title">📅 每週營收與時薪</div>
-          <div class="weekly-toggle-sub" id="weeklyToggleSub">點擊展開查看週一～週日收入與時薪</div>
-        </div>
-        <span class="weekly-chev fold-chev">›</span>
-      </div>
-      <div class="weekly-body"><div class="fold-inner">
-        <div class="weekly-nav-bar">
-          <span class="muted-13">選擇週次</span>
-          <div class="week-stepper">
-            <button class="month-btn btn-icon btn-icon-sm" onclick="changeWeek(-1)" aria-label="上一週">‹</button>
-            <span class="weekly-range-label" id="weeklyRangeLabel">--</span>
-            <button class="month-btn btn-icon btn-icon-sm" onclick="changeWeek(1)" aria-label="下一週">›</button>
-          </div>
-        </div>
-        <div class="weekly-jump-row">
-          <input type="date" class="weekly-date-jump" id="weeklyJumpInput" onchange="jumpToWeekByDate(this.value)" title="直接選擇日期跳轉到該週" />
-          <button class="header-btn" onclick="jumpToCurrentWeek()">回到本週</button>
-        </div>
-        <div class="weekly-total-amount" id="weeklyTotalAmount">$0</div>
-        <div class="weekly-peak-note" id="weeklyPeakNote">本週單日最高：—</div>
-        <div class="chart-wrapper weekly-chart-wrap">
-          <canvas id="weeklyBarChart"></canvas>
-        </div>
-        <div class="weekly-days-row" id="weeklyDaysRow"></div>
-        <div id="weeklyHourlyList"></div>
-        <div id="weeklyBreakdownList"></div>
-      </div></div>
-    </div>
-
-    <!-- 分類圓環統計 -->
-    <div class="chart-card fold collapsed" id="catChartCard">
-      <div class="fold-head" onclick="toggleFold('catChartCard')">
-        <span class="fold-title" id="chartTitle">🍩 收入分類統計</span>
+    <!-- ⑤ 資料管理（預設收合） -->
+    <div class="chart-card fold collapsed" id="backupCard">
+      <div class="fold-head" onclick="toggleFold('backupCard')">
+        <span class="fold-title">🗂️ 資料管理</span>
         <span class="fold-right"><span class="fold-chev">›</span></span>
       </div>
       <div class="fold-body"><div class="fold-inner">
-        <div class="chart-type-seg">
-          <button type="button" id="segInc" class="on" onclick="if(chartMode!=='income')toggleChartType()">收入</button>
-          <button type="button" id="segExp" onclick="if(chartMode!=='expense')toggleChartType()">營運支出 ＋ 回金</button>
-        </div>
-        <span id="chartToggleBtn" hidden></span>
-        <div id="expenseChartSubToggle" style="display:none;"></div>
-
-        <div class="chart-wrapper">
-          <canvas id="categoryChart"></canvas>
-          <div class="doughnut-center-overlay">
-            <span class="doughnut-center-label" id="doughnutCenterLabel">總收入</span>
-            <strong class="doughnut-center-value inc-color" id="doughnutCenterValue">$0</strong>
+        <div class="backup-bar">
+          <div class="backup-grid">
+            <button type="button" class="backup-tile" onclick="exportData('json')">
+              <span class="bt-ico">📤</span>
+              <span class="bt-lab">匯出 JSON</span>
+              <span class="bt-sub">完整備份</span>
+            </button>
+            <button type="button" class="backup-tile" onclick="exportData('csv')">
+              <span class="bt-ico">📄</span>
+              <span class="bt-lab">匯出 CSV</span>
+              <span class="bt-sub">報表用</span>
+            </button>
+            <button type="button" class="backup-tile" onclick="triggerImportJson()">
+              <span class="bt-ico">📥</span>
+              <span class="bt-lab">匯入還原</span>
+              <span class="bt-sub">從備份檔</span>
+            </button>
+            <button type="button" class="backup-tile" onclick="restoreLatestShiftBackup()">
+              <span class="bt-ico">⏪</span>
+              <span class="bt-lab">還原上線</span>
+              <span class="bt-sub">時段備份</span>
+            </button>
           </div>
+          <div id="shiftBackupHint" class="backup-hint"></div>
+          <input type="file" id="importJsonInput" accept="application/json,.json" hidden onchange="handleImportJsonFile(event)" />
         </div>
-        <div class="chart-tip">點圓環或下方項目可查看該分類明細</div>
-
-        <div id="rankCardList" class="rank-card-list"></div>
-        <div id="categoryBreakdown" class="cat-breakdown"></div>
-        <div id="categoryDrilldown"></div>
       </div></div>
-    </div>
-
-    <div class="section-title">資料管理</div>
-    <div class="chart-card backup-card">
-      <div class="backup-bar">
-        <span class="backup-title">本地備份 / 還原</span>
-        <div class="backup-btns">
-          <button class="header-btn" onclick="triggerImportJson()">📥 匯入還原</button>
-          <button class="header-btn" onclick="exportData('json')">📤 匯出 JSON</button>
-          <button class="header-btn" onclick="exportData('csv')">📄 匯出 CSV</button>
-          <button class="header-btn" onclick="restoreLatestShiftBackup()" title="還原最近一次自動備份的上線時段">⏪ 還原上線紀錄</button>
-        </div>
-        <div id="shiftBackupHint" class="backup-hint"></div>
-        <input type="file" id="importJsonInput" accept="application/json,.json" hidden onchange="handleImportJsonFile(event)" />
-      </div>
     </div>
   </div>
 </div>
 
-<!-- 懸浮膠囊式底部分頁列 -->
+<!-- 懸浮膠囊式底部分頁列 --><!-- 懸浮膠囊式底部分頁列 -->
 <nav class="tabbar">
   <div class="tabbar-inner">
     <div class="segment-control" id="segmentControl">
@@ -2612,20 +2716,29 @@
       document.getElementById('incomeTitleLabel').textContent = '實收';
       document.getElementById('expenseTitleLabel').textContent = '營運支出';
       document.getElementById('countLabel').textContent = '日單均價';
-      document.getElementById('viewModeBadge').textContent = '月份模式';
+      syncViewModePill();
     } else {
       document.getElementById('currentPeriodLabel').textContent = `${currentYear}年度`;
       document.getElementById('netProfitLabel').textContent = '年度淨利結餘';
       document.getElementById('incomeTitleLabel').textContent = '年度實收';
       document.getElementById('expenseTitleLabel').textContent = '年度營運支出';
       document.getElementById('countLabel').textContent = '單均價';
-      document.getElementById('viewModeBadge').textContent = '年度模式';
+      syncViewModePill();
     }
+  }
+
+  function syncViewModePill() {
+    const isMonth = viewMode === 'month';
+    const mBtn = document.getElementById('viewModeMonthBtn');
+    const yBtn = document.getElementById('viewModeYearBtn');
+    if (mBtn) mBtn.classList.toggle('on', isMonth);
+    if (yBtn) yBtn.classList.toggle('on', !isMonth);
   }
 
   function toggleViewMode() {
     viewMode = viewMode === 'month' ? 'year' : 'month';
     selectedDrillCategoryId = null;
+    syncViewModePill();
     updatePeriodLabel();
     renderAll();
   }
@@ -2743,6 +2856,7 @@
   }
 
   function renderAll() {
+    try { syncViewModePill(); } catch (_) {}
     renderCalendar();
     renderSelectedDayView();
     updateShiftBackupHint();
@@ -3033,8 +3147,10 @@
     }
 
     document.getElementById('weeklyTotalAmount').textContent = `$${weeklySum.toLocaleString()}`;
+    const foldAmt = document.getElementById('weeklyFoldAmount');
+    if (foldAmt) foldAmt.textContent = `$${weeklySum.toLocaleString()}`;
     const subEl = document.getElementById('weeklyToggleSub');
-    if (subEl) subEl.textContent = `${fmtMD(monday)} - ${fmtMD(sunday)} ｜ 實收 $${weeklySum.toLocaleString()}`;
+    if (subEl) subEl.textContent = `${fmtMD(monday)} - ${fmtMD(sunday)} · 點開看每日與時薪`;
 
     const maxVal = Math.max(...weekTotals);
     const peakNoteEl = document.getElementById('weeklyPeakNote');
@@ -3220,13 +3336,13 @@
     if (segInc) segInc.classList.toggle('on', chartMode === 'income');
     if (segExp) segExp.classList.toggle('on', chartMode === 'expense');
     if (chartMode === 'income') {
-      titleEl.textContent = '🍩 收入分類統計';
+      titleEl.textContent = '🍩 分類結構 · 收入';
       btnEl.textContent = '切換看支出分析 ⇄';
       subToggleEl.style.display = 'none';
       centerLabelEl.textContent = '總實收';
       centerValueEl.className = 'doughnut-center-value inc-color';
     } else {
-      titleEl.textContent = '🍩 營運支出與回金';
+      titleEl.textContent = '🍩 分類結構 · 支出';
       btnEl.textContent = '切換看收入分析 ⇄';
       subToggleEl.style.display = 'none';
       centerLabelEl.textContent = '營運支出';
