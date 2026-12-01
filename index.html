@@ -1635,6 +1635,26 @@
     .tx-swipe:not(.open):not(.dragging) .tx-swipe-acts { visibility: hidden; }
     @media (prefers-reduced-motion: reduce) { #appSplash, .tx-swipe > .tx-item { transition: none; } }
     .tx-list .tx-btn-action { display: none !important; }
+    /* shift: compact inline pill */
+    .shift-card { flex-direction: row !important; padding: 12px 14px !important; }
+    .shift-row { width: 100%; display: flex; align-items: center; gap: 10px; }
+    .shift-status { flex: 1; min-width: 0; }
+    .shift-mini { flex: 0 0 auto; text-align: center; }
+    .shift-card .shift-btn {
+      flex: 0 0 auto; width: auto !important; height: 38px !important; min-height: 0 !important;
+      padding: 0 16px !important; margin: 0 !important; border-radius: 19px !important;
+      font-size: 14px !important; font-weight: 700; letter-spacing: 1px; border: 0;
+      background: linear-gradient(180deg,#3ADF68,#28B84C) !important; color: #04210d !important;
+      box-shadow: 0 3px 10px rgba(48,209,88,.35), inset 0 1px 0 rgba(255,255,255,.3);
+      display: inline-flex; align-items: center; gap: 5px;
+    }
+    .shift-card .shift-btn::before { content: "▶"; font-size: 10px; }
+    .shift-card.online .shift-btn {
+      background: rgba(255,69,58,.14) !important; color: #FF6B61 !important;
+      box-shadow: inset 0 0 0 1.5px rgba(255,69,58,.6) !important;
+    }
+    .shift-card.online .shift-btn::before { content: "■"; font-size: 10px; }
+    .shift-card .shift-btn:active { transform: scale(.94); }
   </style>
 </head>
 <body>
@@ -1693,8 +1713,8 @@
           </div>
           <div class="shift-mini"><span>時數</span><strong id="shiftHours">0h 0m</strong></div>
           <div class="shift-mini"><span>時薪</span><strong class="shift-rate" id="shiftRate">--</strong></div>
+          <button type="button" class="shift-btn" id="shiftBtn" onclick="toggleShift()">上線</button>
         </div>
-        <button type="button" class="shift-btn" id="shiftBtn" onclick="toggleShift()">上線</button>
       </div>
       <div class="day-kpi-grid">
         <div class="day-kpi-item kpi-income">
