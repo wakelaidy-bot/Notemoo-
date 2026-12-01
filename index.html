@@ -872,6 +872,43 @@
       transition: width .5s var(--ease);
     }
     .target-hint { font-size: 10.5px; color: var(--text-muted); margin-top: 6px; text-align: right; }
+    .target-pct-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+    .target-met-badge {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 6px;
+      background: rgba(48, 209, 88, 0.18);
+      color: #30D158;
+      border: 0.5px solid rgba(48, 209, 88, 0.4);
+      letter-spacing: 0.2px;
+    }
+    .target-box.is-met {
+      border-color: rgba(48, 209, 88, 0.35);
+      background: linear-gradient(135deg, rgba(14, 41, 24, 0.55) 0%, var(--card-elevated) 70%);
+    }
+    .target-box.is-met .target-pct { color: #30D158; }
+    .target-box.is-met .target-fill {
+      background: linear-gradient(90deg, #28B84C, #30D158, #64D2FF);
+      box-shadow: 0 0 10px rgba(48, 209, 88, 0.35);
+    }
+    .target-box.is-met .target-track {
+      background: rgba(48, 209, 88, 0.12);
+    }
+    .target-box.is-over .target-met-badge {
+      background: rgba(100, 210, 255, 0.16);
+      color: #64D2FF;
+      border-color: rgba(100, 210, 255, 0.4);
+    }
+    .target-box.is-over .target-pct { color: #64D2FF; }
+    .target-box.is-over .target-fill {
+      background: linear-gradient(90deg, #30D158, #64D2FF, #0A84FF);
+    }
 
     /* 五格 KPI 馬賽克：三主二輔，同一視覺系統 */
     .kpi-mosaic {
@@ -1861,13 +1898,16 @@
       </div>
       <div class="net-amount tabular" id="netAmount">$0</div>
 
-      <div class="target-box" onclick="editTarget()" title="點擊修改目標金額">
+      <div class="target-box" id="targetBox" onclick="editTarget()" title="點擊修改目標金額">
         <div class="target-row">
           <span id="targetLabel" class="target-label">淨利目標: $60,000</span>
-          <span id="targetPct" class="target-pct">0%</span>
+          <span class="target-pct-wrap">
+            <span id="targetMetBadge" class="target-met-badge" hidden>已達標</span>
+            <span id="targetPct" class="target-pct">0%</span>
+          </span>
         </div>
         <div class="target-track"><div id="targetProgressBar" class="target-fill"></div></div>
-        <div class="target-hint">點此修改目標 ✎</div>
+        <div class="target-hint" id="targetHint">點此修改目標 ✎</div>
       </div>
 
       <div class="kpi-mosaic">
@@ -1896,7 +1936,31 @@
 
     <div class="section-title">深入分析 · 點標題展開</div>
 
-    <!-- ② 本週快覽（最常查） -->
+    <!-- ② 工時效率 -->
+    <div class="work-card fold collapsed" id="workCard">
+      <div class="work-head fold-head" onclick="toggleFold('workCard')">
+        <span class="fold-title">⏱️ 工時效率 <small id="workMonthLabel">--</small></span>
+        <span class="fold-right"><b id="workFoldRate">--</b><span class="fold-chev">›</span></span>
+      </div>
+      <div class="fold-body"><div class="fold-inner">
+        <div class="work-hero">
+          <div>
+            <div class="work-hero-label">平均時薪</div>
+            <div class="work-hero-val" id="workMonthRate">--</div>
+          </div>
+          <div class="work-hero-side">
+            <div><span>總上線</span><strong id="workMonthHours">0h 0m</strong></div>
+            <div><span>上線天數</span><strong id="workMonthDays">0 天</strong></div>
+            <div><span>日均上線</span><strong id="workDayAvg">--</strong></div>
+          </div>
+        </div>
+        <div id="workBestDayBox"></div>
+        <div id="weekdayEffContainer"></div>
+        <div class="work-note" id="workNote">平均時薪 = 有上線日的實收 ÷ 上線時數。星期排行可看出哪天時薪效益最好。</div>
+      </div></div>
+    </div>
+
+    <!-- ③ 本週營收 -->
     <div class="chart-card weekly-card collapsed" id="weeklyCard">
       <div class="weekly-toggle" onclick="toggleWeeklyCard()">
         <div class="fold-head-main">
@@ -1962,30 +2026,6 @@
         <div id="rankCardList" class="rank-card-list"></div>
         <div id="categoryBreakdown" class="cat-breakdown"></div>
         <div id="categoryDrilldown"></div>
-      </div></div>
-    </div>
-
-    <!-- ④ 工時與時薪（深度） -->
-    <div class="work-card fold collapsed" id="workCard">
-      <div class="work-head fold-head" onclick="toggleFold('workCard')">
-        <span class="fold-title">⏱️ 工時效率 <small id="workMonthLabel">--</small></span>
-        <span class="fold-right"><b id="workFoldRate">--</b><span class="fold-chev">›</span></span>
-      </div>
-      <div class="fold-body"><div class="fold-inner">
-        <div class="work-hero">
-          <div>
-            <div class="work-hero-label">平均時薪</div>
-            <div class="work-hero-val" id="workMonthRate">--</div>
-          </div>
-          <div class="work-hero-side">
-            <div><span>總上線</span><strong id="workMonthHours">0h 0m</strong></div>
-            <div><span>上線天數</span><strong id="workMonthDays">0 天</strong></div>
-            <div><span>日均上線</span><strong id="workDayAvg">--</strong></div>
-          </div>
-        </div>
-        <div id="workBestDayBox"></div>
-        <div id="weekdayEffContainer"></div>
-        <div class="work-note" id="workNote">平均時薪 = 有上線日的實收 ÷ 上線時數。星期排行可看出哪天時薪效益最好。</div>
       </div></div>
     </div>
 
@@ -2886,11 +2926,32 @@
     animNum(document.getElementById('totalDeduction'), totalDeduction, _fmtD);
 
     const targetVal = viewMode === 'month' ? targets.month : targets.year;
-    const targetPct = targetVal > 0 ? ((net / targetVal) * 100).toFixed(1) : 0;
-    const displayPct = net > 0 ? Math.min(100, targetPct) : 0;
-    document.getElementById('targetLabel').textContent = `${viewMode === 'month' ? '本月' : '年度'}淨利目標 ($${targetVal.toLocaleString()})：達成率 ${targetPct}%`;
+    const targetPctNum = targetVal > 0 ? (net / targetVal) * 100 : 0;
+    const targetPct = targetPctNum.toFixed(1);
+    const displayPct = net > 0 ? Math.min(100, targetPctNum) : 0;
+    const isMet = targetVal > 0 && net >= targetVal;
+    const isOver = targetVal > 0 && net > targetVal;
+    document.getElementById('targetLabel').textContent = isMet
+      ? `${viewMode === 'month' ? '本月' : '年度'}淨利目標 $${targetVal.toLocaleString()}`
+      : `${viewMode === 'month' ? '本月' : '年度'}淨利目標 ($${targetVal.toLocaleString()})：達成率 ${targetPct}%`;
     document.getElementById('targetPct').textContent = `${targetPct}%`;
     document.getElementById('targetProgressBar').style.width = `${displayPct}%`;
+    const tBox = document.getElementById('targetBox');
+    const tBadge = document.getElementById('targetMetBadge');
+    const tHint = document.getElementById('targetHint');
+    if (tBox) {
+      tBox.classList.toggle('is-met', isMet);
+      tBox.classList.toggle('is-over', isOver);
+    }
+    if (tBadge) {
+      tBadge.hidden = !isMet;
+      tBadge.textContent = isOver ? '超標' : '已達標';
+    }
+    if (tHint) {
+      tHint.textContent = isOver
+        ? `已超出目標 $${(net - targetVal).toLocaleString()} · 點此修改 ✎`
+        : (isMet ? '恭喜達標！點此可調整下一階段目標 ✎' : '點此修改目標 ✎');
+    }
 
     const incomeTxList = periodList.filter(t => t.type === 'income');
     const totalCount = incomeTxList.length;
