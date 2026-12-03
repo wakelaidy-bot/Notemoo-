@@ -4397,18 +4397,38 @@
     return Array.from(map.values());
   }
 
+  // 同一筆紀錄可能因舊手機版本或匯入資料而產生不同 ID。
+  // 先用 ID 去重，再用內容指紋去除完全相同的重複紀錄。
+  function transactionFingerprint(t) {
+    if (!t) return '';
+    return [
+      String(t.date || ''), String(t.type || ''), String(t.category || ''),
+      Number(t.amount || 0), Number(t.rawAmount || 0), Number(t.deduction || 0),
+      Number(t.tipFee || 0), String(t.note || '')
+    ].join('|');
+  }
+
   function mergeTransactions(localList, cloudList) {
-    const map = new Map();
+    const byId = new Map();
     const put = (t) => {
       if (!t || t.id == null) return;
       const key = String(t.id);
       if (deletedIds[key]) return;
-      const prev = map.get(key);
-      if (!prev || (t.updatedAt || 0) >= (prev.updatedAt || 0)) map.set(key, t);
+      const prev = byId.get(key);
+      if (!prev || (t.updatedAt || 0) >= (prev.updatedAt || 0)) byId.set(key, t);
     };
+    // 雲端先放入；相同內容指紋時優先保留雲端版本。
     (Array.isArray(cloudList) ? cloudList : []).forEach(put);
     (Array.isArray(localList) ? localList : []).forEach(put);
-    return Array.from(map.values());
+
+    const byFingerprint = new Map();
+    Array.from(byId.values()).forEach(t => {
+      const fp = transactionFingerprint(t);
+      if (!fp) return;
+      const prev = byFingerprint.get(fp);
+      if (!prev || (t.updatedAt || 0) > (prev.updatedAt || 0)) byFingerprint.set(fp, t);
+    });
+    return Array.from(byFingerprint.values());
   }
 
   let syncInFlight = false;
