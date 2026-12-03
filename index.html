@@ -2037,6 +2037,124 @@
       *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
     }
 
+
+
+    /* ===== 分頁動畫與分析頁排版優化 ===== */
+    [data-theme="dark"] {
+      --bg: #050608;
+      --card: #111318;
+      --card-elevated: #191C24;
+      --text: #F5F7FB;
+      --text-muted: #98A2B3;
+      --accent: #6EA8FF;
+      --income: #55D889;
+      --expense: #FF8A5B;
+      --deduct: #F6D365;
+      --tip: #B99AFF;
+      --avg: #72C8FF;
+      --day-income: #72C8FF;
+      --border: rgba(255,255,255,.095);
+      --border-strong: rgba(255,255,255,.19);
+      --gray-btn: #20242E;
+      --gray-btn-2: #2B3140;
+      --card-shadow: 0 14px 34px rgba(0,0,0,.38), 0 0 0 1px rgba(110,168,255,.025);
+    }
+    [data-theme="dark"] header.app-header {
+      background: rgba(5,6,8,.86);
+      box-shadow: 0 8px 24px rgba(0,0,0,.20);
+    }
+    [data-theme="dark"] .net-amount {
+      text-shadow: 0 0 30px rgba(110,168,255,.24);
+    }
+    [data-theme="dark"] .summary-card,
+    [data-theme="dark"] .calendar-card,
+    [data-theme="dark"] .chart-card,
+    [data-theme="dark"] .work-card,
+    [data-theme="dark"] .shift-card {
+      background: linear-gradient(145deg, #151820 0%, #0F1116 100%);
+      box-shadow: var(--card-shadow), inset 0 1px 0 rgba(255,255,255,.035);
+    }
+    [data-theme="dark"] .kpi-cell,
+    [data-theme="dark"] .target-box,
+    [data-theme="dark"] #chartView .chart-wrapper {
+      background: linear-gradient(145deg, #1A1E27, #14171E);
+      border-color: rgba(255,255,255,.085);
+    }
+    [data-theme="dark"] .view-mode-pill,
+    [data-theme="dark"] .chart-type-seg {
+      background: #0C0E12;
+      border-color: rgba(255,255,255,.11);
+    }
+    [data-theme="dark"] .vmp-btn.on,
+    [data-theme="dark"] .chart-type-seg button.on {
+      background: linear-gradient(135deg, #385D9E, #263E70);
+      color: #F4F8FF;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,.16), 0 4px 12px rgba(44,87,160,.20);
+    }
+    [data-theme="dark"] .tabbar {
+      background: linear-gradient(to top, rgba(5,6,8,.98), rgba(5,6,8,.84));
+      border-top-color: rgba(255,255,255,.10);
+    }
+    [data-theme="dark"] .tabbar .fab {
+      background: linear-gradient(135deg, #4B8DFF, #6F5BFF);
+      box-shadow: 0 10px 26px rgba(78,112,255,.30), inset 0 1px 0 rgba(255,255,255,.28);
+    }
+
+    .tab-view.fade-in {
+      animation: viewEnter .38s cubic-bezier(.22,.8,.24,1) both;
+      will-change: opacity, transform;
+    }
+    @keyframes viewEnter {
+      from { opacity: 0; transform: translateY(10px) scale(.992); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    #chartView.fade-in .summary-card {
+      animation: cardLift .42s .03s cubic-bezier(.22,.8,.24,1) both;
+    }
+    #chartView.fade-in #workCard {
+      animation: cardLift .42s .10s cubic-bezier(.22,.8,.24,1) both;
+    }
+    #chartView.fade-in #weeklyCard {
+      animation: cardLift .42s .16s cubic-bezier(.22,.8,.24,1) both;
+    }
+    #chartView.fade-in #catChartCard {
+      animation: cardLift .42s .22s cubic-bezier(.22,.8,.24,1) both;
+    }
+    @keyframes cardLift {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .fold-head, .weekly-toggle {
+      transition: background .22s ease, padding .22s ease;
+    }
+    .fold-head:hover, .weekly-toggle:hover { background: rgba(110,168,255,.045); }
+    .fold-chev, .weekly-chev { transition: transform .25s cubic-bezier(.22,.8,.24,1), color .2s; }
+    .fold:not(.collapsed) .fold-chev, .weekly-card:not(.collapsed) .weekly-chev { color: var(--accent); }
+
+    /* 分析頁資訊層級：摘要大、細節收斂、卡片間距一致 */
+    #chartView { padding-bottom: 8px; }
+    #chartView .summary-card { margin-bottom: 16px; }
+    #chartView .section-title { margin: 6px 4px 10px; color: var(--text-muted); }
+    #chartView .work-card, #chartView .weekly-card, #chartView .chart-card { margin-bottom: 10px; }
+    #chartView .fold-head, #chartView .weekly-toggle {
+      min-height: 60px;
+      padding: 15px 16px;
+    }
+    #chartView .fold-title, #chartView .weekly-toggle-title { letter-spacing: .01em; }
+    #chartView .fold-body, #chartView .weekly-body { padding-top: 2px; }
+    #chartView .fold-inner { padding: 14px 16px 17px; }
+    #chartView .chart-wrapper { margin: 4px 0 10px; }
+    #chartView .work-hero { border-radius: 16px; padding: 16px; }
+    #chartView .work-note { line-height: 1.55; color: var(--text-muted); }
+    #chartView .weekly-hero-row { margin: 4px 0 12px; }
+    #chartView .weekly-days-row { gap: 6px; }
+    #chartView .weekly-day-pill { border-radius: 12px; }
+    @media (prefers-reduced-motion: reduce) {
+      .tab-view.fade-in, #chartView.fade-in .summary-card,
+      #chartView.fade-in #workCard, #chartView.fade-in #weeklyCard,
+      #chartView.fade-in #catChartCard { animation: none; }
+    }
+
   </style>
 </head>
 <body>
