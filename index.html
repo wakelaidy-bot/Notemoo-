@@ -4372,13 +4372,17 @@
       }
     } catch (_) {}
 
-    await fetch(API_URL, {
-      method: 'POST',
-      mode: 'no-cors',
-      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-      body: bodyStr
-    });
-    return { verified: false };
+    // no-cors 只能確認請求送出，無法確認 Apps Script 是否成功寫入。
+    // 因此不可把它當成「已同步」，交由下次同步再次確認，避免資料悄悄遺失。
+    try {
+      await fetch(API_URL, {
+        method: 'POST',
+        mode: 'no-cors',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: bodyStr
+      });
+    } catch (_) {}
+    return { verified: false, sent: true };
   }
 
   function normalizeList(list) {
@@ -4521,6 +4525,12 @@
         }
       }
 
+      // 只有收到並解析到 Apps Script 的成功回應，才可以清除待刪除清單與覆蓋旗標。
+      // no-cors 回應無法驗證時，保留待同步狀態，避免手機以為資料已安全寫入。
+      if (!res || !res.verified || !res.data) {
+        setSyncLabel('待補傳');
+        return false;
+      }
       deletedIds = {};
       safeSetStorage('driver_deleted_ids_v1', deletedIds);
       replaceAllOnNextPush = false;
