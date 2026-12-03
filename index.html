@@ -2155,6 +2155,66 @@
       #chartView.fade-in #catChartCard { animation: none; }
     }
 
+
+
+    /* ===== iPhone XS Max / 414px 頂部導覽最佳化 ===== */
+    @media (max-width: 430px) {
+      header.app-header {
+        padding: 7px 10px;
+        gap: 5px;
+        min-height: 58px;
+      }
+      .month-selector {
+        flex: 1 1 auto;
+        min-width: 0;
+        gap: 3px;
+      }
+      .month-selector .month-btn {
+        width: 34px;
+        min-width: 34px;
+        height: 34px;
+      }
+      .period-col {
+        min-width: 0;
+        flex: 1 1 auto;
+        padding-left: 2px;
+        padding-right: 2px;
+      }
+      .period-label {
+        font-size: 15px;
+        max-width: 112px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+      .sync-status { font-size: 9.5px; max-width: 112px; overflow: hidden; text-overflow: ellipsis; }
+      .header-actions {
+        flex: 0 0 auto;
+        gap: 4px;
+      }
+      .header-actions .header-btn {
+        width: 34px;
+        min-width: 34px;
+        height: 34px;
+        min-height: 34px;
+        padding: 0;
+        border-radius: 11px;
+        font-size: 0;
+      }
+      .header-actions .header-btn::before {
+        font-size: 15px;
+        line-height: 1;
+      }
+      .header-actions .theme-btn::before { content: '◐'; }
+      .header-actions .theme-btn { min-width: 34px; }
+      .header-actions .theme-btn .sync-btn-txt { display: none; }
+      .header-actions .header-btn[onclick="openCatModal()"]::before { content: '🏷️'; font-size: 14px; }
+      .header-actions .sync-btn::before { content: '↻'; font-size: 20px; font-weight: 800; }
+      .header-actions .sync-btn.busy::before { content: '⋯'; }
+      .header-actions .sync-btn.done::before { content: '✓'; font-size: 17px; }
+      .header-actions .sync-btn .sync-btn-txt { display: none; }
+    }
+
   </style>
 </head>
 <body>
