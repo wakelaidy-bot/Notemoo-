@@ -2215,6 +2215,69 @@
       .header-actions .sync-btn .sync-btn-txt { display: none; }
     }
 
+
+
+    /* ===== 分析頁互動優化：展開、圖表回饋與觸控狀態 ===== */
+    .fold, .weekly-card {
+      will-change: box-shadow, border-color;
+    }
+    .fold:not(.collapsed) .fold-inner,
+    .weekly-card:not(.collapsed) .fold-inner {
+      animation: analysisContentIn .38s var(--ease) both;
+    }
+    .chart-wrapper {
+      overflow: hidden;
+      border: 1px solid transparent;
+      transition: background .25s var(--ease), border-color .25s var(--ease), box-shadow .25s var(--ease);
+    }
+    .chart-wrapper.chart-active {
+      border-color: rgba(110, 168, 255, .34);
+      background: rgba(110, 168, 255, .055) !important;
+      box-shadow: 0 0 0 3px rgba(110, 168, 255, .07), 0 10px 24px rgba(0,0,0,.16);
+    }
+    .chart-wrapper canvas { cursor: pointer; touch-action: manipulation; }
+    .weekly-card:not(.collapsed) .weekly-chart-wrap,
+    #catChartCard:not(.collapsed) .chart-wrapper {
+      animation: chartSurfaceIn .46s .06s var(--ease) both;
+    }
+    .rank-card {
+      transition: transform .2s var(--ease), box-shadow .2s var(--ease), background .2s, outline-color .2s;
+    }
+    .rank-card:hover { transform: translateY(-2px); box-shadow: 0 8px 18px rgba(0,0,0,.2); }
+    .rank-card.active-filter { animation: selectedPulse .42s var(--ease); }
+    .weekly-day-pill, .weekly-hourly-row, .stat-row.clickable-row {
+      transition: transform .18s var(--ease), background .18s, border-color .18s;
+    }
+    .weekly-day-pill:active, .weekly-hourly-row:active, .rank-card:active { transform: scale(.97); }
+    #chartView.fade-in .chart-card,
+    #chartView.fade-in .work-card { animation: cardLift .42s var(--ease) both; }
+    #chartView.fade-in .chart-card:nth-of-type(3) { animation-delay: .06s; }
+    #chartView.fade-in .chart-card:nth-of-type(4) { animation-delay: .12s; }
+    #chartView.fade-in .chart-card:nth-of-type(5) { animation-delay: .18s; }
+
+    @keyframes analysisContentIn {
+      from { opacity: .12; transform: translateY(-5px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes chartSurfaceIn {
+      from { opacity: .35; transform: scale(.985); }
+      to { opacity: 1; transform: scale(1); }
+    }
+    @keyframes selectedPulse {
+      0% { box-shadow: 0 0 0 0 rgba(110,168,255,.38); }
+      100% { box-shadow: 0 0 0 8px rgba(110,168,255,0); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .fold:not(.collapsed) .fold-inner,
+      .weekly-card:not(.collapsed) .fold-inner,
+      .weekly-card:not(.collapsed) .weekly-chart-wrap,
+      #catChartCard:not(.collapsed) .chart-wrapper,
+      #chartView.fade-in .chart-card,
+      #chartView.fade-in .work-card,
+      .rank-card.active-filter { animation: none !important; }
+      .chart-wrapper, .rank-card, .weekly-day-pill, .weekly-hourly-row { transition: none !important; }
+    }
+
   </style>
 </head>
 <body>
@@ -2353,11 +2416,11 @@
 
     <!-- ② 工時效率 -->
     <div class="work-card fold collapsed" id="workCard">
-      <div class="work-head fold-head" onclick="toggleFold('workCard')">
+      <div class="work-head fold-head" role="button" tabindex="0" aria-controls="workCardBody" aria-expanded="false" onclick="toggleFold('workCard')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();toggleFold('workCard')}" >
         <span class="fold-title">⏱️ 工時效率 <small id="workMonthLabel">--</small></span>
         <span class="fold-right"><b id="workFoldRate">--</b><span class="fold-chev">›</span></span>
       </div>
-      <div class="fold-body"><div class="fold-inner">
+      <div class="fold-body" id="workCardBody"><div class="fold-inner">
         <div class="work-hero">
           <div>
             <div class="work-hero-label">平均時薪</div>
@@ -2436,7 +2499,7 @@
             <strong class="doughnut-center-value inc-color" id="doughnutCenterValue">$0</strong>
           </div>
         </div>
-        <div class="chart-tip">點圓環或下方項目可鑽取明細</div>
+        <div class="chart-tip">點圓環或下方項目可鑽取明細 · 再點一次可取消篩選</div>
 
         <div id="rankCardList" class="rank-card-list"></div>
         <div id="categoryBreakdown" class="cat-breakdown"></div>
@@ -3751,15 +3814,21 @@
       options: {
         responsive: true,
         maintainAspectRatio: false,
+        animation: { duration: 520, easing: 'easeOutQuart' },
+        interaction: { mode: 'index', intersect: false },
         onClick: (event, elements) => {
           if (elements && elements.length > 0) {
             const idx = elements[0].index;
+            flashChartSurface('weeklyBarChart');
             selectDate(weekDates[idx]);
           }
         },
         plugins: {
           legend: { display: false },
           tooltip: {
+            displayColors: false,
+            padding: 10,
+            cornerRadius: 10,
             callbacks: {
               title: (items) => weekLabels[items[0].dataIndex],
               label: (ctxItem) => {
@@ -3976,15 +4045,25 @@
         responsive: true,
         maintainAspectRatio: false,
         cutout: '66%',
+        animation: { duration: 560, easing: 'easeOutQuart', animateRotate: true, animateScale: true },
+        interaction: { mode: 'nearest', intersect: true },
+        onHover: (event, elements) => {
+          const canvas = event && event.native && event.native.target;
+          if (canvas) canvas.style.cursor = elements && elements.length ? 'pointer' : 'default';
+        },
         onClick: (event, elements) => {
           if (elements && elements.length > 0) {
             const idx = elements[0].index;
+            flashChartSurface('categoryChart');
             toggleDrillCategory(resolvedItems[idx].catId);
           }
         },
         plugins: {
           legend: { display: false },
           tooltip: {
+            displayColors: false,
+            padding: 10,
+            cornerRadius: 10,
             callbacks: {
               label: (context) => {
                 const val = context.raw;
@@ -5450,6 +5529,17 @@
       if (document.getElementById('chartView').style.display !== 'none') renderWorkStats();
     }
   }, 30000);
+
+  function flashChartSurface(canvasId) {
+    const canvas = document.getElementById(canvasId);
+    const surface = canvas ? canvas.closest('.chart-wrapper') : null;
+    if (!surface) return;
+    surface.classList.remove('chart-active');
+    void surface.offsetWidth;
+    surface.classList.add('chart-active');
+    clearTimeout(surface._activeTimer);
+    surface._activeTimer = setTimeout(() => surface.classList.remove('chart-active'), 520);
+  }
 
   function toggleFold(id) {
     const card = document.getElementById(id);
