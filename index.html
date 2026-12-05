@@ -2375,6 +2375,103 @@
       .kpi-pair-value { font-size: 14px; }
     }
 
+    /* ===== 手機版相容性收尾：窄螢幕避免擠壓與裁切 ===== */
+    .cal-badge-inc {
+      font-size: clamp(7px, 2.3vw, 9.5px);
+      padding-left: 1px;
+      padding-right: 1px;
+      letter-spacing: -.35px;
+      text-overflow: ellipsis;
+    }
+    .kpi-pair-value {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 100%;
+    }
+    .platform-table-scroll {
+      width: 100%;
+      max-width: 100%;
+      overflow-x: auto;
+      overscroll-behavior-x: contain;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: thin;
+      border-radius: 10px;
+    }
+    .platform-table-scroll:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+    .bottom-sheet {
+      max-height: 92vh;
+      max-height: min(92vh, calc(100dvh - env(safe-area-inset-top) - 8px));
+    }
+    .bottom-sheet input,
+    .bottom-sheet select,
+    .bottom-sheet textarea,
+    .meta-inputs > *,
+    .fixed-return-adjust { min-width: 0; }
+    .header-actions .sync-btn.busy::before { display: none; }
+
+    @media (max-width: 380px) {
+      /* 把原本三欄的分析 KPI 改為兩欄，讓高金額保留完整可讀空間 */
+      .kpi-mosaic { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; }
+      .kpi-cell, .kpi-cell.m-avg, .kpi-cell.m-rev { grid-column: span 1; min-width: 0; }
+      .kpi-cell.m-rev { grid-column: 1 / -1; }
+      .kpi-cell { padding: 10px 9px; }
+      .kpi-cell span { white-space: normal; line-height: 1.2; }
+      .kpi-cell strong, .kpi-cell.m-avg strong, .kpi-cell.m-rev strong { font-size: 14px; }
+      .platform-table { min-width: 420px; }
+      .platform-table-scroll::after { content: '左右滑動查看明細'; display: block; position: sticky; left: 0; width: max-content; padding: 5px 2px 0; color: var(--text-muted); font-size: 10px; }
+    }
+
+    @media (max-width: 360px) {
+      /* 上線狀態改為兩列：標題佔滿第一列，避免窄欄把中文字逐字折行 */
+      .shift-row {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto;
+        gap: 7px;
+      }
+      .shift-status {
+        grid-column: 1 / -1;
+        width: 100%;
+        min-height: 30px;
+      }
+      .shift-status-txt { flex: 1; }
+      .shift-status-txt > span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      .shift-status-txt small { max-width: 100%; }
+      .shift-mini { flex-direction: row; justify-content: space-between; align-items: center; gap: 4px; }
+      .shift-mini span { font-size: 10px; }
+      .shift-mini strong, .shift-mini strong.shift-rate { font-size: 12px; }
+      .shift-card .shift-btn { min-width: 80px; padding: 0 11px; }
+
+      /* 工時摘要上下排列，避免時薪單位被擠到下一行 */
+      #chartView .work-hero {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        align-items: stretch;
+        gap: 10px;
+      }
+      #chartView .work-hero > div:first-child { min-width: 0; }
+      #chartView .work-hero-val { font-size: clamp(29px, 9vw, 34px); white-space: nowrap; line-height: 1.1; }
+      #chartView .work-hero-side {
+        width: 100%;
+        min-width: 0;
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 5px;
+      }
+      #chartView .work-hero-side > div {
+        min-width: 0;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 3px;
+        padding: 7px 6px;
+        font-size: 10px;
+      }
+      #chartView .work-hero-side span { font-size: 9px; }
+      #chartView .work-hero-side strong { font-size: 10px; white-space: nowrap; }
+    }
+
   </style>
 </head>
 <body>
@@ -3634,7 +3731,7 @@
       if (dayInc > 0 || dayExp > 0) {
         // 日曆金額固定顯示當日收入；若當天只有支出，明確顯示 $0。
         const incomeLabel = `$${dayInc.toLocaleString()}`;
-        badgeHtml = `<div class="cal-badge-inc">${incomeLabel}</div>`;
+        badgeHtml = `<div class="cal-badge-inc" title="當日收入 ${incomeLabel}" aria-label="當日收入 ${incomeLabel}">${incomeLabel}</div>`;
       }
 
       const expDotHtml = dayExp > 0 ? `<span class="cal-exp-dot"></span>` : '';
@@ -4205,7 +4302,7 @@
     });
     rankListEl.innerHTML = rankHtml;
 
-    let tableHtml = `<div class="breakdown-title">分類明細</div>`;
+    let tableHtml = `<div class="breakdown-title">分類明細</div><div class="platform-table-scroll" role="region" aria-label="分類明細表，可左右滑動查看" tabindex="0">`;
     if (chartMode === 'income') {
       tableHtml += `
         <table class="platform-table">
@@ -4233,7 +4330,7 @@
           </tr>
         `;
       });
-      tableHtml += `</tbody></table>`;
+      tableHtml += `</tbody></table></div>`;
     } else {
       tableHtml += `
         <table class="platform-table">
@@ -4259,7 +4356,7 @@
           </tr>
         `;
       });
-      tableHtml += `</tbody></table>`;
+      tableHtml += `</tbody></table></div>`;
     }
     tableHtml += `<div class="breakdown-foot">${chartMode === 'income' ? '總實收' : '營運支出'}：$${totalAmount.toLocaleString()}</div>`;
     breakdownEl.innerHTML = tableHtml + renderReturnSection();
