@@ -2472,6 +2472,19 @@
       #chartView .work-hero-side strong { font-size: 10px; white-space: nowrap; }
     }
 
+    /* 依原版格子寬度，只放大首頁「收入／回金」兩格，完整保留五位數 */
+    .day-kpi-item.kpi-income .day-kpi-label,
+    .day-kpi-item.kpi-deduct .day-kpi-label { font-size: 12px; }
+    .day-kpi-item.kpi-income .day-kpi-val,
+    .day-kpi-item.kpi-deduct .day-kpi-val {
+      font-size: clamp(16px, 4.4vw, 18px);
+      letter-spacing: -.4px;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+      overflow: visible;
+      text-overflow: clip;
+    }
+
   </style>
 </head>
 <body>
