@@ -4665,7 +4665,7 @@
     } else if (currentCalcMode === 'opt2') {
       const hundredReturn = calculateHundredReturn(raw, fixedFee);
       const totalReturn = Math.min(raw, Math.max(0, fixedFee) + hundredReturn);
-      formulaEl.textContent = `公式：固定$${fixedFee} + 百回$${hundredReturn} = 回金$${totalReturn}（扣固定後×10%，捨個位）`;
+      formulaEl.textContent = `固定$${fixedFee} + 百回$${hundredReturn} = 回金$${totalReturn}`;
     } else {
       formulaEl.textContent = `公式：全額實拿 + 小費$${tipFee}`;
     }
