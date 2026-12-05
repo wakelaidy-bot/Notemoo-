@@ -4630,9 +4630,9 @@
       autoNote = `固定回金$${fee}(原$${raw})`;
     } else if (mode === 'opt2') {
       const hundredReturn = calculateHundredReturn(raw, fee);
-      deduction = Math.min(raw, hundredReturn);
+      deduction = Math.min(raw, fee + hundredReturn);
       finalAmount = Math.max(0, raw - deduction) + tip;
-      autoNote = `百回$${hundredReturn}(扣固定$${fee},原$${raw},回$${deduction})`;
+      autoNote = `固定$${fee}+百回$${hundredReturn}(原$${raw},回$${deduction})`;
     } else {
       deduction = 0;
       finalAmount = raw + tip;
@@ -4658,7 +4658,8 @@
       formulaEl.textContent = `公式：(總金額 - 固定$${fixedFee}) + 小費$${tipFee}`;
     } else if (currentCalcMode === 'opt2') {
       const hundredReturn = calculateHundredReturn(raw, fixedFee);
-      formulaEl.textContent = `公式：百回＝（總金額 - 固定$${fixedFee}）×10%，無條件去掉個位數 → 回金$${hundredReturn}`;
+      const totalReturn = Math.min(raw, Math.max(0, fixedFee) + hundredReturn);
+      formulaEl.textContent = `公式：回金＝固定$${fixedFee} + 百回$${hundredReturn} = $${totalReturn}；百回＝（總額$${raw.toLocaleString()} - 固定$${fixedFee}）×10%，無條件去掉個位數`;
     } else {
       formulaEl.textContent = `公式：全額實拿 + 小費$${tipFee}`;
     }
