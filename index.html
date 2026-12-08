@@ -2485,6 +2485,61 @@
       text-overflow: clip;
     }
 
+    /* 接單紀錄與分類結構共用同一期別與收入資料 */
+    .order-record-panel {
+      margin-bottom: 16px;
+      padding: 13px;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      background: linear-gradient(145deg, rgba(10,132,255,.08), var(--card-elevated));
+    }
+    .order-record-title { font-size: 15px; font-weight: 800; }
+    .order-record-sub { margin-top: 3px; color: var(--text-muted); font-size: 11px; line-height: 1.45; }
+    .order-period-bar { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 12px; }
+    .order-period-stepper { display: flex; align-items: center; gap: 5px; min-width: 0; }
+    .order-period-stepper button {
+      width: 32px; height: 32px; border: 1px solid var(--border); border-radius: 10px;
+      color: var(--text); background: var(--gray-btn); font-size: 19px; line-height: 1; cursor: pointer;
+    }
+    .order-period-label { min-width: 94px; text-align: center; color: var(--text); font-size: 12.5px; font-weight: 700; white-space: nowrap; }
+    .order-mode-switch { display: inline-flex; padding: 3px; gap: 2px; border: 1px solid var(--border); border-radius: 11px; background: var(--gray-btn); }
+    .order-mode-switch button { min-width: 38px; padding: 6px 9px; border: 0; border-radius: 8px; color: var(--text-muted); background: transparent; font-size: 11.5px; font-weight: 700; cursor: pointer; }
+    .order-mode-switch button.on { color: var(--text); background: var(--card); box-shadow: 0 1px 4px rgba(0,0,0,.16); }
+    .order-summary-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; margin: 11px 0 14px; }
+    .order-kpi { min-width: 0; padding: 10px 8px; border: 1px solid var(--border); border-radius: 12px; background: var(--card); }
+    .order-kpi-label { display: block; margin-bottom: 4px; color: var(--text-muted); font-size: 10.5px; white-space: nowrap; }
+    .order-kpi-value { display: block; overflow: hidden; color: var(--text); font-size: clamp(15px, 3.8vw, 19px); font-weight: 800; font-variant-numeric: tabular-nums; white-space: nowrap; text-overflow: ellipsis; }
+    .order-kpi.revenue .order-kpi-value { color: var(--day-income, #64D2FF); }
+    .order-kpi.returns .order-kpi-value { color: var(--deduct, #FF9F0A); }
+    .order-chart-head, .order-detail-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin: 4px 1px 7px; }
+    .order-chart-head strong, .order-detail-head strong { font-size: 12.5px; }
+    .order-chart-head small, .order-detail-head small { color: var(--text-muted); font-size: 10.5px; text-align: right; }
+    .order-chart-wrap { height: 190px; min-height: 170px; margin: 0; }
+    .order-chart-wrap canvas { cursor: pointer; }
+    .order-detail-head { margin-top: 13px; }
+    .order-daily-list { display: flex; flex-direction: column; gap: 6px; max-height: 340px; overflow-y: auto; padding-right: 2px; }
+    .order-day-row { width: 100%; padding: 9px 11px; border: 1px solid var(--border); border-radius: 11px; color: var(--text); background: var(--card); text-align: left; cursor: pointer; }
+    .order-day-top, .order-day-bottom { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .order-day-title { font-size: 12px; font-weight: 700; }
+    .order-day-revenue { color: var(--day-income, #64D2FF); font-size: 13px; font-weight: 800; font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .order-day-bottom { margin-top: 4px; color: var(--text-muted); font-size: 10.5px; }
+    .order-empty { padding: 16px 8px; color: var(--text-muted); font-size: 12px; text-align: center; }
+    .order-category-bridge { margin: 15px 0 9px; padding: 10px 11px; border: 1px solid var(--border); border-radius: 12px; background: var(--card-elevated); }
+    .order-category-bridge strong { display: block; font-size: 12.5px; }
+    .order-category-bridge small { display: block; margin-top: 3px; color: var(--text-muted); font-size: 10.5px; line-height: 1.45; }
+    .order-fold-summary { color: var(--text-muted); font-size: 11px; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
+    @media (max-width: 520px) {
+      .order-record-panel { padding: 11px; }
+      .order-period-bar { gap: 5px; }
+      .order-period-label { min-width: 76px; font-size: 11.5px; }
+      .order-period-stepper button { width: 29px; height: 30px; }
+      .order-mode-switch button { min-width: 32px; padding: 6px 7px; }
+      .order-summary-grid { gap: 5px; }
+      .order-kpi { padding: 9px 6px; }
+      .order-kpi-label { font-size: 10px; }
+      .order-kpi-value { font-size: clamp(13px, 3.6vw, 16px); }
+    }
+
   </style>
 </head>
 <body>
@@ -2592,7 +2647,7 @@
 
       <div class="target-box" id="targetBox" onclick="editTarget()" title="點擊修改目標金額">
         <div class="target-row">
-          <span id="targetLabel" class="target-label">淨利目標: $60,000</span>
+          <span id="targetLabel" class="target-label">營收目標: $60,000</span>
           <span class="target-pct-wrap">
             <span id="targetMetBadge" class="target-met-badge" hidden>已達標</span>
             <span id="targetPct" class="target-pct">0%</span>
@@ -2604,7 +2659,7 @@
 
       <div class="kpi-mosaic">
         <div class="kpi-cell m-inc">
-          <span id="incomeTitleLabel">實收</span>
+          <span id="incomeTitleLabel">營收</span>
           <strong class="inc-color tabular" id="totalIncome">$0</strong>
         </div>
         <div class="kpi-cell m-exp">
@@ -2692,13 +2747,41 @@
       </div></div>
     </div>
 
-    <!-- ③ 分類結構 -->
+    <!-- 接單紀錄與分類結構共用同一份收入交易與分類資料 -->
     <div class="chart-card fold collapsed" id="catChartCard">
       <div class="fold-head" onclick="toggleFold('catChartCard')">
-        <span class="fold-title" id="chartTitle">🍩 分類結構</span>
-        <span class="fold-right"><span class="fold-chev">›</span></span>
+        <span class="fold-title" id="chartTitle">📋 接單紀錄與分類結構</span>
+        <span class="fold-right"><span class="order-fold-summary" id="orderFoldSummary">$0 · 0趟</span><span class="fold-chev">›</span></span>
       </div>
       <div class="fold-body"><div class="fold-inner">
+        <div class="order-record-panel">
+          <div class="order-record-title">接單紀錄</div>
+          <div class="order-record-sub">趟數按收入筆數計算；回金依每筆收入記錄彙總。分類明細沿用下方分類結構。</div>
+          <div class="order-period-bar">
+            <div class="order-period-stepper" aria-label="接單紀錄期間">
+              <button type="button" onclick="changePeriod(-1)" aria-label="上一期">‹</button>
+              <span id="orderPeriodLabel" class="order-period-label">--</span>
+              <button type="button" onclick="changePeriod(1)" aria-label="下一期">›</button>
+            </div>
+            <div class="order-mode-switch" role="group" aria-label="接單紀錄月或年度">
+              <button type="button" id="orderModeMonthBtn" class="on" onclick="if(viewMode!=='month')toggleViewMode()">月</button>
+              <button type="button" id="orderModeYearBtn" onclick="if(viewMode!=='year')toggleViewMode()">年</button>
+            </div>
+          </div>
+          <div class="order-summary-grid">
+            <div class="order-kpi revenue"><span class="order-kpi-label">總營收</span><strong class="order-kpi-value" id="orderTotalRevenue">$0</strong></div>
+            <div class="order-kpi"><span class="order-kpi-label">趟數</span><strong class="order-kpi-value" id="orderTotalTrips">0</strong></div>
+            <div class="order-kpi returns"><span class="order-kpi-label">回金</span><strong class="order-kpi-value" id="orderTotalReturns">$0</strong></div>
+          </div>
+          <div class="order-chart-head"><strong id="orderChartHeading">每日營收</strong><small>點圖表可查看該日帳務</small></div>
+          <div class="chart-wrapper order-chart-wrap"><canvas id="orderDailyChart"></canvas></div>
+          <div class="order-detail-head"><strong id="orderDetailHeading">每日接單明細</strong><small>點日期跳至日曆明細</small></div>
+          <div class="order-daily-list" id="orderDailyList"></div>
+        </div>
+        <div class="order-category-bridge">
+          <strong id="orderCategoryHeading">分類收入與回金</strong>
+          <small id="orderCategoryHint">趟數按收入分類計算；點分類列可展開單筆接單明細。</small>
+        </div>
         <div class="chart-type-seg">
           <button type="button" id="segInc" class="on" onclick="if(chartMode!=='income')toggleChartType()">收入</button>
           <button type="button" id="segExp" onclick="if(chartMode!=='expense')toggleChartType()">支出＋回金</button>
@@ -3165,6 +3248,7 @@
   let selectedDrillCategoryId = null;
   let chartInstance = null;
   let weeklyChartInstance = null;
+  let orderChartInstance = null;
 
   function formatShortClock(dateObj = new Date()) {
     const hh = String(dateObj.getHours()).padStart(2, '0');
@@ -3483,17 +3567,23 @@
   }
 
   function updatePeriodLabel() {
+    const orderPeriodLabel = document.getElementById('orderPeriodLabel');
+    if (orderPeriodLabel) {
+      orderPeriodLabel.textContent = viewMode === 'month'
+        ? `${currentYear}年 ${currentMonth + 1}月`
+        : `${currentYear}年度`;
+    }
     if (viewMode === 'month') {
       document.getElementById('currentPeriodLabel').textContent = `${currentYear}年 ${currentMonth + 1}月`;
       document.getElementById('netProfitLabel').textContent = '本月淨利結餘';
-      document.getElementById('incomeTitleLabel').textContent = '實收';
+      document.getElementById('incomeTitleLabel').textContent = '營收';
       document.getElementById('expenseTitleLabel').textContent = '營運支出';
       document.getElementById('countLabel').textContent = '日單均價';
       syncViewModePill();
     } else {
       document.getElementById('currentPeriodLabel').textContent = `${currentYear}年度`;
       document.getElementById('netProfitLabel').textContent = '年度淨利結餘';
-      document.getElementById('incomeTitleLabel').textContent = '年度實收';
+      document.getElementById('incomeTitleLabel').textContent = '年度營收';
       document.getElementById('expenseTitleLabel').textContent = '年度營運支出';
       document.getElementById('countLabel').textContent = '單均價';
       syncViewModePill();
@@ -3504,8 +3594,12 @@
     const isMonth = viewMode === 'month';
     const mBtn = document.getElementById('viewModeMonthBtn');
     const yBtn = document.getElementById('viewModeYearBtn');
+    const orderMBtn = document.getElementById('orderModeMonthBtn');
+    const orderYBtn = document.getElementById('orderModeYearBtn');
     if (mBtn) mBtn.classList.toggle('on', isMonth);
     if (yBtn) yBtn.classList.toggle('on', !isMonth);
+    if (orderMBtn) orderMBtn.classList.toggle('on', isMonth);
+    if (orderYBtn) orderYBtn.classList.toggle('on', !isMonth);
   }
 
   function toggleViewMode() {
@@ -3604,7 +3698,7 @@
   }
 
   async function editTarget() {
-    const typeName = viewMode === 'month' ? '月淨利' : '年度淨利';
+    const typeName = viewMode === 'month' ? '月營收' : '年度營收';
     const currentVal = viewMode === 'month' ? targets.month : targets.year;
     const input = await uiPrompt(`請輸入新的${typeName}目標金額 ($)`, currentVal, { title: '修改目標', input: 'number', okText: '儲存' });
     if (input !== null) {
@@ -3632,6 +3726,158 @@
     }
     const timeStr = String(info.at).replace('T', ' ').slice(0, 16);
     el.textContent = `上線紀錄自動備份：${timeStr}（保留最近 ${info.count} 份）`;
+  }
+
+  function renderOrderRecords(periodList) {
+    const dailyListEl = document.getElementById('orderDailyList');
+    if (!dailyListEl) return;
+
+    const incomeList = periodList.filter(t => t.type === 'income');
+    const buckets = new Map();
+    let totalRevenue = 0;
+    let totalReturns = 0;
+
+    incomeList.forEach(t => {
+      const amount = Number(t.amount) || 0;
+      const deduction = Number(t.deduction) || 0;
+      const date = String(t.date || '');
+      const key = viewMode === 'month' ? date : date.slice(0, 7);
+      if (!key) return;
+      totalRevenue += amount;
+      totalReturns += deduction;
+      if (!buckets.has(key)) buckets.set(key, { key, count: 0, revenue: 0, returns: 0, latestDate: date });
+      const item = buckets.get(key);
+      item.count += 1;
+      item.revenue += amount;
+      item.returns += deduction;
+      if (date > item.latestDate) item.latestDate = date;
+    });
+
+    const tripEl = document.getElementById('orderTotalTrips');
+    const foldSummaryEl = document.getElementById('orderFoldSummary');
+    const periodLabelEl = document.getElementById('orderPeriodLabel');
+    const chartHeadingEl = document.getElementById('orderChartHeading');
+    const detailHeadingEl = document.getElementById('orderDetailHeading');
+    if (periodLabelEl) {
+      periodLabelEl.textContent = viewMode === 'month'
+        ? `${currentYear}年 ${currentMonth + 1}月`
+        : `${currentYear}年度`;
+    }
+    animNum(document.getElementById('orderTotalRevenue'), totalRevenue, _fmtD);
+    animNum(document.getElementById('orderTotalReturns'), totalReturns, _fmtD);
+    if (tripEl) tripEl.textContent = incomeList.length.toLocaleString();
+    if (foldSummaryEl) foldSummaryEl.textContent = `$${totalRevenue.toLocaleString()} · ${incomeList.length.toLocaleString()}趟`;
+    if (chartHeadingEl) chartHeadingEl.textContent = viewMode === 'month' ? '每日營收' : '每月營收';
+    if (detailHeadingEl) detailHeadingEl.textContent = viewMode === 'month' ? '每日接單明細' : '每月接單明細';
+
+    let chartKeys;
+    let chartLabels;
+    if (viewMode === 'month') {
+      const daysInMonth = new Date(currentYear, currentMonth + 1, 0).getDate();
+      chartKeys = Array.from({ length: daysInMonth }, (_, i) => `${currentYear}-${String(currentMonth + 1).padStart(2, '0')}-${String(i + 1).padStart(2, '0')}`);
+      chartLabels = chartKeys.map((_, i) => `${i + 1}日`);
+    } else {
+      chartKeys = Array.from({ length: 12 }, (_, i) => `${currentYear}-${String(i + 1).padStart(2, '0')}`);
+      chartLabels = chartKeys.map((_, i) => `${i + 1}月`);
+    }
+    const chartRows = chartKeys.map(key => buckets.get(key) || null);
+    const chartEl = document.getElementById('orderDailyChart');
+    if (orderChartInstance) {
+      orderChartInstance.destroy();
+      orderChartInstance = null;
+    }
+    if (chartEl && typeof Chart !== 'undefined') {
+      const ctx = chartEl.getContext('2d');
+      orderChartInstance = new Chart(ctx, {
+        type: 'bar',
+        data: {
+          labels: chartLabels,
+          datasets: [{
+            label: '營收',
+            data: chartRows.map(row => row ? row.revenue : 0),
+            backgroundColor: chartRows.map(row => row ? 'rgba(100, 210, 255, .78)' : 'rgba(100, 210, 255, .12)'),
+            borderRadius: 5,
+            maxBarThickness: viewMode === 'month' ? 22 : 34
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          onClick: (event, elements) => {
+            if (!elements || !elements.length) return;
+            const row = chartRows[elements[0].index];
+            if (row && row.latestDate) openOrderDate(row.latestDate);
+          },
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              displayColors: false,
+              callbacks: {
+                title: items => chartLabels[items[0].dataIndex],
+                label: context => {
+                  const row = chartRows[context.dataIndex];
+                  return row
+                    ? [`營收：$${row.revenue.toLocaleString()}`, `趟數：${row.count}`, `回金：$${row.returns.toLocaleString()}`]
+                    : '尚無接單';
+                }
+              }
+            }
+          },
+          scales: {
+            x: {
+              grid: { display: false },
+              ticks: { color: cssVar('--text-muted', '#8E8E93'), maxRotation: 0, autoSkip: true, maxTicksLimit: viewMode === 'month' ? 10 : 12 }
+            },
+            y: {
+              beginAtZero: true,
+              grid: { color: 'rgba(128, 128, 128, .16)' },
+              ticks: {
+                color: cssVar('--text-muted', '#8E8E93'),
+                maxTicksLimit: 5,
+                callback: value => `$${Number(value).toLocaleString()}`
+              }
+            }
+          }
+        }
+      });
+    }
+
+    const rows = Array.from(buckets.values()).sort((a, b) => b.key.localeCompare(a.key));
+    if (!rows.length) {
+      dailyListEl.innerHTML = '<div class="order-empty">本期間尚無接單紀錄</div>';
+      return;
+    }
+    const weekdays = ['日', '一', '二', '三', '四', '五', '六'];
+    dailyListEl.innerHTML = rows.map(item => {
+      const dateObj = parseDateYMD(item.latestDate);
+      const label = viewMode === 'month'
+        ? `${dateObj.getMonth() + 1}/${dateObj.getDate()}（週${weekdays[dateObj.getDay()]}）`
+        : `${currentYear}年 ${Number(item.key.slice(5, 7))}月`;
+      return `
+        <button type="button" class="order-day-row" onclick="openOrderDate('${item.latestDate}')">
+          <span class="order-day-top">
+            <span class="order-day-title">${label}</span>
+            <strong class="order-day-revenue">$${item.revenue.toLocaleString()}</strong>
+          </span>
+          <span class="order-day-bottom"><span>${item.count} 趟</span><span>回金 $${item.returns.toLocaleString()}</span></span>
+        </button>
+      `;
+    }).join('');
+  }
+
+  function openOrderDate(dateStr) {
+    if (!dateStr) return;
+    const dateObj = parseDateYMD(dateStr);
+    if (!dateObj || Number.isNaN(dateObj.getTime())) return;
+    currentYear = dateObj.getFullYear();
+    currentMonth = dateObj.getMonth();
+    selectedDateStr = formatDateYMD(dateObj);
+    weekAnchorDate = dateObj;
+    viewMode = 'month';
+    selectedDrillCategoryId = null;
+    updatePeriodLabel();
+    renderAll();
+    switchTab('calendar');
   }
 
   function renderAll() {
@@ -3665,14 +3911,14 @@
     animNum(document.getElementById('totalDeduction'), totalDeduction, _fmtD);
 
     const targetVal = viewMode === 'month' ? targets.month : targets.year;
-    const targetPctNum = targetVal > 0 ? (net / targetVal) * 100 : 0;
+    const targetPctNum = targetVal > 0 ? (inc / targetVal) * 100 : 0;
     const targetPct = targetPctNum.toFixed(1);
-    const displayPct = net > 0 ? Math.min(100, targetPctNum) : 0;
-    const isMet = targetVal > 0 && net >= targetVal;
-    const isOver = targetVal > 0 && net > targetVal;
+    const displayPct = inc > 0 ? Math.min(100, targetPctNum) : 0;
+    const isMet = targetVal > 0 && inc >= targetVal;
+    const isOver = targetVal > 0 && inc > targetVal;
     document.getElementById('targetLabel').textContent = isMet
-      ? `${viewMode === 'month' ? '本月' : '年度'}淨利目標 $${targetVal.toLocaleString()}`
-      : `${viewMode === 'month' ? '本月' : '年度'}淨利目標 ($${targetVal.toLocaleString()})：達成率 ${targetPct}%`;
+      ? `${viewMode === 'month' ? '本月' : '年度'}營收目標 $${targetVal.toLocaleString()}`
+      : `${viewMode === 'month' ? '本月' : '年度'}營收目標 ($${targetVal.toLocaleString()})：達成率 ${targetPct}%`;
     document.getElementById('targetPct').textContent = `${targetPct}%`;
     document.getElementById('targetProgressBar').style.width = `${displayPct}%`;
     const tBox = document.getElementById('targetBox');
@@ -3688,7 +3934,7 @@
     }
     if (tHint) {
       tHint.textContent = isOver
-        ? `已超出目標 $${(net - targetVal).toLocaleString()} · 點此修改 ✎`
+        ? `已超出目標 $${(inc - targetVal).toLocaleString()} · 點此修改 ✎`
         : (isMet ? '恭喜達標！點此可調整下一階段目標 ✎' : '點此修改目標 ✎');
     }
 
@@ -3704,6 +3950,7 @@
 
     renderWorkStats();
     renderWeeklyOverview();
+    renderOrderRecords(periodList);
     renderChart(periodList);
   }
 
@@ -4137,23 +4384,29 @@
     const rankListEl = document.getElementById('rankCardList');
     const breakdownEl = document.getElementById('categoryBreakdown');
     const drillEl = document.getElementById('categoryDrilldown');
+    const orderCategoryHeadingEl = document.getElementById('orderCategoryHeading');
+    const orderCategoryHintEl = document.getElementById('orderCategoryHint');
 
     const segInc = document.getElementById('segInc');
     const segExp = document.getElementById('segExp');
     if (segInc) segInc.classList.toggle('on', chartMode === 'income');
     if (segExp) segExp.classList.toggle('on', chartMode === 'expense');
     if (chartMode === 'income') {
-      titleEl.textContent = '🍩 分類結構 · 收入';
+      titleEl.textContent = '📋 接單紀錄與分類結構';
       btnEl.textContent = '切換看支出分析 ⇄';
       subToggleEl.style.display = 'none';
-      centerLabelEl.textContent = '總實收';
+      centerLabelEl.textContent = '總營收';
       centerValueEl.className = 'doughnut-center-value inc-color';
+      if (orderCategoryHeadingEl) orderCategoryHeadingEl.textContent = '分類收入與回金';
+      if (orderCategoryHintEl) orderCategoryHintEl.textContent = '趟數按收入分類計算；點分類列可展開單筆接單明細。';
     } else {
-      titleEl.textContent = '🍩 分類結構 · 支出';
+      titleEl.textContent = '📋 接單紀錄與分類結構';
       btnEl.textContent = '切換看收入分析 ⇄';
       subToggleEl.style.display = 'none';
       centerLabelEl.textContent = '營運支出';
       centerValueEl.className = 'doughnut-center-value exp-color';
+      if (orderCategoryHeadingEl) orderCategoryHeadingEl.textContent = '營運支出分類';
+      if (orderCategoryHintEl) orderCategoryHintEl.textContent = '切回「收入」可查看每個收入分類的趟數、營收與回金。';
     }
 
     const catSumMap = {};
@@ -4321,7 +4574,7 @@
     });
     rankListEl.innerHTML = rankHtml;
 
-    let tableHtml = `<div class="breakdown-title">分類明細</div><div class="platform-table-scroll" role="region" aria-label="分類明細表，可左右滑動查看" tabindex="0">`;
+    let tableHtml = `<div class="breakdown-title">${chartMode === 'income' ? '分類收入與回金' : '支出分類明細'}</div><div class="platform-table-scroll" role="region" aria-label="分類明細表，可左右滑動查看" tabindex="0">`;
     if (chartMode === 'income') {
       tableHtml += `
         <table class="platform-table">
@@ -4329,7 +4582,7 @@
             <tr>
               <th>平台 / 類別</th>
               <th>趟數</th>
-              <th>實收</th>
+              <th>營收</th>
               <th>回金</th>
               <th>佔比</th>
             </tr>
@@ -4377,7 +4630,7 @@
       });
       tableHtml += `</tbody></table></div>`;
     }
-    tableHtml += `<div class="breakdown-foot">${chartMode === 'income' ? '總實收' : '營運支出'}：$${totalAmount.toLocaleString()}</div>`;
+    tableHtml += `<div class="breakdown-foot">${chartMode === 'income' ? '總營收' : '營運支出'}：$${totalAmount.toLocaleString()}</div>`;
     breakdownEl.innerHTML = tableHtml + renderReturnSection();
 
     if (selectedDrillCategoryId) {
@@ -4440,6 +4693,7 @@
     if (!isCal) {
       renderWorkStats();
       renderWeeklyOverview();
+      renderOrderRecords(getFilteredTransactions());
       renderChart(getFilteredTransactions());
     }
   }
@@ -5774,6 +6028,7 @@
     if (!card) return;
     card.classList.toggle('collapsed');
     if (!card.classList.contains('collapsed') && id === 'catChartCard') {
+      renderOrderRecords(getFilteredTransactions());
       renderChart(getFilteredTransactions());
     }
   }
