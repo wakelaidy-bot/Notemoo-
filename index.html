@@ -2655,6 +2655,82 @@
       .category-stat-metric small { font-size:8px; }
     }
 
+  
+
+    /* ---------- 本期對上期比較與趨勢 ---------- */
+    .period-compare-card {
+      margin: 0 0 14px;
+      padding: 16px 16px 12px;
+      border: 1px solid rgba(100, 210, 255, .17);
+      border-radius: 20px;
+      background: linear-gradient(145deg, rgba(25, 43, 61, .96), rgba(20, 27, 42, .98));
+      box-shadow: 0 10px 26px rgba(0, 0, 0, .16), inset 0 1px 0 rgba(255,255,255,.045);
+    }
+    .compare-card-head, .compare-trend-head { display:flex; align-items:center; justify-content:space-between; gap:10px; }
+    .compare-eyebrow { display:block; color:#79CFFF; font-size:10px; font-weight:750; letter-spacing:.09em; text-transform:uppercase; }
+    .compare-card-head h3 { margin:2px 0 0; color:var(--text); font-size:16px; font-weight:780; }
+    .compare-period-chip { flex:0 0 auto; padding:5px 9px; border-radius:999px; color:#BFEAFF; background:rgba(100,210,255,.12); font-size:11px; font-weight:700; }
+    .compare-summary-row { display:flex; align-items:stretch; gap:10px; margin:14px 0 15px; }
+    .compare-current { flex:1; min-width:0; display:flex; flex-direction:column; justify-content:center; gap:4px; padding:11px 12px; border-radius:14px; background:rgba(100,210,255,.075); }
+    .compare-current span, .compare-delta-box > span { color:var(--text-muted); font-size:11px; }
+    .compare-current strong { color:#8EDCFF; font-size:clamp(19px,5vw,25px); line-height:1.15; font-weight:820; font-variant-numeric:tabular-nums; overflow-wrap:anywhere; }
+    .compare-delta-box { min-width:128px; display:flex; flex-direction:column; justify-content:center; align-items:flex-end; gap:3px; padding:9px 12px; border:1px solid var(--border); border-radius:14px; background:rgba(255,255,255,.035); }
+    .compare-delta-box strong { font-size:18px; line-height:1.1; font-weight:800; font-variant-numeric:tabular-nums; white-space:nowrap; }
+    .compare-delta-box strong.is-up { color:#30D158; }
+    .compare-delta-box strong.is-down { color:#FF6B61; }
+    .compare-delta-box strong.is-flat { color:var(--text); }
+    .compare-delta-box small { color:var(--text-muted); font-size:10px; text-align:right; }
+    .compare-trend-head { margin-bottom:2px; }
+    .compare-trend-head > strong { font-size:12px; color:var(--text); }
+    .compare-legend { display:flex; align-items:center; gap:11px; }
+    .compare-legend span { display:inline-flex; align-items:center; gap:4px; color:var(--text-muted); font-size:9.5px; min-width:0; }
+    .compare-legend b { max-width:92px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-weight:550; }
+    .compare-legend i { display:block; width:14px; height:3px; border-radius:4px; background:#64D2FF; flex:0 0 auto; }
+    .compare-legend i.legend-previous { height:0; border-top:2px dashed #A1A1AA; background:transparent; }
+    .compare-chart-wrap { position:relative; height:116px; margin:3px -3px 0; }
+    .compare-footnote { margin-top:4px; color:var(--text-muted); font-size:10px; line-height:1.45; }
+
+    /* ---------- 日曆收入色階與精簡帳目篩選 ---------- */
+    .cal-cell.income-lvl-1 { background:rgba(100,210,255,.07); }
+    .cal-cell.income-lvl-2 { background:rgba(100,210,255,.12); }
+    .cal-cell.income-lvl-3 { background:rgba(100,210,255,.18); }
+    .cal-cell.income-lvl-4 { background:rgba(100,210,255,.25); }
+    .cal-cell.income-lvl-2 .cal-badge-inc,
+    .cal-cell.income-lvl-3 .cal-badge-inc,
+    .cal-cell.income-lvl-4 .cal-badge-inc { background:rgba(100,210,255,.2); }
+    .day-count-meta { flex-direction:column; align-items:stretch; gap:5px; }
+    .day-count-heading, .day-count-filter-row { display:flex; align-items:center; justify-content:space-between; gap:8px; min-width:0; }
+    .day-count-filter-row #dayOrderCountText { flex:0 0 auto; white-space:nowrap; font-size:11px; }
+    .day-filter-group { display:flex; align-items:center; justify-content:flex-end; gap:3px; margin-left:auto; min-width:0; }
+    .day-filter-btn { min-height:24px; padding:3px 6px; border:1px solid var(--border); border-radius:999px; color:var(--text-muted); background:transparent; font:inherit; font-size:9.5px; font-weight:650; white-space:nowrap; cursor:pointer; transition:background .16s ease,color .16s ease,border-color .16s ease; }
+    .day-filter-btn b { margin-left:2px; color:inherit; font-size:9px; font-variant-numeric:tabular-nums; opacity:.75; }
+    .day-filter-btn.on { color:#D8F4FF; border-color:rgba(100,210,255,.33); background:rgba(100,210,255,.13); }
+    .day-filter-empty { padding:13px 10px; border:1px dashed var(--border); border-radius:13px; color:var(--text-muted); text-align:center; font-size:12px; }
+    .ops-panel-head { display:flex; align-items:center; justify-content:space-between; gap:8px; margin:0 0 12px; }
+    .ops-panel-title { min-width:0; }
+    .ops-panel-title strong { display:block; font-size:14px; font-weight:800; }
+    .ops-panel-title small { display:block; margin-top:2px; color:var(--text-muted); font-size:10px; }
+    .ops-range-switch { flex:0 0 auto; display:inline-flex; padding:3px; gap:2px; border:1px solid var(--border); border-radius:11px; background:var(--gray-btn); }
+    .ops-range-switch button { min-width:42px; min-height:30px; padding:5px 10px; border:0; border-radius:8px; color:var(--text-muted); background:transparent; font:inherit; font-size:11px; font-weight:750; cursor:pointer; }
+    .ops-range-switch button.on { color:var(--text); background:var(--card); box-shadow:0 1px 4px rgba(0,0,0,.16); }
+    .ops-period-controls[hidden], .ops-week-controls[hidden], .ops-week-only[hidden] { display:none !important; }
+    .ops-summary-count { color:var(--text-muted); font-size:10.5px; white-space:nowrap; }
+    .period-compare-card { margin-top:12px; }
+    @media (min-width:600px) {
+      .period-compare-card { padding:18px 20px 14px; }
+      .compare-chart-wrap { height:138px; }
+    }
+    @media (max-width:360px) {
+      .period-compare-card { padding:13px 11px 10px; }
+      .compare-summary-row { gap:6px; }
+      .compare-delta-box { min-width:112px; padding:8px; }
+      .compare-delta-box strong { font-size:16px; }
+      .day-count-filter-row #dayOrderCountText { font-size:10px; }
+      .day-filter-btn { padding:3px 5px; font-size:9px; }
+      .ops-panel-head { align-items:flex-start; }
+      .ops-range-switch button { min-width:36px; padding:5px 8px; }
+    }
+
   </style>
 </head>
 <body>
@@ -2683,7 +2759,7 @@
     <div class="calendar-card">
       <div class="cal-toolbar">
         <div class="cal-legend">
-          <span class="cal-legend-item"><span class="cal-badge-inc legend-badge">$</span>當日收入</span>
+          <span class="cal-legend-item"><span class="cal-badge-inc legend-badge">$</span>收入高低（色深）</span>
           <span class="cal-legend-item"><span class="cal-exp-dot"></span>有支出</span>
         </div>
         <button type="button" class="header-btn btn-sm is-today" id="todayJumpBtn" onclick="jumpToToday()">今天</button>
@@ -2696,11 +2772,14 @@
 
     <div class="day-summary-bar">
       <div class="day-count-meta">
-        <div class="day-meta-left">
+        <div class="day-count-heading">
           <span id="daySelectedDateLabel">明細日期：--</span>
-          <span id="dayOrderCountText">當日單數: 0 筆</span>
+          <button type="button" class="mini-copy-btn header-btn btn-sm" id="copyDaySummaryBtn" onclick="copyDaySummary()">複製摘要</button>
         </div>
-        <button type="button" class="mini-copy-btn header-btn btn-sm" id="copyDaySummaryBtn" onclick="copyDaySummary()">複製摘要</button>
+        <div class="day-count-filter-row">
+          <span id="dayOrderCountText">收入筆數：0 筆</span>
+          <div class="day-filter-group" id="dayTransactionFilters" role="group" aria-label="帳目類型篩選"></div>
+        </div>
       </div>
       <div class="shift-card" id="shiftCard">
         <div class="shift-row">
@@ -2799,6 +2878,7 @@
       </div>
     </div>
 
+
     <!-- 營運數據：共用同一份期間與交易資料 -->
     <div class="chart-card fold collapsed" id="catChartCard">
       <div class="fold-head" onclick="toggleFold('catChartCard')">
@@ -2807,14 +2887,20 @@
       </div>
       <div class="fold-body"><div class="fold-inner">
         <div class="analysis-subtabs" role="tablist" aria-label="營運數據分類">
-          <button type="button" class="analysis-subtab" id="analysisTabWeekly" role="tab" aria-selected="false" aria-controls="analysisPaneWeekly" onclick="setAnalysisPane('weekly')">週營運</button>
+          <button type="button" class="analysis-subtab" id="analysisTabWeekly" role="tab" aria-selected="false" aria-controls="analysisPaneWeekly" onclick="setAnalysisPane('weekly')">營運趨勢</button>
           <button type="button" class="analysis-subtab" id="analysisTabWork" role="tab" aria-selected="false" aria-controls="analysisPaneWork" onclick="setAnalysisPane('work')">工時效率</button>
-          <button type="button" class="analysis-subtab" id="analysisTabOrders" role="tab" aria-selected="false" aria-controls="analysisPaneOrders" onclick="setAnalysisPane('orders')">接單紀錄</button>
           <button type="button" class="analysis-subtab active" id="analysisTabCategories" role="tab" aria-selected="true" aria-controls="analysisPaneCategories" onclick="setAnalysisPane('categories')">分類收支</button>
         </div>
         <section class="analysis-pane weekly-pane" id="analysisPaneWeekly" role="tabpanel" aria-labelledby="analysisTabWeekly" hidden>
-          <div class="weekly-panel">
-            <div class="weekly-nav-bar">
+          <div class="weekly-panel ops-unified-panel">
+            <div class="ops-panel-head">
+              <div class="ops-panel-title"><strong>營運趨勢</strong><small>整合每週營運與接單紀錄</small></div>
+              <div class="ops-range-switch" role="group" aria-label="營運趨勢週或月">
+                <button type="button" id="opsWeekModeBtn" class="on" aria-pressed="true" onclick="setOperationsRangeMode('week')">週</button>
+                <button type="button" id="opsMonthModeBtn" aria-pressed="false" onclick="setOperationsRangeMode('month')">月</button>
+              </div>
+            </div>
+            <div class="weekly-nav-bar ops-week-controls" id="opsWeekControls">
               <div class="week-stepper">
                 <button type="button" class="month-btn btn-icon btn-icon-sm" onclick="changeWeek(-1)" aria-label="上一週">‹</button>
                 <span class="weekly-range-label" id="weeklyRangeLabel">--</span>
@@ -2822,21 +2908,47 @@
               </div>
               <button type="button" class="header-btn btn-sm" onclick="jumpToCurrentWeek()">本週</button>
             </div>
-            <div class="weekly-jump-row">
-              <input type="date" class="weekly-date-jump" id="weeklyJumpInput" onchange="jumpToWeekByDate(this.value)" title="選擇日期跳到該週" />
+            <label class="weekly-jump-row ops-week-only" for="weeklyJumpInput"><span class="muted-13">跳至日期</span><input type="date" class="weekly-date-jump" id="weeklyJumpInput" onchange="jumpToWeekByDate(this.value)" aria-label="跳至指定日期所屬週"></label>
+            <div class="order-period-bar ops-period-controls" id="opsPeriodControls" hidden>
+              <div class="order-period-stepper" aria-label="營運趨勢期間">
+                <button type="button" onclick="changePeriod(-1)" aria-label="上一期">‹</button>
+                <span id="orderPeriodLabel" class="order-period-label">--</span>
+                <button type="button" onclick="changePeriod(1)" aria-label="下一期">›</button>
+              </div>
+              <div class="order-mode-switch" role="group" aria-label="營運分析月份或年度">
+                <button type="button" id="orderModeMonthBtn" class="on" onclick="if(viewMode!=='month')toggleViewMode()">月</button>
+                <button type="button" id="orderModeYearBtn" onclick="if(viewMode!=='year')toggleViewMode()">年</button>
+              </div>
             </div>
             <div class="weekly-hero-row">
-              <div><div class="weekly-hero-label">本週營收</div><div class="weekly-total-amount" id="weeklyTotalAmount">$0</div></div>
+              <div><div class="weekly-hero-label" id="opsRevenueLabel">本週營收</div><div class="weekly-total-amount" id="weeklyTotalAmount">$0</div></div>
               <div class="weekly-peak-note" id="weeklyPeakNote">本週單日最高：—</div>
             </div>
-            <div class="chart-wrapper weekly-chart-wrap"><canvas id="weeklyBarChart"></canvas></div>
-            <div class="weekly-days-row" id="weeklyDaysRow"></div>
-            <div id="weeklyHourlyList"></div>
-            <div class="weekly-breakdown-wrap">
+            <div class="order-chart-head"><strong id="orderChartHeading">每日營收</strong><small>點選圖表可開啟帳務日期</small></div>
+            <div class="chart-wrapper weekly-chart-wrap order-chart-wrap"><canvas id="orderDailyChart"></canvas></div>
+            <div class="order-detail-head"><strong id="orderDetailHeading">每日接單明細</strong><small>點選日期查看日曆帳目</small></div>
+            <div class="order-daily-list" id="orderDailyList"></div>
+            <div class="weekly-hourly-list ops-week-only" id="weeklyHourlyList"></div>
+            <div class="weekly-breakdown-wrap ops-week-only" id="weeklyBreakdownWrap">
               <div class="breakdown-title soft">本週收入分類</div>
               <div id="weeklyBreakdownList"></div>
             </div>
           </div>
+    <section class="period-compare-card" aria-labelledby="periodCompareHeading">
+      <div class="compare-card-head">
+        <div><span class="compare-eyebrow">營收趨勢</span><h3 id="periodCompareHeading">本期對上期</h3></div>
+        <span class="compare-period-chip" id="comparePeriodChip">本月</span>
+      </div>
+      <div class="compare-summary-row">
+        <div class="compare-current"><span id="compareCurrentLabel">本期營收</span><strong id="compareCurrentValue">$0</strong></div>
+        <div class="compare-delta-box">
+          <span>較上期</span><strong id="compareDeltaValue">$0</strong><small id="comparePercentValue">—</small>
+        </div>
+      </div>
+      <div class="compare-trend-head"><strong>營收趨勢</strong><div class="compare-legend"><span><i class="legend-current"></i><b id="compareCurrentLegend">本期</b></span><span><i class="legend-previous"></i><b id="comparePreviousLegend">上期同期</b></span></div></div>
+      <div class="compare-chart-wrap"><canvas id="periodTrendChart" aria-label="本期與上期營收趨勢線圖"></canvas></div>
+      <div class="compare-footnote" id="compareFootnote">依收入原始金額比較，未扣回金。</div>
+    </section>
         </section>
         <section class="analysis-pane" id="analysisPaneWork" role="tabpanel" aria-labelledby="analysisTabWork" hidden>
           <div class="work-card analysis-work-panel" id="workCard">
@@ -2856,25 +2968,6 @@
             <div id="weekdayEffContainer"></div>
             <div class="work-note" id="workNote">平均時薪 = 有上線日的實收 ÷ 上線時數；星期排行可比較各日效率。</div>
           </div>
-        </section>
-        <section class="analysis-pane" id="analysisPaneOrders" role="tabpanel" aria-labelledby="analysisTabOrders" hidden>
-        <div class="order-record-panel">
-          <div class="order-period-bar">
-            <div class="order-period-stepper" aria-label="接單紀錄期間">
-              <button type="button" onclick="changePeriod(-1)" aria-label="上一期">‹</button>
-              <span id="orderPeriodLabel" class="order-period-label">--</span>
-              <button type="button" onclick="changePeriod(1)" aria-label="下一期">›</button>
-            </div>
-            <div class="order-mode-switch" role="group" aria-label="接單紀錄月或年度">
-              <button type="button" id="orderModeMonthBtn" class="on" onclick="if(viewMode!=='month')toggleViewMode()">月</button>
-              <button type="button" id="orderModeYearBtn" onclick="if(viewMode!=='year')toggleViewMode()">年</button>
-            </div>
-          </div>
-          <div class="order-chart-head"><strong id="orderChartHeading">每日營收</strong><small>點圖表可查看該日帳務</small></div>
-          <div class="chart-wrapper order-chart-wrap"><canvas id="orderDailyChart"></canvas></div>
-          <div class="order-detail-head"><strong id="orderDetailHeading">每日接單明細</strong><small>點日期跳至日曆明細</small></div>
-          <div class="order-daily-list" id="orderDailyList"></div>
-        </div>
         </section>
         <section class="analysis-pane" id="analysisPaneCategories" role="tabpanel" aria-labelledby="analysisTabCategories">
         <div class="order-category-bridge">
@@ -3361,7 +3454,10 @@
   let chartInstance = null;
   let weeklyChartInstance = null;
   let orderChartInstance = null;
+  let periodTrendChartInstance = null;
+  let dayTransactionFilter = 'all';
   let analysisPane = 'categories';
+  let operationsRangeMode = 'week';
 
   function formatShortClock(dateObj = new Date()) {
     const hh = String(dateObj.getHours()).padStart(2, '0');
@@ -3741,7 +3837,7 @@
   function refreshWeeklyPane() {
     const pane = document.getElementById('analysisPaneWeekly');
     const card = document.getElementById('catChartCard');
-    if (pane && !pane.hidden && card && !card.classList.contains('collapsed') && document.getElementById('chartView').style.display !== 'none') renderWeeklyOverview();
+    if (pane && !pane.hidden && card && !card.classList.contains('collapsed') && document.getElementById('chartView').style.display !== 'none') renderOperationsTrend();
   }
 
   function changeWeek(deltaWeeks) {
@@ -3771,6 +3867,7 @@
   }
 
   function jumpToToday() {
+    dayTransactionFilter = 'all';
     const now = new Date();
     const todayStr = formatDateYMD(now);
     selectedDateStr = todayStr;
@@ -3782,6 +3879,7 @@
   }
 
   function selectDate(dateStr) {
+    dayTransactionFilter = 'all';
     selectedDateStr = dateStr;
     weekAnchorDate = parseDateYMD(dateStr);
     const parts = dateStr.split('-');
@@ -3849,141 +3947,10 @@
     el.textContent = `上線紀錄自動備份：${timeStr}（保留最近 ${info.count} 份）`;
   }
 
-  function renderOrderRecords(periodList) {
-    const dailyListEl = document.getElementById('orderDailyList');
-    if (!dailyListEl) return;
-
-    const incomeList = periodList.filter(t => t.type === 'income');
-    const buckets = new Map();
-    let totalRevenue = 0;
-    let totalReturns = 0;
-
-    incomeList.forEach(t => {
-      const amount = Number(t.amount) || 0;
-      const deduction = Number(t.deduction) || 0;
-      const date = String(t.date || '');
-      const key = viewMode === 'month' ? date : date.slice(0, 7);
-      if (!key) return;
-      totalRevenue += amount;
-      totalReturns += deduction;
-      if (!buckets.has(key)) buckets.set(key, { key, count: 0, revenue: 0, returns: 0, latestDate: date });
-      const item = buckets.get(key);
-      item.count += 1;
-      item.revenue += amount;
-      item.returns += deduction;
-      if (date > item.latestDate) item.latestDate = date;
-    });
-
-    const foldSummaryEl = document.getElementById('orderFoldSummary');
-    const periodLabelEl = document.getElementById('orderPeriodLabel');
-    const chartHeadingEl = document.getElementById('orderChartHeading');
-    const detailHeadingEl = document.getElementById('orderDetailHeading');
-    if (periodLabelEl) {
-      periodLabelEl.textContent = viewMode === 'month'
-        ? `${currentYear}年 ${currentMonth + 1}月`
-        : `${currentYear}年度`;
-    }
-    if (foldSummaryEl) foldSummaryEl.textContent = `$${totalRevenue.toLocaleString()} · ${incomeList.length.toLocaleString()}趟`;
-    if (chartHeadingEl) chartHeadingEl.textContent = viewMode === 'month' ? '每日營收' : '每月營收';
-    if (detailHeadingEl) detailHeadingEl.textContent = viewMode === 'month' ? '每日接單明細' : '每月接單明細';
-
-    let chartKeys;
-    let chartLabels;
-    if (viewMode === 'month') {
-      const daysInMonth = new Date(currentYear, currentMonth + 1, 0).getDate();
-      chartKeys = Array.from({ length: daysInMonth }, (_, i) => `${currentYear}-${String(currentMonth + 1).padStart(2, '0')}-${String(i + 1).padStart(2, '0')}`);
-      chartLabels = chartKeys.map((_, i) => `${i + 1}日`);
-    } else {
-      chartKeys = Array.from({ length: 12 }, (_, i) => `${currentYear}-${String(i + 1).padStart(2, '0')}`);
-      chartLabels = chartKeys.map((_, i) => `${i + 1}月`);
-    }
-    const chartRows = chartKeys.map(key => buckets.get(key) || null);
-    const chartEl = document.getElementById('orderDailyChart');
-    if (orderChartInstance) {
-      orderChartInstance.destroy();
-      orderChartInstance = null;
-    }
-    if (chartEl && typeof Chart !== 'undefined') {
-      const ctx = chartEl.getContext('2d');
-      orderChartInstance = new Chart(ctx, {
-        type: 'bar',
-        data: {
-          labels: chartLabels,
-          datasets: [{
-            label: '營收',
-            data: chartRows.map(row => row ? row.revenue : 0),
-            backgroundColor: chartRows.map(row => row ? 'rgba(100, 210, 255, .78)' : 'rgba(100, 210, 255, .12)'),
-            borderRadius: 5,
-            maxBarThickness: viewMode === 'month' ? 22 : 34
-          }]
-        },
-        options: {
-          responsive: true,
-          maintainAspectRatio: false,
-          onClick: (event, elements) => {
-            if (!elements || !elements.length) return;
-            const row = chartRows[elements[0].index];
-            if (row && row.latestDate) openOrderDate(row.latestDate);
-          },
-          plugins: {
-            legend: { display: false },
-            tooltip: {
-              displayColors: false,
-              callbacks: {
-                title: items => chartLabels[items[0].dataIndex],
-                label: context => {
-                  const row = chartRows[context.dataIndex];
-                  return row
-                    ? [`營收：$${row.revenue.toLocaleString()}`, `趟數：${row.count}`, `回金：$${row.returns.toLocaleString()}`]
-                    : '尚無接單';
-                }
-              }
-            }
-          },
-          scales: {
-            x: {
-              grid: { display: false },
-              ticks: { color: cssVar('--text-muted', '#8E8E93'), maxRotation: 0, autoSkip: true, maxTicksLimit: viewMode === 'month' ? 10 : 12 }
-            },
-            y: {
-              beginAtZero: true,
-              grid: { color: 'rgba(128, 128, 128, .16)' },
-              ticks: {
-                color: cssVar('--text-muted', '#8E8E93'),
-                maxTicksLimit: 5,
-                callback: value => `$${Number(value).toLocaleString()}`
-              }
-            }
-          }
-        }
-      });
-    }
-
-    const rows = Array.from(buckets.values()).sort((a, b) => b.key.localeCompare(a.key));
-    if (!rows.length) {
-      dailyListEl.innerHTML = '<div class="order-empty">本期間尚無接單紀錄</div>';
-      return;
-    }
-    const weekdays = ['日', '一', '二', '三', '四', '五', '六'];
-    dailyListEl.innerHTML = rows.map(item => {
-      const dateObj = parseDateYMD(item.latestDate);
-      const label = viewMode === 'month'
-        ? `${dateObj.getMonth() + 1}/${dateObj.getDate()}（週${weekdays[dateObj.getDay()]}）`
-        : `${currentYear}年 ${Number(item.key.slice(5, 7))}月`;
-      return `
-        <button type="button" class="order-day-row" onclick="openOrderDate('${item.latestDate}')">
-          <span class="order-day-top">
-            <span class="order-day-title">${label}</span>
-            <strong class="order-day-revenue">$${item.revenue.toLocaleString()}</strong>
-          </span>
-          <span class="order-day-bottom"><span>${item.count} 趟</span><span>回金 $${item.returns.toLocaleString()}</span></span>
-        </button>
-      `;
-    }).join('');
-  }
 
   function openOrderDate(dateStr) {
     if (!dateStr) return;
+    dayTransactionFilter = 'all';
     const dateObj = parseDateYMD(dateStr);
     if (!dateObj || Number.isNaN(dateObj.getTime())) return;
     currentYear = dateObj.getFullYear();
@@ -3995,6 +3962,154 @@
     updatePeriodLabel();
     renderAll();
     switchTab('calendar');
+  }
+
+  function renderPeriodComparison() {
+    const isWeek = operationsRangeMode === 'week';
+    const dayMs = 86400000;
+    const dayStart = d => new Date(d.getFullYear(), d.getMonth(), d.getDate());
+    const addDays = (d, n) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n);
+    const fmtMD = d => `${d.getMonth() + 1}/${d.getDate()}`;
+    let currentStart, currentEnd, currentCutoff, previousStart, previousPeriodEnd, previousCutoff;
+    let elapsedDays, currentPeriodName, previousPeriodName, currentLabel, binCount, labels, binForDate;
+
+    if (isWeek) {
+      const anchor = dayStart(weekAnchorDate || new Date());
+      const mondayOffset = (anchor.getDay() + 6) % 7;
+      currentStart = addDays(anchor, -mondayOffset);
+      currentEnd = addDays(currentStart, 6);
+      const today = dayStart(new Date());
+      currentCutoff = currentEnd < today ? currentEnd : today;
+      if (currentStart > today) currentCutoff = addDays(currentStart, -1);
+      elapsedDays = currentCutoff >= currentStart ? Math.floor((currentCutoff - currentStart) / dayMs) + 1 : 0;
+      previousStart = addDays(currentStart, -7);
+      previousPeriodEnd = addDays(previousStart, 6);
+      previousCutoff = elapsedDays ? addDays(previousStart, elapsedDays - 1) : addDays(previousStart, -1);
+      if (previousCutoff > previousPeriodEnd) previousCutoff = previousPeriodEnd;
+      currentPeriodName = `本週 ${fmtMD(currentStart)}–${fmtMD(currentEnd)}`;
+      previousPeriodName = `前週 ${fmtMD(previousStart)}–${fmtMD(previousPeriodEnd)}`;
+      currentLabel = '本週營收';
+      binCount = 7;
+      labels = ['週一', '週二', '週三', '週四', '週五', '週六', '週日'];
+      binForDate = date => Math.floor((dayStart(date) - currentStart) / dayMs);
+    } else {
+      currentStart = viewMode === 'month' ? new Date(currentYear, currentMonth, 1) : new Date(currentYear, 0, 1);
+      const periodEnd = viewMode === 'month' ? new Date(currentYear, currentMonth + 1, 0) : new Date(currentYear, 11, 31);
+      const today = dayStart(new Date());
+      currentCutoff = periodEnd < today ? periodEnd : today;
+      if (currentStart > today) currentCutoff = addDays(currentStart, -1);
+      elapsedDays = currentCutoff >= currentStart ? Math.floor((currentCutoff - currentStart) / dayMs) + 1 : 0;
+      previousStart = viewMode === 'month' ? new Date(currentYear, currentMonth - 1, 1) : new Date(currentYear - 1, 0, 1);
+      previousPeriodEnd = viewMode === 'month' ? new Date(currentYear, currentMonth, 0) : new Date(currentYear - 1, 11, 31);
+      previousCutoff = elapsedDays
+        ? new Date(previousStart.getFullYear(), previousStart.getMonth(), previousStart.getDate() + elapsedDays - 1)
+        : addDays(previousStart, -1);
+      if (previousCutoff > previousPeriodEnd) previousCutoff = previousPeriodEnd;
+      currentPeriodName = viewMode === 'month' ? `${currentYear}年${currentMonth + 1}月` : `${currentYear}年度`;
+      previousPeriodName = viewMode === 'month'
+        ? `${previousStart.getFullYear()}年${previousStart.getMonth() + 1}月`
+        : `${currentYear - 1}年度`;
+      currentLabel = viewMode === 'month' ? '本月營收' : '本年度營收';
+      binCount = viewMode === 'month' ? elapsedDays : (elapsedDays ? currentCutoff.getMonth() + 1 : 0);
+      labels = viewMode === 'month'
+        ? Array.from({ length: binCount }, (_, i) => `${i + 1}日`)
+        : Array.from({ length: binCount }, (_, i) => `${i + 1}月`);
+      binForDate = date => viewMode === 'month' ? Number(formatDateYMD(date).slice(8, 10)) - 1 : date.getMonth();
+    }
+
+    const startCurrentStr = formatDateYMD(currentStart);
+    const endCurrentStr = elapsedDays ? formatDateYMD(currentCutoff) : '';
+    const startPreviousStr = formatDateYMD(previousStart);
+    const endPreviousStr = elapsedDays ? formatDateYMD(previousCutoff) : '';
+    let currentRevenue = 0, previousRevenue = 0;
+    const currentBins = Array(binCount).fill(null);
+    const previousBins = Array(binCount).fill(null);
+    if (elapsedDays) {
+      for (let i = 0; i < (isWeek ? elapsedDays : binCount); i++) {
+        if (i < currentBins.length) currentBins[i] = 0;
+        if (i < previousBins.length) previousBins[i] = 0;
+      }
+      transactions.forEach(tx => {
+        if (tx.type !== 'income' || !tx.date) return;
+        const dateStr = String(tx.date);
+        const amount = Number(tx.amount) || 0;
+        const date = parseDateYMD(dateStr);
+        if (dateStr >= startCurrentStr && dateStr <= endCurrentStr) {
+          const bin = binForDate(date);
+          if (bin >= 0 && bin < currentBins.length) currentBins[bin] = (currentBins[bin] || 0) + amount;
+          currentRevenue += amount;
+        }
+        if (dateStr >= startPreviousStr && dateStr <= endPreviousStr) {
+          const bin = isWeek ? Math.floor((dayStart(date) - previousStart) / dayMs) : binForDate(date);
+          if (bin >= 0 && bin < previousBins.length) previousBins[bin] = (previousBins[bin] || 0) + amount;
+          previousRevenue += amount;
+        }
+      });
+    }
+    const delta = currentRevenue - previousRevenue;
+    const pct = previousRevenue > 0 ? (delta / previousRevenue) * 100 : null;
+    const deltaText = `${delta > 0 ? '+' : delta < 0 ? '−' : ''}$${Math.abs(delta).toLocaleString()}`;
+    const direction = delta > 0 ? '增加' : delta < 0 ? '減少' : '持平';
+    const chipText = isWeek ? `${fmtMD(currentStart)}–${fmtMD(currentEnd)}` : currentPeriodName;
+    const chip = document.getElementById('comparePeriodChip');
+    const currentLabelEl = document.getElementById('compareCurrentLabel');
+    const currentValueEl = document.getElementById('compareCurrentValue');
+    const deltaValueEl = document.getElementById('compareDeltaValue');
+    const percentEl = document.getElementById('comparePercentValue');
+    const currentLegend = document.getElementById('compareCurrentLegend');
+    const previousLegend = document.getElementById('comparePreviousLegend');
+    const footnote = document.getElementById('compareFootnote');
+    const heading = document.getElementById('periodCompareHeading');
+    if (chip) chip.textContent = chipText;
+    if (heading) heading.textContent = isWeek ? '本週對前週' : '本期對上期';
+    if (currentLabelEl) currentLabelEl.textContent = currentLabel;
+    if (currentValueEl) currentValueEl.textContent = `$${currentRevenue.toLocaleString()}`;
+    if (deltaValueEl) {
+      deltaValueEl.textContent = deltaText;
+      deltaValueEl.classList.toggle('is-up', delta > 0);
+      deltaValueEl.classList.toggle('is-down', delta < 0);
+      deltaValueEl.classList.toggle('is-flat', delta === 0);
+    }
+    if (percentEl) percentEl.textContent = pct === null
+      ? (currentRevenue > 0 ? '上期為 $0，無法計算比例' : '上期為 $0')
+      : `${pct > 0 ? '+' : ''}${pct.toFixed(1)}% · ${direction}`;
+    if (currentLegend) currentLegend.textContent = isWeek ? '本週每日' : currentPeriodName;
+    if (previousLegend) previousLegend.textContent = isWeek ? '前週同期' : `${previousPeriodName}同期`;
+    if (footnote) {
+      if (isWeek) {
+        const cutoff = elapsedDays && currentCutoff < currentEnd ? `；本週截至 ${fmtMD(currentCutoff)}` : '';
+        footnote.textContent = `與前週相同星期區間比較${cutoff}；依收入原始金額統計，未扣回金。`;
+      } else {
+        const cutoff = elapsedDays && currentCutoff < (viewMode === 'month' ? new Date(currentYear, currentMonth + 1, 0) : new Date(currentYear, 11, 31))
+          ? `（截至 ${fmtMD(currentCutoff)}）` : '';
+        const prevFullEnd = elapsedDays && previousCutoff < previousPeriodEnd ? `；上期同期至 ${fmtMD(previousCutoff)}` : '';
+        footnote.textContent = `${currentPeriodName}${cutoff} 對比 ${previousPeriodName}${prevFullEnd}；依收入原始金額統計，未扣回金。`;
+      }
+    }
+
+    if (periodTrendChartInstance) {
+      periodTrendChartInstance.destroy();
+      periodTrendChartInstance = null;
+    }
+    const canvas = document.getElementById('periodTrendChart');
+    if (canvas && typeof Chart !== 'undefined') {
+      periodTrendChartInstance = new Chart(canvas.getContext('2d'), {
+        type: 'line',
+        data: { labels, datasets: [
+          { label: isWeek ? '本週' : currentPeriodName, data: currentBins, borderColor: '#64D2FF', backgroundColor: 'rgba(100,210,255,.12)', borderWidth: 2.5, pointRadius: 0, pointHoverRadius: 4, tension: .32, fill: true, spanGaps: false },
+          { label: isWeek ? '前週同期' : `${previousPeriodName}同期`, data: previousBins, borderColor: '#A1A1AA', backgroundColor: 'transparent', borderWidth: 1.8, borderDash: [5, 4], pointRadius: 0, pointHoverRadius: 4, tension: .32, fill: false, spanGaps: false }
+        ] },
+        options: {
+          responsive: true, maintainAspectRatio: false,
+          interaction: { mode: 'index', intersect: false },
+          plugins: { legend: { display: false }, tooltip: { displayColors: false, callbacks: { label: ctx => `${ctx.dataset.label}：$${Number(ctx.raw || 0).toLocaleString()}` } } },
+          scales: {
+            x: { grid: { display: false }, ticks: { color: cssVar('--text-muted', '#8E8E93'), maxTicksLimit: isWeek ? 7 : (viewMode === 'month' ? 7 : 6), maxRotation: 0 } },
+            y: { beginAtZero: true, grid: { color: 'rgba(128,128,128,.14)' }, ticks: { color: cssVar('--text-muted', '#8E8E93'), maxTicksLimit: 4, callback: value => `$${Number(value).toLocaleString()}` } }
+          }
+        }
+      });
+    }
   }
 
   function renderAll() {
@@ -4066,6 +4181,8 @@
 
     const incomeTxList = periodList.filter(t => t.type === 'income');
     const totalCount = incomeTxList.length;
+    const orderFoldSummary = document.getElementById('orderFoldSummary');
+    if (orderFoldSummary) orderFoldSummary.textContent = `$${inc.toLocaleString()} · ${totalCount} 趟`;
     const dailyAvgPrice = totalCount > 0 ? Math.round(inc / totalCount) : 0;
     const activeDaysSet = new Set(incomeTxList.map(t => t.date));
     const activeDaysCount = activeDaysSet.size;
@@ -4076,7 +4193,6 @@
 
     renderWorkStats();
     if (analysisPane === 'weekly') refreshWeeklyPane();
-    renderOrderRecords(periodList);
     renderChart(periodList);
   }
 
@@ -4088,17 +4204,18 @@
     const firstDay = new Date(currentYear, currentMonth, 1);
     const startOffset = (firstDay.getDay() + 6) % 7;
     const startDate = new Date(currentYear, currentMonth, 1 - startOffset);
-
     const todayStr = formatDateYMD(new Date());
     const dailyIncMap = {};
     const dailyExpMap = {};
     transactions.forEach(t => {
-      if (t.type === 'income') {
-        dailyIncMap[t.date] = (dailyIncMap[t.date] || 0) + t.amount;
-      } else {
-        dailyExpMap[t.date] = (dailyExpMap[t.date] || 0) + t.amount;
-      }
+      if (!t.date) return;
+      if (t.type === 'income') dailyIncMap[t.date] = (dailyIncMap[t.date] || 0) + (Number(t.amount) || 0);
+      else dailyExpMap[t.date] = (dailyExpMap[t.date] || 0) + (Number(t.amount) || 0);
     });
+    const monthPrefix = `${currentYear}-${String(currentMonth + 1).padStart(2, '0')}`;
+    const monthMaxIncome = Math.max(0, ...Object.entries(dailyIncMap)
+      .filter(([date]) => date.startsWith(monthPrefix))
+      .map(([, amount]) => amount));
 
     for (let i = 0; i < 42; i++) {
       const d = new Date(startDate.getFullYear(), startDate.getMonth(), startDate.getDate() + i);
@@ -4106,28 +4223,32 @@
       const isCurrentMonth = d.getMonth() === currentMonth;
       const isToday = dStr === todayStr;
       const isSelected = dStr === selectedDateStr;
-      const isWeekend = (d.getDay() === 0 || d.getDay() === 6);
+      const isWeekend = d.getDay() === 0 || d.getDay() === 6;
+      const dayInc = dailyIncMap[dStr] || 0;
+      const dayExp = dailyExpMap[dStr] || 0;
+      let incomeLevel = 0;
+      if (isCurrentMonth && dayInc > 0 && monthMaxIncome > 0) {
+        const ratio = dayInc / monthMaxIncome;
+        incomeLevel = ratio >= .75 ? 4 : ratio >= .5 ? 3 : ratio >= .25 ? 2 : 1;
+      }
 
       const cell = document.createElement('div');
       cell.className = 'cal-cell'
         + (isCurrentMonth ? '' : ' other-month')
         + (isToday ? ' today' : '')
         + (isSelected ? ' selected' : '')
-        + (isWeekend ? ' weekend' : '');
+        + (isWeekend ? ' weekend' : '')
+        + (incomeLevel ? ` income-lvl-${incomeLevel}` : '');
       cell.onclick = () => selectDate(dStr);
-
-      const dayInc = dailyIncMap[dStr] || 0;
-      const dayExp = dailyExpMap[dStr] || 0;
+      const incomeLabel = `$${dayInc.toLocaleString()}`;
+      if (incomeLevel) cell.title = `當日收入 ${incomeLabel} · 本月色階 ${incomeLevel}/4`;
 
       let badgeHtml = '';
       if (dayInc > 0 || dayExp > 0) {
         // 日曆金額固定顯示當日收入；若當天只有支出，明確顯示 $0。
-        const incomeLabel = `$${dayInc.toLocaleString()}`;
         badgeHtml = `<div class="cal-badge-inc" title="當日收入 ${incomeLabel}" aria-label="當日收入 ${incomeLabel}">${incomeLabel}</div>`;
       }
-
-      const expDotHtml = dayExp > 0 ? `<span class="cal-exp-dot"></span>` : '';
-
+      const expDotHtml = dayExp > 0 ? '<span class="cal-exp-dot"></span>' : '';
       cell.innerHTML = `
         <div class="cal-day-top">
           <div class="cal-day-num">${d.getDate()}</div>
@@ -4139,6 +4260,12 @@
     }
   }
 
+  function setDayTransactionFilter(filter) {
+    dayTransactionFilter = ['all', 'income', 'expense'].includes(filter) ? filter : 'all';
+    closeSwipes();
+    renderSelectedDayView();
+  }
+
   function renderSelectedDayView() {
     const dayList = transactions
       .filter(t => t.date === selectedDateStr)
@@ -4147,46 +4274,64 @@
     let dayInc = 0, dayExp = 0, dayDeduct = 0, dayTip = 0, dayOrderCount = 0;
     dayList.forEach(t => {
       if (t.type === 'income') {
-        dayInc += t.amount;
-        dayDeduct += (t.deduction || 0);
+        dayInc += Number(t.amount) || 0;
+        dayDeduct += Number(t.deduction) || 0;
         dayTip += getTxTipAmount(t);
         dayOrderCount += 1;
       } else {
-        dayExp += t.amount;
-        if (isFixedDeductExpense(t) || isOtherDeductExpense(t)) {
-          dayDeduct += t.amount;
-        }
+        dayExp += Number(t.amount) || 0;
+        if (isFixedDeductExpense(t) || isOtherDeductExpense(t)) dayDeduct += Number(t.amount) || 0;
       }
     });
-
     const dayAvgPrice = dayOrderCount > 0 ? Math.round(dayInc / dayOrderCount) : 0;
-
     document.getElementById('daySelectedDateLabel').textContent = `明細日期：${selectedDateStr}`;
-    document.getElementById('dayOrderCountText').textContent = `當日單數: ${dayOrderCount} 筆`;
+    document.getElementById('dayOrderCountText').textContent = `收入筆數：${dayOrderCount} 筆`;
     animNum(document.getElementById('dayTotalIncome'), dayInc, kpiMoney, true);
     animNum(document.getElementById('dayTotalDeduction'), dayDeduct, kpiMoney, true);
     animNum(document.getElementById('dayAvgPrice'), dayAvgPrice, kpiMoney, true);
     animNum(document.getElementById('dayTotalTip'), dayTip, kpiMoney, true);
     animNum(document.getElementById('dayTotalExpense'), dayExp, kpiMoney, true);
-
     renderShiftCard();
 
     const listEl = document.getElementById('listView');
     listEl.innerHTML = '';
+    const counts = {
+      all: dayList.length,
+      income: dayList.filter(t => t.type === 'income').length,
+      expense: dayList.filter(t => t.type !== 'income').length
+    };
+    const filtersEl = document.getElementById('dayTransactionFilters');
+    if (filtersEl) filtersEl.innerHTML = `
+      <button type="button" class="day-filter-btn${dayTransactionFilter === 'all' ? ' on' : ''}" aria-pressed="${dayTransactionFilter === 'all'}" onclick="setDayTransactionFilter('all')">全部 <b>${counts.all}</b></button>
+      <button type="button" class="day-filter-btn${dayTransactionFilter === 'income' ? ' on' : ''}" aria-pressed="${dayTransactionFilter === 'income'}" onclick="setDayTransactionFilter('income')">收入 <b>${counts.income}</b></button>
+      <button type="button" class="day-filter-btn${dayTransactionFilter === 'expense' ? ' on' : ''}" aria-pressed="${dayTransactionFilter === 'expense'}" onclick="setDayTransactionFilter('expense')">支出 <b>${counts.expense}</b></button>`;
 
     if (dayList.length === 0) {
-      listEl.innerHTML = '<div class="empty-state"><span class="empty-icon">🧾</span><span class="empty-title">這一天尚無收支紀錄</span><span class="empty-sub">開始記錄第一筆吧</span><button class="btn-primary-x empty-cta" onclick="openModal()">＋ 記一筆</button></div>';
+      const empty = document.createElement('div');
+      empty.className = 'empty-state';
+      empty.innerHTML = '<span class="empty-icon">🧾</span><span class="empty-title">這一天尚無收支紀錄</span><span class="empty-sub">開始記錄第一筆吧</span><button class="btn-primary-x empty-cta" onclick="openModal()">＋ 記一筆</button>';
+      listEl.appendChild(empty);
       return;
     }
 
-    dayList.forEach(t => {
+    const visibleList = dayTransactionFilter === 'all'
+      ? dayList
+      : dayList.filter(t => t.type === dayTransactionFilter);
+    if (visibleList.length === 0) {
+      const empty = document.createElement('div');
+      empty.className = 'day-filter-empty';
+      empty.textContent = `這一天沒有${dayTransactionFilter === 'income' ? '收入' : '支出'}帳目`;
+      listEl.appendChild(empty);
+      return;
+    }
+
+    visibleList.forEach(t => {
       const cat = findCategoryInfo(t.type, t.category);
       const isInc = t.type === 'income';
       const deductBadge = (isInc && t.deduction > 0)
         ? `<span class="tx-deduct-sub">回金 -$${t.deduction.toLocaleString()}</span>`
         : '';
       const cleanSubtitle = formatTxSubtitle(t);
-
       const swipe = document.createElement('div');
       swipe.className = 'tx-swipe';
       swipe.innerHTML = `
@@ -4199,17 +4344,14 @@
             <div class="tx-icon">${cat.icon}</div>
             <div class="tx-info">
               <h4>${cat.name}</h4>
-              <p>${cleanSubtitle}</p>
+              <p>${cleanSubtitle || '無備註'}</p>
             </div>
           </div>
           <div class="tx-right">
-            <span class="tx-amount ${isInc ? 'inc-color' : 'exp-color'}">
-              ${isInc ? '+' : '-'}$${t.amount.toLocaleString()}
-            </span>
+            <span class="tx-amount ${isInc ? 'inc-color' : 'exp-color'}">${isInc ? '+' : '-'}$${t.amount.toLocaleString()}</span>
             ${deductBadge}
           </div>
-        </div>
-      `;
+        </div>`;
       const transactionId = String(t.id);
       swipe.querySelector('.sw-edit').addEventListener('click', () => {
         closeSwipes();
@@ -4292,201 +4434,203 @@
     document.body.removeChild(ta);
   }
 
-  function renderWeeklyOverview() {
-    const dayOfWeek = weekAnchorDate.getDay();
-    const diffToMon = (dayOfWeek + 6) % 7;
-    const monday = new Date(weekAnchorDate.getFullYear(), weekAnchorDate.getMonth(), weekAnchorDate.getDate() - diffToMon);
-    const sunday = new Date(monday.getFullYear(), monday.getMonth(), monday.getDate() + 6);
+  function setOperationsRangeMode(mode) {
+    operationsRangeMode = mode === 'month' ? 'month' : 'week';
+    renderOperationsTrend();
+  }
 
-    const fmtMD = (d) => `${d.getMonth() + 1}/${d.getDate()}`;
-    document.getElementById('weeklyRangeLabel').textContent = `${fmtMD(monday)} - ${fmtMD(sunday)}`;
-    const jumpEl = document.getElementById('weeklyJumpInput');
-    if (jumpEl) jumpEl.value = formatDateYMD(weekAnchorDate);
+  function renderOperationsTrend() {
+    const isWeek = operationsRangeMode === 'week';
+    const weekControls = document.getElementById('opsWeekControls');
+    const periodControls = document.getElementById('opsPeriodControls');
+    const weekBtn = document.getElementById('opsWeekModeBtn');
+    const monthBtn = document.getElementById('opsMonthModeBtn');
+    if (weekControls) weekControls.hidden = !isWeek;
+    if (periodControls) periodControls.hidden = isWeek;
+    if (weekBtn) { weekBtn.classList.toggle('on', isWeek); weekBtn.setAttribute('aria-pressed', String(isWeek)); }
+    if (monthBtn) { monthBtn.classList.toggle('on', !isWeek); monthBtn.setAttribute('aria-pressed', String(!isWeek)); }
+    const pane = document.getElementById('analysisPaneWeekly');
+    const card = document.getElementById('catChartCard');
+    const chartView = document.getElementById('chartView');
+    if ((pane && pane.hidden) || (card && card.classList.contains('collapsed')) || (chartView && chartView.style.display === 'none')) return;
 
-    const weekDates = [];
-    const weekLabels = [];
-    const weekdayNames = ['一', '二', '三', '四', '五', '六', '日'];
-    const weekTotals = [];
-    const weekMsArr = [];
-    const weekRates = [];
-    let weeklySum = 0;
-
-    for (let i = 0; i < 7; i++) {
-      const d = new Date(monday.getFullYear(), monday.getMonth(), monday.getDate() + i);
-      const dStr = formatDateYMD(d);
-      weekDates.push(dStr);
-      weekLabels.push(`${d.getDate()}日(${weekdayNames[i]})`);
-
-      const daySum = transactions
-        .filter(t => t.date === dStr && t.type === 'income')
-        .reduce((acc, t) => acc + t.amount, 0);
-      const dayMs = getDayWorkMs(dStr);
-      const dayHrRate = dayMs > 0 ? Math.round(daySum / (dayMs / 3600000)) : 0;
-
-      weekTotals.push(daySum);
-      weekMsArr.push(dayMs);
-      weekRates.push(dayHrRate);
-      weeklySum += daySum;
-    }
-
-    document.getElementById('weeklyTotalAmount').textContent = `$${weeklySum.toLocaleString()}`;
-    const foldAmt = document.getElementById('weeklyFoldAmount');
-    if (foldAmt) foldAmt.textContent = `$${weeklySum.toLocaleString()}`;
-    const subEl = document.getElementById('weeklyToggleSub');
-    if (subEl) subEl.textContent = `${fmtMD(monday)} - ${fmtMD(sunday)} · 點開看每日與時薪`;
-
-    const maxVal = Math.max(...weekTotals);
-    const peakNoteEl = document.getElementById('weeklyPeakNote');
-    if (maxVal > 0) {
-      const maxIdx = weekTotals.indexOf(maxVal);
-      peakNoteEl.textContent = `本週單日最高：${weekLabels[maxIdx]} $${maxVal.toLocaleString()}`;
-    } else {
-      peakNoteEl.textContent = '本週尚無收入紀錄';
-    }
-
-    const daysRowEl = document.getElementById('weeklyDaysRow');
-    daysRowEl.innerHTML = '';
-    weekDates.forEach((dStr, idx) => {
-      const dObj = parseDateYMD(dStr);
-      const isWeekend = idx >= 5;
-      const isSel = dStr === selectedDateStr;
-      const pill = document.createElement('div');
-      pill.className = 'weekly-day-pill' + (isWeekend ? ' weekend' : '') + (isSel ? ' selected' : '');
-      pill.onclick = () => selectDate(dStr);
-      pill.innerHTML = `<span class="d-num">${dObj.getDate()}</span><span class="d-wk">週${weekdayNames[idx]}</span>`;
-      daysRowEl.appendChild(pill);
-    });
-
-    // 新增：該週每日時數與時薪對照列表
-    const hourlyEl = document.getElementById('weeklyHourlyList');
-    if (hourlyEl) {
-      const maxRate = Math.max(...weekRates);
-      const hasAnyData = weeklySum > 0 || weekMsArr.some(m => m > 0);
-      if (!hasAnyData) {
-        hourlyEl.innerHTML = '';
-      } else {
-        let hHtml = `<div class="weekly-hourly-list"><div class="weekly-hourly-head">⏱️ 每日工時與時薪對照（綠色為本週最高時薪日）</div>`;
-        weekDates.forEach((dStr, idx) => {
-          const dObj = parseDateYMD(dStr);
-          const incVal = weekTotals[idx];
-          const msVal = weekMsArr[idx];
-          const rateVal = weekRates[idx];
-          if (incVal === 0 && msVal === 0) return;
-          const isBest = maxRate > 0 && rateVal === maxRate;
-          const hrText = msVal > 0 ? formatDuration(msVal) : '未打卡';
-          const rateText = msVal > 0 ? `$${rateVal.toLocaleString()}/h` : '—';
-          hHtml += `
-            <div class="weekly-hourly-row${isBest ? ' best-day' : ''}" onclick="selectDate('${dStr}')">
-              <div class="weekly-hourly-left">
-                <span>${dObj.getMonth() + 1}/${dObj.getDate()} 週${weekdayNames[idx]}</span>
-                ${isBest ? '<span style="font-size:10.5px;color:#30D158;">🏆 最高</span>' : ''}
-              </div>
-              <div class="weekly-hourly-right">
-                <span class="inc-color" style="font-weight:700;">$${incVal.toLocaleString()}</span>
-                <span style="color:var(--text-muted);font-size:11.5px;">${hrText}</span>
-                <span class="weekly-hr-tag">${rateText}</span>
-              </div>
-            </div>
-          `;
-        });
-        hHtml += '</div>';
-        hourlyEl.innerHTML = hHtml;
+    let keys = [], labels = [], rows = [], incomes = [], rangeStart, rangeEnd;
+    const buckets = new Map();
+    const weekdayNames = ['週日', '週一', '週二', '週三', '週四', '週五', '週六'];
+    if (isWeek) {
+      const anchor = weekAnchorDate || new Date();
+      const monday = new Date(anchor.getFullYear(), anchor.getMonth(), anchor.getDate() - ((anchor.getDay() + 6) % 7));
+      rangeStart = monday;
+      rangeEnd = new Date(monday.getFullYear(), monday.getMonth(), monday.getDate() + 6);
+      for (let i = 0; i < 7; i++) {
+        const d = new Date(monday.getFullYear(), monday.getMonth(), monday.getDate() + i);
+        const key = formatDateYMD(d);
+        keys.push(key);
+        labels.push(`${d.getDate()}日`);
+        buckets.set(key, { key, count: 0, revenue: 0, returns: 0, latestDate: key, day: d, workMs: getDayWorkMs(key) });
       }
+      const fmtMD = d => `${d.getMonth() + 1}/${d.getDate()}`;
+      const rangeLabel = document.getElementById('weeklyRangeLabel');
+      if (rangeLabel) rangeLabel.textContent = `${fmtMD(rangeStart)} – ${fmtMD(rangeEnd)}`;
+      const jumpEl = document.getElementById('weeklyJumpInput');
+      if (jumpEl) jumpEl.value = formatDateYMD(anchor);
+      const heroLabel = document.getElementById('opsRevenueLabel');
+      if (heroLabel) heroLabel.textContent = '本週營收';
+      const heading = document.getElementById('orderChartHeading');
+      if (heading) heading.textContent = '本週每日營收';
+      const detailHeading = document.getElementById('orderDetailHeading');
+      if (detailHeading) detailHeading.textContent = '本週收入明細';
+    } else {
+      const periodList = getFilteredTransactions();
+      if (viewMode === 'month') {
+        const daysInMonth = new Date(currentYear, currentMonth + 1, 0).getDate();
+        rangeStart = new Date(currentYear, currentMonth, 1);
+        rangeEnd = new Date(currentYear, currentMonth, daysInMonth);
+        keys = Array.from({ length: daysInMonth }, (_, i) => `${currentYear}-${String(currentMonth + 1).padStart(2, '0')}-${String(i + 1).padStart(2, '0')}`);
+        labels = keys.map((_, i) => `${i + 1}日`);
+        const heading = document.getElementById('orderChartHeading');
+        if (heading) heading.textContent = '每日營收';
+        const detailHeading = document.getElementById('orderDetailHeading');
+        if (detailHeading) detailHeading.textContent = '每日接單明細';
+        const heroLabel = document.getElementById('opsRevenueLabel');
+        if (heroLabel) heroLabel.textContent = '本月營收';
+      } else {
+        rangeStart = new Date(currentYear, 0, 1);
+        rangeEnd = new Date(currentYear, 11, 31);
+        keys = Array.from({ length: 12 }, (_, i) => `${currentYear}-${String(i + 1).padStart(2, '0')}`);
+        labels = keys.map((_, i) => `${i + 1}月`);
+        const heading = document.getElementById('orderChartHeading');
+        if (heading) heading.textContent = '每月營收';
+        const detailHeading = document.getElementById('orderDetailHeading');
+        if (detailHeading) detailHeading.textContent = '每月接單明細';
+        const heroLabel = document.getElementById('opsRevenueLabel');
+        if (heroLabel) heroLabel.textContent = '年度營收';
+      }
+      periodList.filter(tx => tx.type === 'income').forEach(tx => {
+        const date = String(tx.date || '');
+        const key = viewMode === 'month' ? date : date.slice(0, 7);
+        if (!key) return;
+        if (!buckets.has(key)) buckets.set(key, { key, count: 0, revenue: 0, returns: 0, latestDate: date });
+        const row = buckets.get(key);
+        row.count += 1;
+        row.revenue += Number(tx.amount) || 0;
+        row.returns += Number(tx.deduction) || 0;
+        if (date > row.latestDate) row.latestDate = date;
+      });
     }
 
-    const ctx = document.getElementById('weeklyBarChart').getContext('2d');
-    if (weeklyChartInstance) weeklyChartInstance.destroy();
+    if (isWeek) {
+      const weekSet = new Set(keys);
+      transactions.forEach(tx => {
+        if (tx.type !== 'income' || !weekSet.has(String(tx.date))) return;
+        const row = buckets.get(String(tx.date));
+        row.count += 1;
+        row.revenue += Number(tx.amount) || 0;
+        row.returns += Number(tx.deduction) || 0;
+        incomes.push(tx);
+      });
+    }
+    rows = keys.map(key => buckets.get(key) || null);
+    const totalRevenue = rows.reduce((sum, row) => sum + (row ? row.revenue : 0), 0);
+    const totalCount = rows.reduce((sum, row) => sum + (row ? row.count : 0), 0);
+    const totalReturns = rows.reduce((sum, row) => sum + (row ? row.returns : 0), 0);
+    const hero = document.getElementById('weeklyTotalAmount');
+    if (hero) hero.textContent = `$${totalRevenue.toLocaleString()}`;
+    const foldSummary = document.getElementById('orderFoldSummary');
+    if (foldSummary) foldSummary.textContent = `$${totalRevenue.toLocaleString()} · ${totalCount} 趟`;
 
-    const barColors = weekDates.map((dStr, idx) => {
-      if (dStr === selectedDateStr) return cssVar('--accent', '#0A84FF');
-      if (weekTotals[idx] === maxVal && maxVal > 0) return cssVar('--day-income', '#64D2FF');
-      return 'rgba(100, 210, 255, 0.35)';
-    });
-
-    weeklyChartInstance = new Chart(ctx, {
-      type: 'bar',
-      data: {
-        labels: ['一', '二', '三', '四', '五', '六', '日'],
-        datasets: [{
-          data: weekTotals,
-          backgroundColor: barColors,
-          borderRadius: 6,
-          barPercentage: 0.55
-        }]
-      },
-      options: {
-        responsive: true,
-        maintainAspectRatio: false,
-        animation: { duration: 520, easing: 'easeOutQuart' },
-        interaction: { mode: 'index', intersect: false },
-        onClick: (event, elements) => {
-          if (elements && elements.length > 0) {
-            const idx = elements[0].index;
-            flashChartSurface('weeklyBarChart');
-            selectDate(weekDates[idx]);
-          }
-        },
-        plugins: {
-          legend: { display: false },
-          tooltip: {
-            displayColors: false,
-            padding: 10,
-            cornerRadius: 10,
-            callbacks: {
-              title: (items) => weekLabels[items[0].dataIndex],
-              label: (ctxItem) => {
-                const idx = ctxItem.dataIndex;
-                const lines = [` 實收: $${ctxItem.raw.toLocaleString()}`];
-                if (weekMsArr[idx] > 0) {
-                  lines.push(` 時數: ${formatDuration(weekMsArr[idx])} (時薪 $${weekRates[idx].toLocaleString()}/h)`);
-                }
-                return lines;
-              }
-            }
-          }
-        },
-        scales: {
-          x: {
-            grid: { display: false },
-            ticks: { color: '#8E8E93', font: { size: 11 } }
+    const rowsWithData = rows.filter(row => row && row.count > 0);
+    const peak = rowsWithData.reduce((best, row) => !best || row.revenue > best.revenue ? row : best, null);
+    const peakEl = document.getElementById('weeklyPeakNote');
+    if (peakEl) {
+      if (!peak) peakEl.textContent = isWeek ? '本週尚無收入紀錄' : '本期間尚無收入紀錄';
+      else if (isWeek) peakEl.textContent = `單日最高 ${peak.day.getMonth() + 1}/${peak.day.getDate()} · $${peak.revenue.toLocaleString()}`;
+      else peakEl.textContent = `最高${viewMode === 'month' ? '日' : '月'}營收 $${peak.revenue.toLocaleString()}`;
+    }
+    const chartHeading = document.getElementById('orderChartHeading');
+    const chartCanvas = document.getElementById('orderDailyChart');
+    if (chartHeading && isWeek) chartHeading.textContent = '本週每日營收';
+    if (chartCanvas && typeof Chart !== 'undefined') {
+      if (orderChartInstance) { orderChartInstance.destroy(); orderChartInstance = null; }
+      const chartLabels = isWeek ? labels : labels;
+      const data = rows.map(row => row ? row.revenue : 0);
+      const chartRowDates = rows.map((row, idx) => {
+        if (!row) return null;
+        if (isWeek || viewMode === 'month') return row.latestDate;
+        return row.latestDate;
+      });
+      orderChartInstance = new Chart(chartCanvas.getContext('2d'), {
+        type: 'bar',
+        data: { labels: chartLabels, datasets: [{
+          label: '營收', data,
+          backgroundColor: rows.map((row, idx) => row && row.count ? (isWeek && row.key === selectedDateStr ? cssVar('--accent','#0A84FF') : 'rgba(100,210,255,.78)') : 'rgba(100,210,255,.11)'),
+          borderRadius: 5, maxBarThickness: isWeek ? 30 : viewMode === 'month' ? 22 : 34
+        }] },
+        options: {
+          responsive: true, maintainAspectRatio: false,
+          interaction: { mode: 'index', intersect: false },
+          onClick: (event, elements) => {
+            if (!elements || !elements.length) return;
+            const date = chartRowDates[elements[0].index];
+            if (date) openOrderDate(date);
           },
-          y: {
-            beginAtZero: true,
-            grid: { color: 'rgba(255, 255, 255, 0.06)' },
-            ticks: {
-              color: '#8E8E93',
-              font: { size: 10 },
-              callback: (v) => v >= 1000 ? `$${(v / 1000).toFixed(v % 1000 === 0 ? 0 : 1)}k` : `$${v}`
+          plugins: { legend: { display: false }, tooltip: { displayColors: false, callbacks: {
+            label: context => {
+              const row = rows[context.dataIndex];
+              if (!row) return '尚無接單';
+              const parts = [`營收：$${row.revenue.toLocaleString()}`, `收入筆數：${row.count}`, `回金：$${row.returns.toLocaleString()}`];
+              if (isWeek && row.workMs > 0) parts.push(`上線 ${formatDuration(row.workMs)} · 時薪 $${Math.round(row.revenue / (row.workMs / 3600000)).toLocaleString()}/h`);
+              return parts;
             }
+          } } },
+          scales: {
+            x: { grid: { display: false }, ticks: { color: cssVar('--text-muted','#8E8E93'), maxRotation: 0, autoSkip: true, maxTicksLimit: isWeek ? 7 : viewMode === 'month' ? 10 : 12 } },
+            y: { beginAtZero: true, grid: { color: 'rgba(128,128,128,.15)' }, ticks: { color: cssVar('--text-muted','#8E8E93'), maxTicksLimit: 5, callback: value => `$${Number(value).toLocaleString()}` } }
           }
         }
-      }
-    });
-
-    const weekTxList = transactions.filter(t => weekDates.includes(t.date) && t.type === 'income');
-    const breakdownEl = document.getElementById('weeklyBreakdownList');
-    if (weekTxList.length === 0) {
-      breakdownEl.innerHTML = `<div class="empty-state flat">此週尚無收入紀錄</div>`;
-      return;
+      });
     }
 
-    const catSumMap = {};
-    weekTxList.forEach(t => {
-      catSumMap[t.category] = (catSumMap[t.category] || 0) + t.amount;
-    });
+    const dailyListEl = document.getElementById('orderDailyList');
+    if (dailyListEl) {
+      const detailRows = rows.filter(row => row && row.count > 0).sort((a,b) => b.key.localeCompare(a.key));
+      if (!detailRows.length) dailyListEl.innerHTML = '<div class="order-empty">本期間尚無接單紀錄</div>';
+      else dailyListEl.innerHTML = detailRows.map(row => {
+        const d = parseDateYMD(row.latestDate);
+        const label = isWeek || viewMode === 'month'
+          ? `${d.getMonth() + 1}/${d.getDate()}（${weekdayNames[d.getDay()]}）`
+          : `${currentYear}年 ${Number(row.key.slice(5, 7))}月`;
+        return `<button type="button" class="order-day-row" onclick="openOrderDate('${row.latestDate}')"><span class="order-day-top"><span class="order-day-title">${label}</span><strong class="order-day-revenue">$${row.revenue.toLocaleString()}</strong></span><span class="order-day-bottom"><span>${row.count} 趟</span><span>回金 $${row.returns.toLocaleString()}</span></span></button>`;
+      }).join('');
+    }
 
-    const sortedCats = Object.entries(catSumMap).sort((a, b) => b[1] - a[1]);
-    let bHtml = '';
-    sortedCats.forEach(([catId, sum]) => {
-      const cat = findCategoryInfo('income', catId);
-      bHtml += `
-        <div class="stat-row">
-          <span>${cat.icon} ${cat.name}</span>
-          <strong class="inc-color">$${sum.toLocaleString()}</strong>
-        </div>
-      `;
-    });
-    breakdownEl.innerHTML = bHtml;
+    const hourlyEl = document.getElementById('weeklyHourlyList');
+    const breakdownWrap = document.getElementById('weeklyBreakdownWrap');
+    const breakdownEl = document.getElementById('weeklyBreakdownList');
+    if (hourlyEl) {
+      hourlyEl.hidden = !isWeek;
+      if (!isWeek) hourlyEl.innerHTML = '';
+      else {
+        const weekRows = rows.filter(row => row && row.workMs > 0 || row && row.count > 0);
+        const maxRate = Math.max(0, ...weekRows.map(row => row.workMs > 0 ? Math.round(row.revenue / (row.workMs / 3600000)) : 0));
+        hourlyEl.innerHTML = weekRows.length ? `<div class="weekly-hourly-head">⏱️ 每日上線與收入效率</div>${weekRows.map(row => {
+          const rate = row.workMs > 0 ? Math.round(row.revenue / (row.workMs / 3600000)) : 0;
+          const isBest = rate > 0 && rate === maxRate;
+          return `<div class="weekly-hourly-row${isBest ? ' best-day' : ''}" onclick="selectDate('${row.key}')"><span>${row.day.getMonth()+1}/${row.day.getDate()} ${weekdayNames[row.day.getDay()]}</span><span class="inc-color">$${row.revenue.toLocaleString()}</span><span>${row.workMs ? formatDuration(row.workMs) : '未打卡'}</span><strong class="weekly-hr-tag">${row.workMs ? `$${rate.toLocaleString()}/h` : '—'}</strong></div>`;
+        }).join('')}` : '<div class="weekly-hourly-head">本週尚無上線紀錄</div>';
+      }
+    }
+    if (breakdownWrap) breakdownWrap.hidden = !isWeek;
+    if (breakdownEl) {
+      if (!isWeek || !incomes.length) breakdownEl.innerHTML = isWeek ? '<div class="empty-state flat">本週尚無收入紀錄</div>' : '';
+      else {
+        const catSums = new Map();
+        incomes.forEach(tx => { const key = normalizeCategoryKey('income', tx.category); catSums.set(key, (catSums.get(key) || 0) + (Number(tx.amount) || 0)); });
+        breakdownEl.innerHTML = [...catSums.entries()].sort((a,b)=>b[1]-a[1]).map(([id,amount]) => { const cat=findCategoryInfo('income',id); return `<div class="stat-row"><span>${cat.icon} ${cat.name}</span><strong class="inc-color">$${amount.toLocaleString()}</strong></div>`; }).join('');
+      }
+    }
+    document.querySelectorAll('.ops-week-only').forEach(el => { el.hidden = !isWeek; });
+    renderPeriodComparison();
   }
 
   function toggleChartType() {
@@ -4659,8 +4803,8 @@
   }
 
   function setAnalysisPane(pane) {
-    analysisPane = ['weekly', 'work', 'orders', 'categories'].includes(pane) ? pane : 'categories';
-    const panes = ['weekly', 'work', 'orders', 'categories'];
+    analysisPane = ['weekly', 'work', 'categories'].includes(pane) ? pane : 'categories';
+    const panes = ['weekly', 'work', 'categories'];
     panes.forEach(name => {
       const active = analysisPane === name;
       document.getElementById(`analysisPane${name[0].toUpperCase()}${name.slice(1)}`).hidden = !active;
@@ -4669,9 +4813,8 @@
       tab.setAttribute('aria-selected', String(active));
     });
     if (analysisPane === 'work') renderWorkStats();
-    if (analysisPane === 'orders') renderOrderRecords(getFilteredTransactions());
     if (analysisPane === 'categories') renderChart(getFilteredTransactions());
-    if (analysisPane === 'weekly') renderWeeklyOverview();
+    if (analysisPane === 'weekly') renderOperationsTrend();
   }
 
   function switchTab(tab) {
@@ -4690,9 +4833,8 @@
     if (seg) seg.classList.toggle('on-chart', !isCal);
     if (!isCal) {
       renderWorkStats();
-      if (analysisPane === 'weekly') refreshWeeklyPane();
-      renderOrderRecords(getFilteredTransactions());
       renderChart(getFilteredTransactions());
+      if (analysisPane === 'weekly') refreshWeeklyPane();
     }
   }
 
@@ -6078,8 +6220,7 @@
     if (!card) return;
     card.classList.toggle('collapsed');
     if (!card.classList.contains('collapsed') && id === 'catChartCard') {
-      renderOrderRecords(getFilteredTransactions());
-      if (analysisPane === 'weekly') renderWeeklyOverview();
+      if (analysisPane === 'weekly') renderOperationsTrend();
       else if (analysisPane === 'categories') renderChart(getFilteredTransactions());
     }
   }
