@@ -1005,8 +1005,8 @@
 
 
     /* ---------- 深入分析折疊卡片 ---------- */
-    .fold, .weekly-card { padding: 15px 16px !important; }
-    .fold-head, .weekly-toggle {
+    .fold { padding: 15px 16px !important; }
+    .fold-head {
       display: flex;
       justify-content: space-between;
       align-items: center;
@@ -1018,7 +1018,7 @@
     .weekly-toggle-sub { font-size: 12px; color: var(--text-muted); margin-top: 2px; font-variant-numeric: tabular-nums; }
     .fold-right { display: flex; align-items: center; gap: 8px; }
     .fold-right b { color: #30D158; font-variant-numeric: tabular-nums; font-size: 14.5px; }
-    .fold-chev, .weekly-chev {
+    .fold-chev {
       width: 30px;
       height: 30px;
       border-radius: 50%;
@@ -1033,15 +1033,15 @@
       transform: rotate(90deg);
       transition: transform .3s var(--ease);
     }
-    .fold.collapsed .fold-chev, .weekly-card.collapsed .weekly-chev { transform: rotate(0deg); }
+    .fold.collapsed .fold-chev { transform: rotate(0deg); }
     .fold .fold-body, .weekly-card .weekly-body,
-    .fold.collapsed .fold-body, .weekly-card.collapsed .weekly-body {
+    .fold.collapsed .fold-body {
       display: grid !important;
       grid-template-rows: 1fr;
       margin-top: 12px;
       transition: grid-template-rows .32s var(--ease), margin-top .32s var(--ease), opacity .25s;
     }
-    .fold.collapsed .fold-body, .weekly-card.collapsed .weekly-body {
+    .fold.collapsed .fold-body {
       grid-template-rows: 0fr;
       margin-top: 0;
       opacity: 0;
@@ -1054,28 +1054,19 @@
       align-items: center;
       gap: 8px;
     }
-    .work-card.fold, .weekly-card, #catChartCard.fold {
+    .work-card.fold, #catChartCard.fold {
       transition: box-shadow .25s var(--ease), border-color .25s;
     }
     .work-card.fold:not(.collapsed),
-    .weekly-card:not(.collapsed),
     #catChartCard.fold:not(.collapsed) {
       border-color: rgba(10, 132, 255, 0.22);
       box-shadow: var(--card-shadow), 0 0 0 1px rgba(10, 132, 255, 0.08);
     }
-    .fold-head, .weekly-toggle {
+    .fold-head {
       user-select: none;
       -webkit-user-select: none;
     }
-    .fold-head:active, .weekly-toggle:active {
-      opacity: 0.88;
-    }
-    .weekly-toggle-sub {
-      max-width: 240px;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-    }
+    .fold-head:active { opacity:0.88; }
     .backup-card .backup-btns {
       display: flex;
       flex-wrap: wrap;
@@ -1973,14 +1964,14 @@
     /* 分析頁：先摘要，其他內容收合，避免一次塞滿 */
     #chartView .summary-card { margin-bottom: 4px; }
     #chartView .target-box { background: rgba(15,23,42,.42); border-color: rgba(148,163,184,.14); }
-    #chartView .fold, #chartView .weekly-card { overflow: hidden; }
-    #chartView .fold-head, #chartView .weekly-toggle {
+    #chartView .fold { overflow:hidden; }
+    #chartView .fold-head {
       min-height: 58px;
       padding: 14px 16px;
     }
-    #chartView .fold-title, #chartView .weekly-toggle-title { font-size: 15px; }
+    #chartView .fold-title { font-size:15px; }
     #chartView .fold-right b { color: #86EFAC; }
-    #chartView .fold-body, #chartView .weekly-body { background: rgba(15,23,42,.18); }
+    #chartView .fold-body { background:rgba(15,23,42,.18); }
     #chartView .chart-wrapper { background: rgba(15,23,42,.22); border-radius: 16px; padding: 10px; }
     #chartView .rank-card, #chartView .stat-row, #chartView .weekly-hourly-row {
       background: rgba(15,23,42,.34);
@@ -2149,48 +2140,41 @@
     #chartView.fade-in .summary-card {
       animation: cardLift .42s .03s cubic-bezier(.22,.8,.24,1) both;
     }
-    #chartView.fade-in #workCard {
-      animation: cardLift .42s .10s cubic-bezier(.22,.8,.24,1) both;
-    }
-    #chartView.fade-in #weeklyCard {
-      animation: cardLift .42s .16s cubic-bezier(.22,.8,.24,1) both;
-    }
-    #chartView.fade-in #catChartCard {
-      animation: cardLift .42s .22s cubic-bezier(.22,.8,.24,1) both;
-    }
+    #chartView.fade-in #catChartCard { animation: cardLift .42s .10s cubic-bezier(.22,.8,.24,1) both; }
+    #analysisPaneWeekly .weekly-chart-wrap { animation: chartSurfaceIn .42s ease both; }
     @keyframes cardLift {
       from { opacity: 0; transform: translateY(8px); }
       to { opacity: 1; transform: translateY(0); }
     }
-    .fold-head, .weekly-toggle {
+    .fold-head {
       transition: background .22s ease, padding .22s ease;
     }
-    .fold-head:hover, .weekly-toggle:hover { background: rgba(110,168,255,.045); }
-    .fold-chev, .weekly-chev { transition: transform .25s cubic-bezier(.22,.8,.24,1), color .2s; }
-    .fold:not(.collapsed) .fold-chev, .weekly-card:not(.collapsed) .weekly-chev { color: var(--accent); }
+    .fold-head:hover { background: rgba(110,168,255,.045); }
+    .fold-chev { transition: transform .25s cubic-bezier(.22,.8,.24,1), color .2s; }
+    .fold:not(.collapsed) .fold-chev { color: var(--accent); }
 
     /* 分析頁資訊層級：摘要大、細節收斂、卡片間距一致 */
     #chartView { padding-bottom: 8px; }
     #chartView .summary-card { margin-bottom: 16px; }
     #chartView .section-title { margin: 6px 4px 10px; color: var(--text-muted); }
-    #chartView .work-card, #chartView .weekly-card, #chartView .chart-card { margin-bottom: 10px; }
-    #chartView .fold-head, #chartView .weekly-toggle {
+    #chartView .work-card, #chartView .chart-card { margin-bottom:10px; }
+    #chartView .fold-head {
       min-height: 60px;
       padding: 15px 16px;
     }
-    #chartView .fold-title, #chartView .weekly-toggle-title { letter-spacing: .01em; }
-    #chartView .fold-body, #chartView .weekly-body { padding-top: 2px; }
+    #chartView .fold-title { letter-spacing:.01em; }
+    #chartView .fold-body { padding-top:2px; }
     #chartView .fold-inner { padding: 14px 16px 17px; }
     #chartView .chart-wrapper { margin: 4px 0 10px; }
     #chartView .work-hero { border-radius: 16px; padding: 16px; }
     #chartView .work-note { line-height: 1.55; color: var(--text-muted); }
-    #chartView .weekly-hero-row { margin: 4px 0 12px; }
+    #chartView .weekly-hero-row { margin:4px 0 12px; }
     #chartView .weekly-days-row { gap: 6px; }
     #chartView .weekly-day-pill { border-radius: 12px; }
     @media (prefers-reduced-motion: reduce) {
       .tab-view.fade-in, #chartView.fade-in .summary-card,
-      #chartView.fade-in #workCard, #chartView.fade-in #weeklyCard,
-      #chartView.fade-in #catChartCard { animation: none; }
+      #chartView.fade-in #workCard, #chartView.fade-in #catChartCard,
+      #analysisPaneWeekly .weekly-chart-wrap { animation: none; }
     }
 
 
@@ -2307,8 +2291,6 @@
     }
     @media (prefers-reduced-motion: reduce) {
       .fold:not(.collapsed) .fold-inner,
-      .weekly-card:not(.collapsed) .fold-inner,
-      .weekly-card:not(.collapsed) .weekly-chart-wrap,
       #catChartCard:not(.collapsed) .chart-wrapper,
       #chartView.fade-in .chart-card,
       #chartView.fade-in .work-card,
@@ -2571,30 +2553,40 @@
 
 
     /* 營運數據：三個子頁籤與分類瀏覽 */
-    .analysis-subtabs { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:5px; padding:4px; margin:0 0 12px; border:1px solid var(--border); border-radius:14px; background:linear-gradient(180deg,var(--card),var(--card-elevated)); }
-    .analysis-subtab { min-width:0; min-height:42px; padding:0 5px; border:0; border-radius:10px; color:var(--text-muted); background:transparent; font-size:13px; font-weight:750; letter-spacing:-.15px; cursor:pointer; transition:background .18s ease,color .18s ease,box-shadow .18s ease; }
+    .analysis-subtabs { display:flex; gap:5px; padding:4px; margin:0 0 12px; border:1px solid var(--border); border-radius:14px; background:linear-gradient(180deg,var(--card),var(--card-elevated)); overflow-x:auto; overscroll-behavior-x:contain; scrollbar-width:none; -webkit-overflow-scrolling:touch; }
+    .analysis-subtabs::-webkit-scrollbar { display:none; }
+    .analysis-subtab { flex:0 0 92px; min-width:0; min-height:42px; padding:0 5px; border:0; border-radius:10px; color:var(--text-muted); background:transparent; font-size:12px; font-weight:750; letter-spacing:-.15px; white-space:nowrap; cursor:pointer; transition:background .18s ease,color .18s ease,box-shadow .18s ease; }
     .analysis-subtab:hover:not(.active) { color:var(--text); background:rgba(255,255,255,.045); }
     .analysis-subtab:focus-visible { outline:2px solid var(--accent); outline-offset:1px; }
     .analysis-subtab.active { color:var(--text); background:linear-gradient(135deg,rgba(10,132,255,.32),rgba(10,132,255,.13)); box-shadow:inset 0 0 0 1px rgba(10,132,255,.34),0 2px 8px rgba(0,0,0,.16); }
     .analysis-pane { min-width:0; }
     .analysis-pane[hidden] { display:none !important; }
-    .category-controls { display:grid; grid-template-columns:minmax(0,1fr) 132px 112px; gap:8px; margin:10px 0; }
-    .category-controls input, .category-controls select, .manage-cat-search { min-width:0; height:40px; padding:0 11px; border:1px solid var(--border); border-radius:11px; background:var(--card-elevated); color:var(--text); font:inherit; font-size:12px; outline:none; }
-    .category-filter-row { display:flex; align-items:center; justify-content:space-between; gap:8px; margin:0 1px 10px; color:var(--text-muted); font-size:11.5px; }
-    .category-empty-toggle { display:inline-flex; align-items:center; gap:6px; min-height:34px; cursor:pointer; }
-    .category-empty-toggle input { accent-color:var(--accent); width:16px; height:16px; }
-    .category-count-note { white-space:nowrap; }
-    .category-stat-list { display:grid; grid-template-columns:1fr; gap:8px; }
-    .category-stat-card { width:100%; display:grid; grid-template-columns:minmax(0,1.25fr) repeat(3,minmax(0,1fr)); align-items:center; gap:8px; padding:11px 10px; border:1px solid var(--border); border-radius:14px; background:var(--card-elevated); color:var(--text); text-align:left; cursor:pointer; }
+    @media (min-width:600px) { .analysis-subtab { flex:1 1 0; } }
+    .weekly-panel { min-width:0; padding:12px; border:1px solid var(--border); border-radius:16px; background:linear-gradient(145deg,rgba(10,132,255,.055),var(--card-elevated) 62%); }
+    .weekly-pane .weekly-nav-bar { margin-bottom:8px; }
+    .weekly-pane .weekly-jump-row { margin-bottom:10px; }
+    .weekly-pane .weekly-chart-wrap { height:190px; }
+    .category-toolbar { display:flex; align-items:center; flex-wrap:nowrap; gap:8px; min-width:0; margin:12px 0 8px; padding:7px 9px; border:1px solid var(--border); border-radius:12px; background:var(--card-elevated); color:var(--text-muted); }
+    .category-empty-toggle { display:inline-flex; align-items:center; gap:5px; min-height:30px; flex:0 0 auto; font-size:10.5px; white-space:nowrap; cursor:pointer; }
+    .category-empty-toggle input { accent-color:var(--accent); width:15px; height:15px; margin:0; }
+    .category-sort-control { display:inline-flex; align-items:center; gap:5px; min-width:0; margin-left:auto; font-size:10.5px; white-space:nowrap; }
+    .category-sort-control select { min-width:0; max-width:128px; height:30px; padding:0 22px 0 8px; border:1px solid var(--border); border-radius:9px; background:var(--card); color:var(--text); font:inherit; font-size:10.5px; outline:none; }
+    .category-count-note { display:inline-block; margin-left:7px; color:var(--text-muted); font-size:10px; font-weight:500; white-space:nowrap; vertical-align:1px; }
+    .category-stat-list { display:grid; grid-template-columns:1fr; gap:7px; }
+    .category-stat-card { position:relative; overflow:hidden; width:100%; display:grid; grid-template-columns:minmax(0,1.25fr) repeat(3,minmax(0,1fr)); align-items:center; gap:7px; padding:10px 9px 12px; border:1px solid var(--border); border-radius:13px; background:var(--card-elevated); color:var(--text); text-align:left; cursor:pointer; transition:transform .16s ease,border-color .18s ease,box-shadow .18s ease; }
+    .category-stat-card::after { content:''; position:absolute; left:0; bottom:0; width:var(--share,0%); height:2px; background:var(--cat-color,var(--accent)); opacity:.8; transition:width .25s ease; }
+    .category-stat-card:active { transform:scale(.99); }
     .category-stat-card:disabled { cursor:default; opacity:.72; }
     .category-stat-card.active { border-color:var(--cat-color,var(--accent)); box-shadow:inset 0 0 0 1px var(--cat-color,var(--accent)); }
-    .category-stat-name { display:flex; align-items:center; min-width:0; gap:7px; }
+    .category-stat-name { display:flex; align-items:center; min-width:0; gap:6px; }
     .category-stat-name .legend-dot { flex:none; margin:0; background:var(--cat-color,var(--accent)); }
-    .category-stat-name strong { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:12px; }
-    .category-stat-name small { display:block; color:var(--text-muted); font-size:9px; font-weight:500; }
+    .category-stat-name strong { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:11.5px; }
+    .category-stat-meta { display:flex; align-items:center; gap:4px; min-width:0; margin-top:3px; }
+    .category-stat-meta small { display:block; color:var(--text-muted); font-size:9px; font-weight:500; white-space:nowrap; }
+    .category-rank-chip { display:inline-flex; align-items:center; padding:1px 5px; border-radius:6px; background:color-mix(in srgb,var(--cat-color,var(--accent)) 15%,transparent); color:var(--cat-color,var(--accent)); font-size:8.5px; font-weight:800; white-space:nowrap; }
     .category-stat-metric { min-width:0; text-align:right; }
-    .category-stat-metric small { display:block; margin-bottom:2px; color:var(--text-muted); font-size:9px; }
-    .category-stat-metric strong { display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:11px; font-variant-numeric:tabular-nums; }
+    .category-stat-metric small { display:block; margin-bottom:2px; color:var(--text-muted); font-size:8.5px; }
+    .category-stat-metric strong { display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:10.5px; font-variant-numeric:tabular-nums; }
     .category-stat-metric .inc-color { color:var(--income); }
     .category-stat-metric .deduct-color { color:var(--deduct); }
     .category-empty-state { padding:16px 9px; color:var(--text-muted); text-align:center; font-size:12px; }
@@ -2604,15 +2596,19 @@
     .icon-action-btn.restore { background:rgba(48,209,88,.15); color:#30D158; }
     .cat-drilldown-item { border:1px solid var(--border); min-height:58px; }
     @media (max-width:520px) {
-      .category-controls { grid-template-columns:1fr 1fr; }
-      .category-controls input { grid-column:1 / -1; }
-      .category-stat-card { grid-template-columns:minmax(0,1.12fr) repeat(3,minmax(0,.88fr)); gap:5px; padding:10px 7px; }
-      .category-stat-name { gap:5px; }
-      .category-stat-name strong { font-size:11px; }
-      .category-stat-metric strong { font-size:10px; }
-      .category-stat-metric small { font-size:8.5px; }
-      .category-filter-row { align-items:flex-start; flex-direction:column; }
-      .manage-cat-search { font-size:16px; }
+      .category-toolbar { gap:5px; padding:6px 7px; }
+      .category-empty-toggle { gap:4px; font-size:9.5px; }
+      .category-sort-control { gap:4px; font-size:9.5px; }
+      .category-sort-control select { max-width:108px; height:29px; padding-left:6px; font-size:9.5px; }
+      .category-count-note { padding-left:5px; font-size:9px; }
+      .category-stat-card { grid-template-columns:minmax(0,1.12fr) repeat(3,minmax(0,.88fr)); gap:4px; padding:9px 6px 11px; }
+      .category-stat-name { gap:4px; }
+      .category-stat-name strong { font-size:10.5px; }
+      .category-stat-meta { gap:3px; flex-wrap:wrap; }
+      .category-stat-meta small { font-size:8px; }
+      .category-rank-chip { padding:1px 4px; font-size:8px; }
+      .category-stat-metric strong { font-size:9.5px; }
+      .category-stat-metric small { font-size:8px; }
     }
 
   </style>
@@ -2759,48 +2755,6 @@
       </div>
     </div>
 
-    <div class="section-title">期間分析</div>
-
-    <!-- ② 本週營收 -->
-    <div class="chart-card weekly-card collapsed" id="weeklyCard">
-      <div class="weekly-toggle" onclick="toggleWeeklyCard()">
-        <div class="fold-head-main">
-          <div class="weekly-toggle-title">📅 本週營收</div>
-          <div class="weekly-toggle-sub" id="weeklyToggleSub">點擊展開 · 週一～日與時薪</div>
-        </div>
-        <span class="fold-right"><b id="weeklyFoldAmount" class="weekly-fold-amt">$0</b><span class="weekly-chev fold-chev">›</span></span>
-      </div>
-      <div class="weekly-body"><div class="fold-inner">
-        <div class="weekly-nav-bar">
-          <div class="week-stepper">
-            <button type="button" class="month-btn btn-icon btn-icon-sm" onclick="event.stopPropagation();changeWeek(-1)" aria-label="上一週">‹</button>
-            <span class="weekly-range-label" id="weeklyRangeLabel">--</span>
-            <button type="button" class="month-btn btn-icon btn-icon-sm" onclick="event.stopPropagation();changeWeek(1)" aria-label="下一週">›</button>
-          </div>
-          <button type="button" class="header-btn btn-sm" onclick="event.stopPropagation();jumpToCurrentWeek()">本週</button>
-        </div>
-        <div class="weekly-jump-row">
-          <input type="date" class="weekly-date-jump" id="weeklyJumpInput" onchange="jumpToWeekByDate(this.value)" title="選擇日期跳到該週" />
-        </div>
-        <div class="weekly-hero-row">
-          <div>
-            <div class="weekly-hero-label">本週實收</div>
-            <div class="weekly-total-amount" id="weeklyTotalAmount">$0</div>
-          </div>
-          <div class="weekly-peak-note" id="weeklyPeakNote">本週單日最高：—</div>
-        </div>
-        <div class="chart-wrapper weekly-chart-wrap">
-          <canvas id="weeklyBarChart"></canvas>
-        </div>
-        <div class="weekly-days-row" id="weeklyDaysRow"></div>
-        <div id="weeklyHourlyList"></div>
-        <div class="weekly-breakdown-wrap">
-          <div class="breakdown-title soft">本週收入分類</div>
-          <div id="weeklyBreakdownList"></div>
-        </div>
-      </div></div>
-    </div>
-
     <!-- 營運數據：共用同一份期間與交易資料 -->
     <div class="chart-card fold collapsed" id="catChartCard">
       <div class="fold-head" onclick="toggleFold('catChartCard')">
@@ -2809,10 +2763,37 @@
       </div>
       <div class="fold-body"><div class="fold-inner">
         <div class="analysis-subtabs" role="tablist" aria-label="營運數據分類">
+          <button type="button" class="analysis-subtab" id="analysisTabWeekly" role="tab" aria-selected="false" aria-controls="analysisPaneWeekly" onclick="setAnalysisPane('weekly')">週營運</button>
           <button type="button" class="analysis-subtab" id="analysisTabWork" role="tab" aria-selected="false" aria-controls="analysisPaneWork" onclick="setAnalysisPane('work')">工時效率</button>
           <button type="button" class="analysis-subtab" id="analysisTabOrders" role="tab" aria-selected="false" aria-controls="analysisPaneOrders" onclick="setAnalysisPane('orders')">接單紀錄</button>
           <button type="button" class="analysis-subtab active" id="analysisTabCategories" role="tab" aria-selected="true" aria-controls="analysisPaneCategories" onclick="setAnalysisPane('categories')">分類收支</button>
         </div>
+        <section class="analysis-pane weekly-pane" id="analysisPaneWeekly" role="tabpanel" aria-labelledby="analysisTabWeekly" hidden>
+          <div class="weekly-panel">
+            <div class="weekly-nav-bar">
+              <div class="week-stepper">
+                <button type="button" class="month-btn btn-icon btn-icon-sm" onclick="changeWeek(-1)" aria-label="上一週">‹</button>
+                <span class="weekly-range-label" id="weeklyRangeLabel">--</span>
+                <button type="button" class="month-btn btn-icon btn-icon-sm" onclick="changeWeek(1)" aria-label="下一週">›</button>
+              </div>
+              <button type="button" class="header-btn btn-sm" onclick="jumpToCurrentWeek()">本週</button>
+            </div>
+            <div class="weekly-jump-row">
+              <input type="date" class="weekly-date-jump" id="weeklyJumpInput" onchange="jumpToWeekByDate(this.value)" title="選擇日期跳到該週" />
+            </div>
+            <div class="weekly-hero-row">
+              <div><div class="weekly-hero-label">本週營收</div><div class="weekly-total-amount" id="weeklyTotalAmount">$0</div></div>
+              <div class="weekly-peak-note" id="weeklyPeakNote">本週單日最高：—</div>
+            </div>
+            <div class="chart-wrapper weekly-chart-wrap"><canvas id="weeklyBarChart"></canvas></div>
+            <div class="weekly-days-row" id="weeklyDaysRow"></div>
+            <div id="weeklyHourlyList"></div>
+            <div class="weekly-breakdown-wrap">
+              <div class="breakdown-title soft">本週收入分類</div>
+              <div id="weeklyBreakdownList"></div>
+            </div>
+          </div>
+        </section>
         <section class="analysis-pane" id="analysisPaneWork" role="tabpanel" aria-labelledby="analysisTabWork" hidden>
           <div class="work-card analysis-work-panel" id="workCard">
             <div class="work-panel-head"><strong>⏱️ 工時效率</strong><span id="workMonthLabel">--</span></div>
@@ -2872,20 +2853,17 @@
         </div>
         <div class="chart-tip">點圓環或下方項目可鑽取明細 · 再點一次可取消篩選</div>
 
-        <div id="rankCardList" class="rank-card-list"></div>
-        <div class="category-controls">
-          <input type="search" id="categorySearch" placeholder="搜尋分類名稱" aria-label="搜尋分類" oninput="renderChart(getFilteredTransactions())" />
-          <select id="categorySort" aria-label="分類排序" onchange="renderChart(getFilteredTransactions())"><option value="amount">依營收／金額</option><option value="name">依名稱</option><option value="count">依趟數／筆數</option><option value="deduction">依回金</option></select>
-          <select id="categoryStatusFilter" aria-label="分類狀態篩選" onchange="renderChart(getFilteredTransactions())"><option value="all">全部狀態</option><option value="active">使用中</option><option value="archived">已封存</option></select>
+        <div class="category-toolbar">
+          <label class="category-empty-toggle"><input type="checkbox" id="includeEmptyCategories" onchange="renderChart(getFilteredTransactions())" /><span>含空分類</span></label>
+          <label class="category-sort-control"><span>排序</span><select id="categorySort" aria-label="分類排序" onchange="renderChart(getFilteredTransactions())"><option value="amount">營收／金額</option><option value="name">名稱</option><option value="count">趟數／筆數</option><option value="deduction">回金</option></select></label>
         </div>
-        <div class="category-filter-row"><label class="category-empty-toggle"><input type="checkbox" id="includeEmptyCategories" onchange="renderChart(getFilteredTransactions())" />顯示無紀錄分類</label><span id="categoryCountNote" class="category-count-note"></span></div>
         <div id="categoryBreakdown" class="cat-breakdown"></div>
         <div id="categoryDrilldown"></div>
         </section>
       </div></div>
     </div>
 
-    <!-- ⑤ 資料管理（預設收合） -->
+    <!-- 資料管理（預設收合） -->
     <div class="chart-card fold collapsed" id="backupCard">
       <div class="fold-head" onclick="toggleFold('backupCard')">
         <span class="fold-title">🗂️ 資料管理</span>
@@ -3707,20 +3685,26 @@
     renderAll();
   }
 
+  function refreshWeeklyPane() {
+    const pane = document.getElementById('analysisPaneWeekly');
+    const card = document.getElementById('catChartCard');
+    if (pane && !pane.hidden && card && !card.classList.contains('collapsed') && document.getElementById('chartView').style.display !== 'none') renderWeeklyOverview();
+  }
+
   function changeWeek(deltaWeeks) {
     weekAnchorDate = new Date(weekAnchorDate.getFullYear(), weekAnchorDate.getMonth(), weekAnchorDate.getDate() + deltaWeeks * 7);
-    renderWeeklyOverview();
+    refreshWeeklyPane();
   }
 
   function jumpToWeekByDate(dateStr) {
     if (!dateStr) return;
     weekAnchorDate = parseDateYMD(dateStr);
-    renderWeeklyOverview();
+    refreshWeeklyPane();
   }
 
   function jumpToCurrentWeek() {
     weekAnchorDate = new Date();
-    renderWeeklyOverview();
+    refreshWeeklyPane();
   }
 
   function updateTodayBtnState() {
@@ -4038,7 +4022,7 @@
     animNum(document.getElementById('statDailyAvgRevenue'), dailyAvgRevenue, _fmtD);
 
     renderWorkStats();
-    renderWeeklyOverview();
+    if (analysisPane === 'weekly') refreshWeeklyPane();
     renderOrderRecords(periodList);
     renderChart(periodList);
   }
@@ -4483,7 +4467,6 @@
   function renderChart(periodList) {
     const centerLabelEl = document.getElementById('doughnutCenterLabel');
     const centerValueEl = document.getElementById('doughnutCenterValue');
-    const rankListEl = document.getElementById('rankCardList');
     const breakdownEl = document.getElementById('categoryBreakdown');
     const drillEl = document.getElementById('categoryDrilldown');
     const headingEl = document.getElementById('orderCategoryHeading');
@@ -4534,14 +4517,12 @@
       const missing = findCategoryInfo(chartMode, id);
       categoryById.set(id, { id, name: missing.name, icon: missing.icon, color: missing.color || '#8E8E93', archived: true });
     }
-    const query = (document.getElementById('categorySearch')?.value || '').trim().toLocaleLowerCase();
     const includeEmpty = !!document.getElementById('includeEmptyCategories')?.checked;
     const sortBy = document.getElementById('categorySort')?.value || 'amount';
-    const statusFilter = document.getElementById('categoryStatusFilter')?.value || 'all';
     let items = [...categoryById.entries()].map(([id, cat]) => ({
       catId: id, name: cat.name || '未命名分類', icon: cat.icon || '📝', color: cat.color || '#8E8E93', archived: !!cat.archived,
       amount: totals.get(id) || 0, count: counts.get(id) || 0, deduction: deductions.get(id) || 0
-    })).filter(item => (includeEmpty || item.count > 0) && (!query || `${item.name} ${item.icon}`.toLocaleLowerCase().includes(query)) && (statusFilter === 'all' || (statusFilter === 'archived' ? item.archived : !item.archived)));
+    })).filter(item => includeEmpty || item.count > 0);
     items.sort((a,b) => {
       if (sortBy === 'name') return a.name.localeCompare(b.name, 'zh-Hant');
       if (sortBy === 'count') return b.count - a.count || b.amount - a.amount;
@@ -4563,30 +4544,28 @@
         }
       });
     }
-    const topItems = chartItems.slice(0,3);
-    rankListEl.innerHTML = topItems.map((item,idx)=>{
-      const pct = totalAmount ? item.amount/totalAmount*100 : 0;
-      return `<button type="button" class="rank-card${selectedDrillCategoryId===item.catId?' active-filter':''}" style="--rc:${safeHtml(item.color)}" onclick="toggleDrillCategory('${safeHtml(item.catId)}')"><span class="rank-card-left"><span class="rank-icon">${safeHtml(item.icon)}</span><span><span class="rank-card-title">${safeHtml(item.name)}</span><span class="rank-card-amount" style="color:${safeHtml(item.color)}">$${item.amount.toLocaleString()}</span></span></span><span class="rank-card-right"><span class="rank-badge">第 ${idx+1} 名</span><span class="rank-pct" style="color:${safeHtml(item.color)}">${pct.toFixed(1)}%</span></span><span class="rank-bar" style="width:${pct}%;--rc:${safeHtml(item.color)}"></span></button>`;
-    }).join('');
-
+    const rankByCategory = new Map(items.filter(item => item.amount > 0).sort((a,b) => b.amount-a.amount).slice(0,3).map((item,idx) => [item.catId, { rank:idx+1, pct:totalAmount ? item.amount/totalAmount*100 : 0 }]));
     const label1 = isIncome ? '趟數' : '筆數';
     const label2 = isIncome ? '營收' : '金額';
     let cards = items.map(item => {
       const pct = totalAmount && item.amount ? (item.amount / totalAmount * 100).toFixed(1) : '0.0';
       const active = selectedDrillCategoryId === item.catId;
-      return `<button type="button" class="category-stat-card${active?' active':''}" style="--cat-color:${safeHtml(item.color)}" onclick="${item.count ? `toggleDrillCategory('${safeHtml(item.catId)}')` : ''}" ${item.count ? '' : 'disabled'}>
-        <span class="category-stat-name"><i class="legend-dot"></i><span><strong>${safeHtml(item.icon)} ${safeHtml(item.name)}</strong>${item.archived?'<small>已封存</small>':''}</span></span>
+      const rank = rankByCategory.get(item.catId);
+      return `<button type="button" class="category-stat-card${active?' active':''}" style="--cat-color:${safeHtml(item.color)};--share:${pct}%" onclick="${item.count ? `toggleDrillCategory('${safeHtml(item.catId)}')` : ''}" ${item.count ? '' : 'disabled'}>
+        <span class="category-stat-name"><i class="legend-dot"></i><span><strong>${safeHtml(item.icon)} ${safeHtml(item.name)}</strong><span class="category-stat-meta">${rank?`<b class="category-rank-chip">TOP ${rank.rank} · ${rank.pct.toFixed(1)}%</b>`:''}${item.archived?'<small>已封存</small>':''}</span></span></span>
         <span class="category-stat-metric"><small>${label1}</small><strong>${item.count.toLocaleString()}</strong></span>
         <span class="category-stat-metric"><small>${label2}</small><strong class="${isIncome?'inc-color':'exp-color'}">$${item.amount.toLocaleString()}</strong></span>
         <span class="category-stat-metric"><small>${isIncome?'回金':'佔比'}</small><strong class="${isIncome?'deduct-color':''}">${isIncome?`$${item.deduction.toLocaleString()}`:`${pct}%`}</strong></span>
       </button>`;
     }).join('');
-    if (!cards) cards = `<div class="category-empty-state">${query ? '沒有符合搜尋條件的分類。' : (totalAmount ? '沒有符合目前條件的分類。' : (includeEmpty ? '尚未建立分類。' : `本期間尚無${isIncome?'收入':'營運支出'}紀錄。開啟「顯示無紀錄分類」可查看分類清單。`))}</div>`;
+    if (!cards) cards = `<div class="category-empty-state">${totalAmount ? '目前沒有符合條件的分類。' : (includeEmpty ? '尚未建立分類。' : `本期間尚無${isIncome?'收入':'營運支出'}紀錄。開啟「含空分類」可查看分類清單。`)}</div>`;
     const returnRows = !isIncome ? (()=>{
       const returns = [...returnBuckets.values()].sort((a,b)=>b.amount-a.amount);
       return `<div class="ret-wrap"><div class="ret-title"><b>↩️ 回金合計</b><strong>$${returnTotal.toLocaleString()}</strong></div><div class="ret-sub">回金獨立統計，不列入營運支出。</div>${returns.length ? returns.map(r=>`<div class="ret-item"><div class="ret-row"><span>${safeHtml(r.icon)} ${safeHtml(r.name)} <small>${r.count}筆 · ${returnTotal ? Math.round(r.amount/returnTotal*100) : 0}%</small></span><strong>$${r.amount.toLocaleString()}</strong></div></div>`).join('') : '<div class="ret-sub">本期間無回金紀錄</div>'}</div>`;
     })() : '';
-    breakdownEl.innerHTML = `<div class="breakdown-title">分類明細</div><div class="category-stat-list">${cards}</div><div class="breakdown-foot">${isIncome?'總營收':'營運支出'}：$${totalAmount.toLocaleString()}</div>${returnRows}`;
+    breakdownEl.innerHTML = `<div class="breakdown-title">分類明細 <span id="categoryCountNote" class="category-count-note"></span></div><div class="category-stat-list">${cards}</div><div class="breakdown-foot">${isIncome?'總營收':'營運支出'}：$${totalAmount.toLocaleString()}</div>${returnRows}`;
+    const renderedCountNote = document.getElementById('categoryCountNote');
+    if (renderedCountNote) renderedCountNote.textContent = `${items.length} 個分類${includeEmpty ? '（含無紀錄）' : ''}`;
 
     const targetItem = items.find(i => i.catId === selectedDrillCategoryId && i.count > 0);
     if (!targetItem) { if (drillEl) drillEl.innerHTML=''; if (selectedDrillCategoryId) selectedDrillCategoryId=null; }
@@ -4597,8 +4576,8 @@
   }
 
   function setAnalysisPane(pane) {
-    analysisPane = ['work', 'orders', 'categories'].includes(pane) ? pane : 'categories';
-    const panes = ['work', 'orders', 'categories'];
+    analysisPane = ['weekly', 'work', 'orders', 'categories'].includes(pane) ? pane : 'categories';
+    const panes = ['weekly', 'work', 'orders', 'categories'];
     panes.forEach(name => {
       const active = analysisPane === name;
       document.getElementById(`analysisPane${name[0].toUpperCase()}${name.slice(1)}`).hidden = !active;
@@ -4609,6 +4588,7 @@
     if (analysisPane === 'work') renderWorkStats();
     if (analysisPane === 'orders') renderOrderRecords(getFilteredTransactions());
     if (analysisPane === 'categories') renderChart(getFilteredTransactions());
+    if (analysisPane === 'weekly') renderWeeklyOverview();
   }
 
   function switchTab(tab) {
@@ -4627,7 +4607,7 @@
     if (seg) seg.classList.toggle('on-chart', !isCal);
     if (!isCal) {
       renderWorkStats();
-      renderWeeklyOverview();
+      if (analysisPane === 'weekly') refreshWeeklyPane();
       renderOrderRecords(getFilteredTransactions());
       renderChart(getFilteredTransactions());
     }
@@ -5990,16 +5970,8 @@
     card.classList.toggle('collapsed');
     if (!card.classList.contains('collapsed') && id === 'catChartCard') {
       renderOrderRecords(getFilteredTransactions());
-      renderChart(getFilteredTransactions());
-    }
-  }
-
-  function toggleWeeklyCard() {
-    const card = document.getElementById('weeklyCard');
-    if (!card) return;
-    card.classList.toggle('collapsed');
-    if (!card.classList.contains('collapsed')) {
-      renderWeeklyOverview();
+      if (analysisPane === 'weekly') renderWeeklyOverview();
+      else if (analysisPane === 'categories') renderChart(getFilteredTransactions());
     }
   }
 
