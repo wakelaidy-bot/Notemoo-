@@ -1550,6 +1550,7 @@
       font-weight: 500;
       cursor: pointer;
     }
+    .cat-chip.archived-category { opacity: .72; border-style: dashed; }
     .cat-chip.selected {
       border-color: var(--accent);
       background: rgba(10, 132, 255, 0.16);
@@ -2540,6 +2541,58 @@
       .order-kpi-value { font-size: clamp(13px, 3.6vw, 16px); }
     }
 
+
+    /* 接單分析：子頁籤與分類瀏覽 */
+    .analysis-subtabs { display:flex; gap:6px; padding:4px; margin:0 0 12px; border:1px solid var(--border); border-radius:14px; background:var(--card); }
+    .analysis-subtab { flex:1; min-height:42px; border:0; border-radius:10px; color:var(--text-muted); background:transparent; font-size:13px; font-weight:750; cursor:pointer; }
+    .analysis-subtab.active { color:var(--text); background:linear-gradient(135deg,rgba(10,132,255,.28),rgba(10,132,255,.12)); box-shadow:inset 0 0 0 1px rgba(10,132,255,.28); }
+    .analysis-pane[hidden] { display:none !important; }
+    .category-controls { display:grid; grid-template-columns:minmax(0,1fr) 132px 112px; gap:8px; margin:10px 0; }
+    .category-controls input, .category-controls select, .manage-cat-search { min-width:0; height:40px; padding:0 11px; border:1px solid var(--border); border-radius:11px; background:var(--card-elevated); color:var(--text); font:inherit; font-size:12px; outline:none; }
+    .category-filter-row { display:flex; align-items:center; justify-content:space-between; gap:8px; margin:0 1px 10px; color:var(--text-muted); font-size:11.5px; }
+    .category-empty-toggle { display:inline-flex; align-items:center; gap:6px; min-height:34px; cursor:pointer; }
+    .category-empty-toggle input { accent-color:var(--accent); width:16px; height:16px; }
+    .category-count-note { white-space:nowrap; }
+    .category-stat-list { display:grid; grid-template-columns:1fr; gap:8px; }
+    .category-stat-card { width:100%; display:grid; grid-template-columns:minmax(0,1.25fr) repeat(3,minmax(0,1fr)); align-items:center; gap:8px; padding:11px 10px; border:1px solid var(--border); border-radius:14px; background:var(--card-elevated); color:var(--text); text-align:left; cursor:pointer; }
+    .category-stat-card:disabled { cursor:default; opacity:.72; }
+    .category-stat-card.active { border-color:var(--cat-color,var(--accent)); box-shadow:inset 0 0 0 1px var(--cat-color,var(--accent)); }
+    .category-stat-name { display:flex; align-items:center; min-width:0; gap:7px; }
+    .category-stat-name .legend-dot { flex:none; margin:0; background:var(--cat-color,var(--accent)); }
+    .category-stat-name strong { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:12px; }
+    .category-stat-name small { display:block; color:var(--text-muted); font-size:9px; font-weight:500; }
+    .category-stat-metric { min-width:0; text-align:right; }
+    .category-stat-metric small { display:block; margin-bottom:2px; color:var(--text-muted); font-size:9px; }
+    .category-stat-metric strong { display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:11px; font-variant-numeric:tabular-nums; }
+    .category-stat-metric .inc-color { color:var(--income); }
+    .category-stat-metric .deduct-color { color:var(--deduct); }
+    .category-trend-card { margin:14px 0 12px; padding:12px; border:1px solid var(--border); border-radius:15px; background:var(--card-elevated); }
+    .category-trend-head { display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:8px; }
+    .category-trend-head strong { font-size:12px; }
+    .category-trend-head select { max-width:58%; min-width:0; height:34px; padding:0 8px; border:1px solid var(--border); border-radius:9px; background:var(--card); color:var(--text); font-size:11px; }
+    .category-trend-chart { height:190px; }
+    .category-trend-note { margin-top:5px; color:var(--text-muted); font-size:10px; line-height:1.4; }
+    .category-empty-state { padding:16px 9px; color:var(--text-muted); text-align:center; font-size:12px; }
+    .manage-cat-search { width:100%; margin:0 0 10px; }
+    .manage-cat-item.is-archived { opacity:.72; }
+    .archived-badge { display:inline-block; margin-left:6px; padding:2px 6px; border-radius:6px; background:rgba(142,142,147,.18); color:var(--text-muted); font-size:9px; font-weight:700; }
+    .icon-action-btn.restore { background:rgba(48,209,88,.15); color:#30D158; }
+    .cat-drilldown-item { border:1px solid var(--border); min-height:58px; }
+    @media (max-width:520px) {
+      .category-controls { grid-template-columns:1fr 1fr; }
+      .category-controls input { grid-column:1 / -1; }
+      .category-stat-card { grid-template-columns:minmax(0,1.12fr) repeat(3,minmax(0,.88fr)); gap:5px; padding:10px 7px; }
+      .category-stat-name { gap:5px; }
+      .category-stat-name strong { font-size:11px; }
+      .category-stat-metric strong { font-size:10px; }
+      .category-stat-metric small { font-size:8.5px; }
+      .category-trend-head { align-items:flex-start; flex-direction:column; }
+      .category-trend-head select { max-width:none; width:100%; }
+      .category-trend-chart { height:180px; }
+      .category-filter-row { align-items:flex-start; flex-direction:column; }
+      .manage-cat-search { font-size:16px; }
+    }
+
   </style>
 </head>
 <body>
@@ -2747,16 +2800,21 @@
       </div></div>
     </div>
 
-    <!-- 接單紀錄與分類結構共用同一份收入交易與分類資料 -->
+    <!-- 接單分析：共用同一份期間與交易資料 -->
     <div class="chart-card fold collapsed" id="catChartCard">
       <div class="fold-head" onclick="toggleFold('catChartCard')">
-        <span class="fold-title" id="chartTitle">📋 接單紀錄與分類結構</span>
+        <span class="fold-title" id="chartTitle">📋 接單分析</span>
         <span class="fold-right"><span class="order-fold-summary" id="orderFoldSummary">$0 · 0趟</span><span class="fold-chev">›</span></span>
       </div>
       <div class="fold-body"><div class="fold-inner">
+        <div class="analysis-subtabs" role="tablist" aria-label="接單分析分類">
+          <button type="button" class="analysis-subtab" id="analysisTabOrders" role="tab" aria-selected="false" onclick="setAnalysisPane('orders')">接單紀錄</button>
+          <button type="button" class="analysis-subtab active" id="analysisTabCategories" role="tab" aria-selected="true" onclick="setAnalysisPane('categories')">分類收支</button>
+        </div>
+        <section class="analysis-pane" id="analysisPaneOrders" role="tabpanel" aria-labelledby="analysisTabOrders" hidden>
         <div class="order-record-panel">
           <div class="order-record-title">接單紀錄</div>
-          <div class="order-record-sub">趟數按收入筆數計算；回金依每筆收入記錄彙總。分類明細沿用下方分類結構。</div>
+          <div class="order-record-sub">趟數按收入筆數計算；回金依每筆收入記錄彙總。分類收支可切換檢視。</div>
           <div class="order-period-bar">
             <div class="order-period-stepper" aria-label="接單紀錄期間">
               <button type="button" onclick="changePeriod(-1)" aria-label="上一期">‹</button>
@@ -2778,9 +2836,11 @@
           <div class="order-detail-head"><strong id="orderDetailHeading">每日接單明細</strong><small>點日期跳至日曆明細</small></div>
           <div class="order-daily-list" id="orderDailyList"></div>
         </div>
+        </section>
+        <section class="analysis-pane" id="analysisPaneCategories" role="tabpanel" aria-labelledby="analysisTabCategories">
         <div class="order-category-bridge">
-          <strong id="orderCategoryHeading">分類收入與回金</strong>
-          <small id="orderCategoryHint">趟數按收入分類計算；點分類列可展開單筆接單明細。</small>
+          <strong id="orderCategoryHeading">分類收支與回金</strong>
+          <small id="orderCategoryHint">依分類查看營收、趟數與回金；點選分類可展開明細。</small>
         </div>
         <div class="chart-type-seg">
           <button type="button" id="segInc" class="on" onclick="if(chartMode!=='income')toggleChartType()">收入</button>
@@ -2799,8 +2859,20 @@
         <div class="chart-tip">點圓環或下方項目可鑽取明細 · 再點一次可取消篩選</div>
 
         <div id="rankCardList" class="rank-card-list"></div>
+        <div class="category-trend-card">
+          <div class="category-trend-head"><strong>分類收入趨勢</strong><select id="categoryTrendSelect" aria-label="選擇趨勢分類" onchange="renderCategoryTrend()"></select></div>
+          <div class="category-trend-chart"><canvas id="categoryTrendChart"></canvas></div>
+          <div class="category-trend-note">按月份比較此分類的營收與回金。月檢視顯示最近六個月；年檢視顯示所選年度。</div>
+        </div>
+        <div class="category-controls">
+          <input type="search" id="categorySearch" placeholder="搜尋分類名稱" aria-label="搜尋分類" oninput="renderChart(getFilteredTransactions())" />
+          <select id="categorySort" aria-label="分類排序" onchange="renderChart(getFilteredTransactions())"><option value="amount">依營收／金額</option><option value="name">依名稱</option><option value="count">依趟數／筆數</option><option value="deduction">依回金</option></select>
+          <select id="categoryStatusFilter" aria-label="分類狀態篩選" onchange="renderChart(getFilteredTransactions())"><option value="all">全部狀態</option><option value="active">使用中</option><option value="archived">已封存</option></select>
+        </div>
+        <div class="category-filter-row"><label class="category-empty-toggle"><input type="checkbox" id="includeEmptyCategories" onchange="renderChart(getFilteredTransactions())" />顯示無紀錄分類</label><span id="categoryCountNote" class="category-count-note"></span></div>
         <div id="categoryBreakdown" class="cat-breakdown"></div>
         <div id="categoryDrilldown"></div>
+        </section>
       </div></div>
     </div>
 
@@ -2970,8 +3042,8 @@
       <button id="catManageExp" onclick="setManageCatType('expense')">支出分類</button>
     </div>
 
-    <p class="manage-hint" id="manageHint">點「編輯」可改名稱與圖示；收入分類可設定預設回金公式。</p>
-
+    <p class="manage-hint" id="manageHint">可搜尋、編輯分類，或封存不再使用的分類；封存不會移除舊帳。</p>
+    <input type="search" class="manage-cat-search" id="manageCatSearch" placeholder="搜尋分類" aria-label="搜尋分類" oninput="renderManageCatList()" />
     <div class="manage-cat-list" id="manageCatList"></div>
 
     <details class="add-cat-card" id="addCatRowContainer">
@@ -3249,6 +3321,8 @@
   let chartInstance = null;
   let weeklyChartInstance = null;
   let orderChartInstance = null;
+  let categoryTrendInstance = null;
+  let analysisPane = 'categories';
 
   function formatShortClock(dateObj = new Date()) {
     const hh = String(dateObj.getHours()).padStart(2, '0');
@@ -3334,12 +3408,14 @@
 
   function assignUniqueColorsToCategories() {
     ['income', 'expense'].forEach(type => {
-      if (!Array.isArray(categories[type]) || categories[type].length === 0) {
-        categories[type] = JSON.parse(JSON.stringify(DEFAULT_CATEGORIES[type]));
-      }
-      const used = new Set();
+      if (!Array.isArray(categories[type]) || categories[type].length === 0) categories[type] = JSON.parse(JSON.stringify(DEFAULT_CATEGORIES[type]));
+      const used = new Set(categories[type].map(c => String(c.color || '').trim().toLowerCase()).filter(Boolean));
       categories[type].forEach((cat, idx) => {
-        cat.color = getDistinctColor(type, idx, used);
+        if (!cat.color || typeof cat.color !== 'string') {
+          const newlyUsed = new Set(used);
+          cat.color = getDistinctColor(type, idx, newlyUsed);
+          used.add(cat.color.toLowerCase());
+        }
       });
     });
   }
@@ -4375,305 +4451,179 @@
     renderChart(getFilteredTransactions());
   }
 
+  function normalizeCategoryKey(type, value) {
+    const raw = value && typeof value === 'object' ? (value.id ?? value.name ?? '') : (value ?? '');
+    const text = String(raw).trim();
+    const match = (categories[type] || []).find(cat => String(cat.id ?? '').trim() === text || String(cat.name ?? '').trim() === text);
+    return String(match ? match.id : text);
+  }
+
+  function safeHtml(value) {
+    return String(value ?? '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+  }
+
+  function getCategoryColor(type, catId, idx=0) {
+    const cat = (categories[type] || []).find(c => String(c.id) === String(catId));
+    return cat && cat.color ? cat.color : getPaletteForType(type)[idx % getPaletteForType(type).length];
+  }
+
   function renderChart(periodList) {
-    const titleEl = document.getElementById('chartTitle');
-    const btnEl = document.getElementById('chartToggleBtn');
-    const subToggleEl = document.getElementById('expenseChartSubToggle');
     const centerLabelEl = document.getElementById('doughnutCenterLabel');
     const centerValueEl = document.getElementById('doughnutCenterValue');
     const rankListEl = document.getElementById('rankCardList');
     const breakdownEl = document.getElementById('categoryBreakdown');
     const drillEl = document.getElementById('categoryDrilldown');
-    const orderCategoryHeadingEl = document.getElementById('orderCategoryHeading');
-    const orderCategoryHintEl = document.getElementById('orderCategoryHint');
-
+    const headingEl = document.getElementById('orderCategoryHeading');
+    const hintEl = document.getElementById('orderCategoryHint');
     const segInc = document.getElementById('segInc');
     const segExp = document.getElementById('segExp');
+    if (!centerLabelEl || !breakdownEl) return;
     if (segInc) segInc.classList.toggle('on', chartMode === 'income');
     if (segExp) segExp.classList.toggle('on', chartMode === 'expense');
-    if (chartMode === 'income') {
-      titleEl.textContent = '📋 接單紀錄與分類結構';
-      btnEl.textContent = '切換看支出分析 ⇄';
-      subToggleEl.style.display = 'none';
-      centerLabelEl.textContent = '總營收';
-      centerValueEl.className = 'doughnut-center-value inc-color';
-      if (orderCategoryHeadingEl) orderCategoryHeadingEl.textContent = '分類收入與回金';
-      if (orderCategoryHintEl) orderCategoryHintEl.textContent = '趟數按收入分類計算；點分類列可展開單筆接單明細。';
-    } else {
-      titleEl.textContent = '📋 接單紀錄與分類結構';
-      btnEl.textContent = '切換看收入分析 ⇄';
-      subToggleEl.style.display = 'none';
-      centerLabelEl.textContent = '營運支出';
-      centerValueEl.className = 'doughnut-center-value exp-color';
-      if (orderCategoryHeadingEl) orderCategoryHeadingEl.textContent = '營運支出分類';
-      if (orderCategoryHintEl) orderCategoryHintEl.textContent = '切回「收入」可查看每個收入分類的趟數、營收與回金。';
-    }
-
-    const catSumMap = {};
-    const catCountMap = {};
-    const catDeductMap = {};
+    const isIncome = chartMode === 'income';
+    centerLabelEl.textContent = isIncome ? '總營收' : '營運支出';
+    centerValueEl.className = 'doughnut-center-value ' + (isIncome ? 'inc-color' : 'exp-color');
+    if (headingEl) headingEl.textContent = isIncome ? '分類收支與回金' : '支出分類與回金';
+    if (hintEl) hintEl.textContent = isIncome ? '趟數按收入筆數計；點選分類可查看收入與回金明細。' : '營運支出不含回金；下方另列回金來源。';
+    const totals = new Map();
+    const counts = new Map();
+    const deductions = new Map();
     let totalAmount = 0;
+    periodList.forEach(tx => {
+      if (isIncome ? tx.type !== 'income' : tx.type !== 'expense' || isFixedDeductExpense(tx) || isOtherDeductExpense(tx)) return;
+      const id = normalizeCategoryKey(chartMode, tx.category);
+      const amount = Number(tx.amount) || 0;
+      totals.set(id, (totals.get(id) || 0) + amount);
+      counts.set(id, (counts.get(id) || 0) + 1);
+      if (isIncome) deductions.set(id, (deductions.get(id) || 0) + (Number(tx.deduction) || 0));
+      totalAmount += amount;
+    });
+    if (centerValueEl) centerValueEl.textContent = `$${totalAmount.toLocaleString()}`;
 
-    if (chartMode === 'income') {
-      periodList.filter(t => t.type === 'income').forEach(t => {
-        catSumMap[t.category] = (catSumMap[t.category] || 0) + t.amount;
-        catCountMap[t.category] = (catCountMap[t.category] || 0) + 1;
-        catDeductMap[t.category] = (catDeductMap[t.category] || 0) + (t.deduction || 0);
-        totalAmount += t.amount;
-      });
-    } else {
-      periodList.filter(t => t.type === 'expense').forEach(t => {
-        if (isFixedDeductExpense(t) || isOtherDeductExpense(t)) return;
-        catSumMap[t.category] = (catSumMap[t.category] || 0) + t.amount;
-        catCountMap[t.category] = (catCountMap[t.category] || 0) + 1;
-        totalAmount += t.amount;
-      });
-    }
-
-    centerValueEl.textContent = `$${totalAmount.toLocaleString()}`;
-
-    const returnBuckets = {};
+    let returnBuckets = new Map();
     let returnTotal = 0;
-    if (chartMode === 'expense') {
-      const addRet = (id, name, icon, amt) => {
+    if (!isIncome) {
+      const addReturn = (id, name, icon, amt) => {
+        amt = Number(amt) || 0;
         if (!amt) return;
-        if (!returnBuckets[id]) returnBuckets[id] = { name, icon, amount: 0, count: 0 };
-        returnBuckets[id].amount += amt;
-        returnBuckets[id].count += 1;
-        returnTotal += amt;
+        const row = returnBuckets.get(id) || { id, name, icon, amount: 0, count: 0 };
+        row.amount += amt; row.count += 1; returnBuckets.set(id, row); returnTotal += amt;
       };
-      periodList.forEach(t => {
-        if (t.type === 'income' && (t.deduction || 0) > 0) {
-          addRet('auto_deduct', '自動扣回金', '↩️', t.deduction);
-        } else if (t.type === 'expense' && isFixedDeductExpense(t)) {
-          addRet('deduct_fee', '回金', '🔄', t.amount);
-        } else if (t.type === 'expense' && isOtherDeductExpense(t)) {
-          addRet('other_deduct_fee', '其他回金', '🔁', t.amount);
+      periodList.forEach(tx => {
+        if (tx.type === 'income' && (tx.deduction || 0) > 0) addReturn('auto_deduct', '自動扣回金', '↩️', tx.deduction);
+        else if (tx.type === 'expense' && isFixedDeductExpense(tx)) addReturn('deduct_fee', '回金', '🔄', tx.amount);
+        else if (tx.type === 'expense' && isOtherDeductExpense(tx)) addReturn('other_deduct_fee', '其他回金', '🔁', tx.amount);
+      });
+    }
+    const categoryList = [...(categories[chartMode] || [])];
+    const categoryById = new Map(categoryList.map(cat => [String(cat.id), cat]));
+    for (const id of totals.keys()) if (!categoryById.has(id)) {
+      const missing = findCategoryInfo(chartMode, id);
+      categoryById.set(id, { id, name: missing.name, icon: missing.icon, color: missing.color || '#8E8E93', archived: true });
+    }
+    const query = (document.getElementById('categorySearch')?.value || '').trim().toLocaleLowerCase();
+    const includeEmpty = !!document.getElementById('includeEmptyCategories')?.checked;
+    const sortBy = document.getElementById('categorySort')?.value || 'amount';
+    const statusFilter = document.getElementById('categoryStatusFilter')?.value || 'all';
+    let items = [...categoryById.entries()].map(([id, cat]) => ({
+      catId: id, name: cat.name || '未命名分類', icon: cat.icon || '📝', color: cat.color || '#8E8E93', archived: !!cat.archived,
+      amount: totals.get(id) || 0, count: counts.get(id) || 0, deduction: deductions.get(id) || 0
+    })).filter(item => (includeEmpty || item.count > 0) && (!query || `${item.name} ${item.icon}`.toLocaleLowerCase().includes(query)) && (statusFilter === 'all' || (statusFilter === 'archived' ? item.archived : !item.archived)));
+    items.sort((a,b) => {
+      if (sortBy === 'name') return a.name.localeCompare(b.name, 'zh-Hant');
+      if (sortBy === 'count') return b.count - a.count || b.amount - a.amount;
+      if (sortBy === 'deduction') return b.deduction - a.deduction || b.amount - a.amount;
+      return b.amount - a.amount || a.name.localeCompare(b.name, 'zh-Hant');
+    });
+    const countNote = document.getElementById('categoryCountNote');
+    if (countNote) countNote.textContent = `${items.length} 個分類${includeEmpty ? '（含無紀錄）' : ''}`;
+    const chartItems = items.filter(item => item.amount > 0);
+    const ctxNode = document.getElementById('categoryChart');
+    if (chartInstance) { chartInstance.destroy(); chartInstance = null; }
+    if (ctxNode && typeof Chart !== 'undefined' && chartItems.length) {
+      const ctx = ctxNode.getContext('2d');
+      chartInstance = new Chart(ctx, {
+        type:'doughnut', data:{ labels:chartItems.map(i=>i.name), datasets:[{ data:chartItems.map(i=>i.amount), backgroundColor:chartItems.map(i=>i.color), borderColor:cssVar('--card','#161618'), borderWidth:3, hoverOffset:8 }] },
+        options:{ responsive:true, maintainAspectRatio:false, cutout:'66%', animation:{duration:420}, interaction:{mode:'nearest',intersect:true},
+          onClick:(event,elements)=>{ if(elements && elements.length) toggleDrillCategory(chartItems[elements[0].index].catId); },
+          plugins:{ legend:{display:false}, tooltip:{displayColors:false, callbacks:{label:ctx=>` ${ctx.label}: $${Number(ctx.raw).toLocaleString()} (${totalAmount ? (ctx.raw/totalAmount*100).toFixed(1) : '0.0'}%)`}} }
         }
       });
     }
-    const renderReturnSection = () => {
-      if (chartMode !== 'expense') return '';
-      const entries = Object.values(returnBuckets).sort((a, b) => b.amount - a.amount);
-      if (entries.length === 0) {
-        return `<div class="ret-wrap"><div class="ret-title"><b>↩️ 回金合計</b><strong>$0</strong></div><div class="ret-sub">本期間無回金紀錄</div></div>`;
-      }
-      let h = `<div class="ret-wrap"><div class="ret-title"><b>↩️ 回金合計</b><strong>$${returnTotal.toLocaleString()}</strong></div><div class="ret-sub">固定回金／百回／手動回金獨立統計，不計入上方營運支出</div>`;
-      entries.forEach(r => {
-        const pct = returnTotal > 0 ? Math.round((r.amount / returnTotal) * 100) : 0;
-        h += `<div class="ret-item"><div class="ret-row"><span>${r.icon} ${r.name} <small>${r.count}筆 · ${pct}%</small></span><strong>$${r.amount.toLocaleString()}</strong></div><div class="ret-bar"><i style="width:${pct}%"></i></div></div>`;
-      });
-      return h + '</div>';
-    };
+    const topItems = chartItems.slice(0,3);
+    rankListEl.innerHTML = topItems.map((item,idx)=>{
+      const pct = totalAmount ? item.amount/totalAmount*100 : 0;
+      return `<button type="button" class="rank-card${selectedDrillCategoryId===item.catId?' active-filter':''}" style="--rc:${safeHtml(item.color)}" onclick="toggleDrillCategory('${safeHtml(item.catId)}')"><span class="rank-card-left"><span class="rank-icon">${safeHtml(item.icon)}</span><span><span class="rank-card-title">${safeHtml(item.name)}</span><span class="rank-card-amount" style="color:${safeHtml(item.color)}">$${item.amount.toLocaleString()}</span></span></span><span class="rank-card-right"><span class="rank-badge">第 ${idx+1} 名</span><span class="rank-pct" style="color:${safeHtml(item.color)}">${pct.toFixed(1)}%</span></span><span class="rank-bar" style="width:${pct}%;--rc:${safeHtml(item.color)}"></span></button>`;
+    }).join('');
 
-    const entries = Object.entries(catSumMap).sort((a, b) => b[1] - a[1]);
+    const label1 = isIncome ? '趟數' : '筆數';
+    const label2 = isIncome ? '營收' : '金額';
+    let cards = items.map(item => {
+      const pct = totalAmount && item.amount ? (item.amount / totalAmount * 100).toFixed(1) : '0.0';
+      const active = selectedDrillCategoryId === item.catId;
+      return `<button type="button" class="category-stat-card${active?' active':''}" style="--cat-color:${safeHtml(item.color)}" onclick="${item.count ? `toggleDrillCategory('${safeHtml(item.catId)}')` : ''}" ${item.count ? '' : 'disabled'}>
+        <span class="category-stat-name"><i class="legend-dot"></i><span><strong>${safeHtml(item.icon)} ${safeHtml(item.name)}</strong>${item.archived?'<small>已封存</small>':''}</span></span>
+        <span class="category-stat-metric"><small>${label1}</small><strong>${item.count.toLocaleString()}</strong></span>
+        <span class="category-stat-metric"><small>${label2}</small><strong class="${isIncome?'inc-color':'exp-color'}">$${item.amount.toLocaleString()}</strong></span>
+        <span class="category-stat-metric"><small>${isIncome?'回金':'佔比'}</small><strong class="${isIncome?'deduct-color':''}">${isIncome?`$${item.deduction.toLocaleString()}`:`${pct}%`}</strong></span>
+      </button>`;
+    }).join('');
+    if (!cards) cards = `<div class="category-empty-state">${query ? '沒有符合搜尋條件的分類。' : (totalAmount ? '沒有符合目前條件的分類。' : (includeEmpty ? '尚未建立分類。' : `本期間尚無${isIncome?'收入':'營運支出'}紀錄。開啟「顯示無紀錄分類」可查看分類清單。`))}</div>`;
+    const returnRows = !isIncome ? (()=>{
+      const returns = [...returnBuckets.values()].sort((a,b)=>b.amount-a.amount);
+      return `<div class="ret-wrap"><div class="ret-title"><b>↩️ 回金合計</b><strong>$${returnTotal.toLocaleString()}</strong></div><div class="ret-sub">回金獨立統計，不列入營運支出。</div>${returns.length ? returns.map(r=>`<div class="ret-item"><div class="ret-row"><span>${safeHtml(r.icon)} ${safeHtml(r.name)} <small>${r.count}筆 · ${returnTotal ? Math.round(r.amount/returnTotal*100) : 0}%</small></span><strong>$${r.amount.toLocaleString()}</strong></div></div>`).join('') : '<div class="ret-sub">本期間無回金紀錄</div>'}</div>`;
+    })() : '';
+    breakdownEl.innerHTML = `<div class="breakdown-title">${isIncome?'分類收入與回金':'支出分類明細'}</div><div class="category-stat-list">${cards}</div><div class="breakdown-foot">${isIncome?'總營收':'營運支出'}：$${totalAmount.toLocaleString()}</div>${returnRows}`;
 
-    if (entries.length === 0) {
-      if (chartInstance) { chartInstance.destroy(); chartInstance = null; }
-      rankListEl.innerHTML = '';
-      breakdownEl.innerHTML = `<div class="empty-state flat">本期間尚無${chartMode === 'income' ? '收入' : '營運支出'}紀錄</div>` + renderReturnSection();
-      drillEl.innerHTML = '';
-      return;
+    const targetItem = items.find(i => i.catId === selectedDrillCategoryId && i.count > 0);
+    if (!targetItem) { if (drillEl) drillEl.innerHTML=''; if (selectedDrillCategoryId) selectedDrillCategoryId=null; }
+    else {
+      const matched = periodList.filter(tx => isIncome ? tx.type==='income' && normalizeCategoryKey('income',tx.category)===targetItem.catId : tx.type==='expense' && !isFixedDeductExpense(tx) && !isOtherDeductExpense(tx) && normalizeCategoryKey('expense',tx.category)===targetItem.catId).sort((a,b)=>String(b.date).localeCompare(String(a.date)));
+      drillEl.innerHTML = `<div class="cat-drilldown-box"><div class="cat-drilldown-header"><span>${safeHtml(targetItem.icon)} ${safeHtml(targetItem.name)} 明細（${matched.length} 筆）</span><button type="button" class="header-btn btn-sm" onclick="toggleDrillCategory('${safeHtml(targetItem.catId)}')">收合 ✕</button></div><div class="cat-drilldown-list">${matched.map(tx=>`<div class="cat-drilldown-item"><div class="min0"><div class="drill-date">${safeHtml(tx.date)}</div><div class="drill-sub">${safeHtml(formatTxSubtitle(tx)||'無備註')}</div></div><strong class="drill-amt ${isIncome?'inc-color':'exp-color'}">$${Number(tx.amount||0).toLocaleString()}</strong></div>`).join('')}</div></div>`;
     }
-
-    const usedChartColors = new Set();
-    const resolvedItems = entries.map(([catId, amount], idx) => {
-      let info;
-      if (catId === 'auto_deduct') {
-        info = { name: '自動扣回金', icon: '↩️', color: '#FF9F0A' };
-      } else {
-        info = findCategoryInfo(chartMode, catId);
-      }
-      const distinctColor = getDistinctColor(chartMode, idx, usedChartColors);
-      return {
-        catId,
-        amount,
-        count: catCountMap[catId] || 0,
-        deduction: catDeductMap[catId] || 0,
-        name: info.name,
-        icon: info.icon,
-        color: distinctColor
-      };
-    });
-
-    const labels = resolvedItems.map(item => item.name);
-    const dataValues = resolvedItems.map(item => item.amount);
-    const bgColors = resolvedItems.map(item => item.color);
-
-    const ctx = document.getElementById('categoryChart').getContext('2d');
-    if (chartInstance) chartInstance.destroy();
-
-    chartInstance = new Chart(ctx, {
-      type: 'doughnut',
-      data: {
-        labels,
-        datasets: [{
-          data: dataValues,
-          backgroundColor: bgColors,
-          borderColor: cssVar('--card', '#161618'),
-          borderWidth: 3,
-          hoverOffset: 8
-        }]
-      },
-      options: {
-        responsive: true,
-        maintainAspectRatio: false,
-        cutout: '66%',
-        animation: { duration: 560, easing: 'easeOutQuart', animateRotate: true, animateScale: true },
-        interaction: { mode: 'nearest', intersect: true },
-        onHover: (event, elements) => {
-          const canvas = event && event.native && event.native.target;
-          if (canvas) canvas.style.cursor = elements && elements.length ? 'pointer' : 'default';
-        },
-        onClick: (event, elements) => {
-          if (elements && elements.length > 0) {
-            const idx = elements[0].index;
-            flashChartSurface('categoryChart');
-            toggleDrillCategory(resolvedItems[idx].catId);
-          }
-        },
-        plugins: {
-          legend: { display: false },
-          tooltip: {
-            displayColors: false,
-            padding: 10,
-            cornerRadius: 10,
-            callbacks: {
-              label: (context) => {
-                const val = context.raw;
-                const pct = ((val / totalAmount) * 100).toFixed(1);
-                return ` ${context.label}: $${val.toLocaleString()} (${pct}%)`;
-              }
-            }
-          }
-        }
-      }
-    });
-
-    const topItems = resolvedItems.slice(0, 3);
-    let rankHtml = '';
-    topItems.forEach((item, idx) => {
-      const pct = ((item.amount / totalAmount) * 100).toFixed(1);
-      const isSelected = selectedDrillCategoryId === item.catId;
-      rankHtml += `
-        <div class="rank-card${isSelected ? ' active-filter' : ''}" style="--rc:${item.color}" onclick="toggleDrillCategory('${item.catId}')">
-          <div class="rank-card-left">
-            <span class="rank-icon">${item.icon}</span>
-            <div>
-              <div class="rank-card-title">${item.name}</div>
-              <div class="rank-card-amount" style="color:${item.color}">$${item.amount.toLocaleString()}</div>
-            </div>
-          </div>
-          <div class="rank-card-right">
-            <span class="rank-badge">第 ${idx + 1} 名</span>
-            <span class="rank-pct" style="color:${item.color}">${pct}%</span>
-          </div>
-          <div class="rank-bar" style="width:${pct}%"></div>
-        </div>
-      `;
-    });
-    rankListEl.innerHTML = rankHtml;
-
-    let tableHtml = `<div class="breakdown-title">${chartMode === 'income' ? '分類收入與回金' : '支出分類明細'}</div><div class="platform-table-scroll" role="region" aria-label="分類明細表，可左右滑動查看" tabindex="0">`;
-    if (chartMode === 'income') {
-      tableHtml += `
-        <table class="platform-table">
-          <thead>
-            <tr>
-              <th>平台 / 類別</th>
-              <th>趟數</th>
-              <th>營收</th>
-              <th>回金</th>
-              <th>佔比</th>
-            </tr>
-          </thead>
-          <tbody>
-      `;
-      resolvedItems.forEach(item => {
-        const pct = ((item.amount / totalAmount) * 100).toFixed(1);
-        const isSelected = selectedDrillCategoryId === item.catId;
-        tableHtml += `
-          <tr class="clickable-row${isSelected ? ' active-row' : ''}" onclick="toggleDrillCategory('${item.catId}')">
-            <td><span class="legend-dot" style="background:${item.color}"></span>${item.icon} ${item.name}</td>
-            <td>${item.count}</td>
-            <td class="inc-color">$${item.amount.toLocaleString()}</td>
-            <td class="deduct-color">$${item.deduction.toLocaleString()}</td>
-            <td>${pct}%</td>
-          </tr>
-        `;
-      });
-      tableHtml += `</tbody></table></div>`;
-    } else {
-      tableHtml += `
-        <table class="platform-table">
-          <thead>
-            <tr>
-              <th>支出類別</th>
-              <th>筆數</th>
-              <th>金額</th>
-              <th>佔比</th>
-            </tr>
-          </thead>
-          <tbody>
-      `;
-      resolvedItems.forEach(item => {
-        const pct = ((item.amount / totalAmount) * 100).toFixed(1);
-        const isSelected = selectedDrillCategoryId === item.catId;
-        tableHtml += `
-          <tr class="clickable-row${isSelected ? ' active-row' : ''}" onclick="toggleDrillCategory('${item.catId}')">
-            <td><span class="legend-dot" style="background:${item.color}"></span>${item.icon} ${item.name}</td>
-            <td>${item.count}</td>
-            <td class="exp-color">$${item.amount.toLocaleString()}</td>
-            <td>${pct}%</td>
-          </tr>
-        `;
-      });
-      tableHtml += `</tbody></table></div>`;
+    const trendSelect = document.getElementById('categoryTrendSelect');
+    if (trendSelect) {
+      const incomeCats = categories.income || [];
+      const current = trendSelect.value || incomeCats.find(c=>!c.archived)?.id || incomeCats[0]?.id || '';
+      trendSelect.innerHTML = incomeCats.map(cat=>`<option value="${safeHtml(cat.id)}">${safeHtml(cat.icon||'')} ${safeHtml(cat.name||'')}</option>`).join('') || '<option value="">尚無收入分類</option>';
+      if (incomeCats.some(c=>String(c.id)===String(current))) trendSelect.value = current;
     }
-    tableHtml += `<div class="breakdown-foot">${chartMode === 'income' ? '總營收' : '營運支出'}：$${totalAmount.toLocaleString()}</div>`;
-    breakdownEl.innerHTML = tableHtml + renderReturnSection();
+    renderCategoryTrend();
+  }
 
-    if (selectedDrillCategoryId) {
-      const targetItem = resolvedItems.find(i => i.catId === selectedDrillCategoryId);
-      let matchedTxs = [];
-      if (chartMode === 'income') {
-        matchedTxs = periodList.filter(t => t.type === 'income' && t.category === selectedDrillCategoryId);
-      } else if (selectedDrillCategoryId === 'auto_deduct') {
-        matchedTxs = periodList.filter(t => t.type === 'income' && (t.deduction || 0) > 0);
-      } else {
-        matchedTxs = periodList.filter(t => t.type === 'expense' && t.category === selectedDrillCategoryId);
-      }
-
-      if (targetItem && matchedTxs.length > 0) {
-        let drillHtml = `
-          <div class="cat-drilldown-box">
-            <div class="cat-drilldown-header">
-              <span>${targetItem.icon} ${targetItem.name} 明細（${matchedTxs.length} 筆）</span>
-              <button class="header-btn btn-sm" onclick="toggleDrillCategory('${selectedDrillCategoryId}')">收合 ✕</button>
-            </div>
-            <div class="cat-drilldown-list">
-        `;
-        matchedTxs.forEach(t => {
-          const val = (selectedDrillCategoryId === 'auto_deduct') ? (t.deduction || 0) : t.amount;
-          const sub = formatTxSubtitle(t);
-          drillHtml += `
-            <div class="cat-drilldown-item">
-              <div class="min0">
-                <div class="drill-date">${t.date}</div>
-                <div class="drill-sub">${sub || '無備註'}</div>
-              </div>
-              <strong class="drill-amt ${chartMode === 'income' ? 'inc-color' : 'exp-color'}">$${val.toLocaleString()}</strong>
-            </div>
-          `;
-        });
-        drillHtml += `</div></div>`;
-        drillEl.innerHTML = drillHtml;
-      } else {
-        drillEl.innerHTML = '';
-      }
-    } else {
-      drillEl.innerHTML = '';
+  function renderCategoryTrend() {
+    const canvas = document.getElementById('categoryTrendChart');
+    const select = document.getElementById('categoryTrendSelect');
+    if (!canvas || !select) return;
+    if (categoryTrendInstance) { categoryTrendInstance.destroy(); categoryTrendInstance = null; }
+    const catId = select.value;
+    if (!catId || typeof Chart === 'undefined') return;
+    const cat = (categories.income || []).find(c=>String(c.id)===String(catId));
+    if (!cat) return;
+    let keys = [];
+    if (viewMode === 'year') keys = Array.from({length:12},(_,i)=>`${currentYear}-${String(i+1).padStart(2,'0')}`);
+    else {
+      for (let offset=5; offset>=0; offset--) { const d=new Date(currentYear,currentMonth-offset,1); keys.push(`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}`); }
     }
+    const rev = keys.map(key=>transactions.filter(tx=>tx.type==='income' && normalizeCategoryKey('income',tx.category)===String(catId) && String(tx.date||'').startsWith(key)).reduce((sum,tx)=>sum+(Number(tx.amount)||0),0));
+    const ret = keys.map(key=>transactions.filter(tx=>tx.type==='income' && normalizeCategoryKey('income',tx.category)===String(catId) && String(tx.date||'').startsWith(key)).reduce((sum,tx)=>sum+(Number(tx.deduction)||0),0));
+    categoryTrendInstance = new Chart(canvas.getContext('2d'), { type:'line', data:{labels:keys.map(key=>`${Number(key.slice(5,7))}月`),datasets:[
+      {label:'營收',data:rev,borderColor:cat.color||'#64D2FF',backgroundColor:'rgba(100,210,255,.14)',fill:true,tension:.32,pointRadius:3,borderWidth:2},
+      {label:'回金',data:ret,borderColor:'#FF9F0A',backgroundColor:'transparent',tension:.32,pointRadius:2,borderWidth:2}
+    ]}, options:{responsive:true,maintainAspectRatio:false,interaction:{mode:'index',intersect:false},plugins:{legend:{labels:{color:cssVar('--text-muted','#8E8E93'),boxWidth:10,font:{size:10}}},tooltip:{callbacks:{label:ctx=>`${ctx.dataset.label}：$${Number(ctx.raw).toLocaleString()}`}}},scales:{x:{grid:{display:false},ticks:{color:cssVar('--text-muted','#8E8E93'),font:{size:9}}},y:{beginAtZero:true,grid:{color:'rgba(128,128,128,.16)'},ticks:{color:cssVar('--text-muted','#8E8E93'),maxTicksLimit:4,callback:v=>`$${Number(v).toLocaleString()}`}}}} });
+  }
+
+  function setAnalysisPane(pane) {
+    analysisPane = pane === 'orders' ? 'orders' : 'categories';
+    const orders = analysisPane === 'orders';
+    document.getElementById('analysisPaneOrders').hidden = !orders;
+    document.getElementById('analysisPaneCategories').hidden = orders;
+    document.getElementById('analysisTabOrders').classList.toggle('active', orders);
+    document.getElementById('analysisTabCategories').classList.toggle('active', !orders);
+    document.getElementById('analysisTabOrders').setAttribute('aria-selected', String(orders));
+    document.getElementById('analysisTabCategories').setAttribute('aria-selected', String(!orders));
+    if (orders) renderOrderRecords(getFilteredTransactions());
+    else { renderChart(getFilteredTransactions()); renderCategoryTrend(); }
   }
 
   function switchTab(tab) {
@@ -4766,7 +4716,7 @@
     document.getElementById('inputDate').value = initDate;
 
     setTxType(initType);
-    if (lastSavedCategory && categories[initType] && categories[initType].some(c => c.id === lastSavedCategory)) {
+    if (lastSavedCategory && categories[initType] && categories[initType].some(c => c.id === lastSavedCategory && !c.archived)) {
       selectCategory(lastSavedCategory);
     }
     document.getElementById('modalBackdrop').classList.add('open');
@@ -4823,7 +4773,7 @@
     document.getElementById('btnTypeExp').className = type === 'expense' ? 'active-exp' : '';
     document.getElementById('calcModeBox').style.display = type === 'income' ? 'block' : 'none';
 
-    const list = categories[type] || [];
+    const list = (categories[type] || []).filter(c => !c.archived);
     if (!list.some(c => c.id === selectedCategory)) {
       selectedCategory = list[0] ? list[0].id : '';
     }
@@ -4841,17 +4791,21 @@
   function renderCategoryGrid() {
     const grid = document.getElementById('categoryGrid');
     grid.innerHTML = '';
-    const list = categories[currentTxType] || [];
+    const all = categories[currentTxType] || [];
+    const list = all.filter(c => !c.archived || (editingTxId && c.id === selectedCategory));
+    if (!list.length) { grid.innerHTML = '<div class="category-empty-state">目前沒有可用分類，請先新增或還原分類。</div>'; return; }
     list.forEach(c => {
       const div = document.createElement('div');
-      div.className = `cat-chip ${c.id === selectedCategory ? 'selected' : ''}`;
-      div.innerHTML = `<div>${c.icon}</div><span>${c.name}</span>`;
+      div.className = `cat-chip ${c.id === selectedCategory ? 'selected' : ''}${c.archived ? ' archived-category' : ''}`;
+      div.innerHTML = `<div>${c.icon}</div><span>${c.name}${c.archived ? '（已封存）' : ''}</span>`;
       div.onclick = () => selectCategory(c.id);
       grid.appendChild(div);
     });
   }
 
   function selectCategory(catId) {
+    const selected = (categories[currentTxType] || []).find(c => c.id === catId);
+    if (selected && selected.archived && !editingTxId) return;
     selectedCategory = catId;
     renderCategoryGrid();
     if (currentTxType === 'income' && !editingTxId) {
@@ -5053,15 +5007,17 @@
     const listEl = document.getElementById('manageCatList');
     listEl.innerHTML = '';
     const list = categories[manageCatType] || [];
+    const query = (document.getElementById('manageCatSearch')?.value || '').trim().toLocaleLowerCase();
     const formulaLabels = { opt1: '1. 固定回金', opt2: '2. 固定+百回', opt3: '3. 其他（不扣）' };
 
     list.forEach((cat, idx) => {
+      if (query && !String(cat.name || '').toLocaleLowerCase().includes(query)) return;
       const fixedVal = cat.fixedReturn !== undefined ? cat.fixedReturn : 20;
       const calcVal = cat.defaultCalc || 'opt1';
       const isProtected = (manageCatType === 'expense' && (cat.id === 'deduct_fee' || cat.id === 'other_deduct_fee'));
       const isEditing = editingCatIndex === idx;
       const item = document.createElement('div');
-      item.className = 'manage-cat-item' + (isEditing ? ' editing' : '');
+      item.className = 'manage-cat-item' + (isEditing ? ' editing' : '') + (cat.archived ? ' is-archived' : '');
 
       const fixedSelectHtml = FIXED_RETURN_OPTIONS.map(v =>
         `<option value="${v}" ${fixedVal === v ? 'selected' : ''}>固定 $${v}</option>`
@@ -5099,15 +5055,15 @@
             <div class="manage-cat-left">
               <span class="manage-cat-icon-wrap" style="--cc:${cat.color}">${cat.icon}</span>
               <div class="min0">
-                <div class="manage-cat-name">${cat.name}${isProtected ? '<span class="sys-badge">系統</span>' : ''}</div>
-                <div class="manage-cat-meta">${metaText}</div>
+                <div class="manage-cat-name">${cat.name}${isProtected ? '<span class="sys-badge">系統</span>' : ''}${cat.archived ? '<span class="archived-badge">已封存</span>' : ''}</div>
+                <div class="manage-cat-meta">${cat.archived ? '封存中 · 舊帳仍保留' : metaText}</div>
               </div>
             </div>
             <div class="manage-cat-actions">
               <button type="button" class="icon-action-btn edit" onclick="startEditCat(${idx})" title="編輯" aria-label="編輯">✎</button>
               <button type="button" class="icon-action-btn" onclick="moveCategory(${idx}, -1)" ${idx === 0 ? 'disabled' : ''} title="上移" aria-label="上移">↑</button>
               <button type="button" class="icon-action-btn" onclick="moveCategory(${idx}, 1)" ${idx === list.length - 1 ? 'disabled' : ''} title="下移" aria-label="下移">↓</button>
-              ${isProtected ? '' : `<button type="button" class="icon-action-btn del" onclick="deleteCategory(${idx})" title="刪除" aria-label="刪除">✕</button>`}
+              ${isProtected ? '' : (cat.archived ? `<button type="button" class="icon-action-btn restore" onclick="restoreCategory(${idx})" title="還原分類" aria-label="還原分類">↶</button>` : `<button type="button" class="icon-action-btn del" onclick="deleteCategory(${idx})" title="封存分類" aria-label="封存分類">▣</button>`)}
             </div>
           </div>
           ${manageCatType === 'income' ? `
@@ -5197,20 +5153,39 @@
 
   async function deleteCategory(idx) {
     const list = categories[manageCatType];
-    if (list.length <= 1) {
-      uiAlert('至少需保留一個分類！');
-      return;
-    }
-    const target = list[idx];
+    const target = list && list[idx];
+    if (!target) return;
     if (manageCatType === 'expense' && (target.id === 'deduct_fee' || target.id === 'other_deduct_fee')) {
-      uiAlert('「回金」與「其他回金」為系統統計分類，不可刪除。');
+      uiAlert('「回金」與「其他回金」為系統統計分類，不可封存。');
       return;
     }
-    if (!(await uiConfirm(`確定刪除「${target.name}」分類嗎？\n（已記帳的歷史資料不會消失）`, { title: '刪除分類', okText: '刪除' }))) return;
-    list.splice(idx, 1);
-    assignUniqueColorsToCategories();
+    if (list.filter(c => !c.archived).length <= 1) {
+      uiAlert('至少需保留一個可用分類；請先新增其他分類。');
+      return;
+    }
+    if (!(await uiConfirm(`封存「${target.name}」？舊帳、分類名稱與統計都會保留；之後新增紀錄時不會再顯示此分類。`, { title: '封存分類', okText: '封存' }))) return;
+    target.archived = true;
+    if (selectedCategory === target.id && !editingTxId) {
+      const next = list.find(c => !c.archived);
+      selectedCategory = next ? next.id : '';
+    }
     saveCategoriesAndSync();
     renderManageCatList();
+    renderCategoryGrid();
+    renderAll();
+    uiToast(`已封存「${target.name}」，舊帳仍保留`, 'ok');
+  }
+
+  function restoreCategory(idx) {
+    const list = categories[manageCatType];
+    const target = list && list[idx];
+    if (!target) return;
+    target.archived = false;
+    saveCategoriesAndSync();
+    renderManageCatList();
+    renderCategoryGrid();
+    renderAll();
+    uiToast(`已還原「${target.name}」`, 'ok');
   }
 
   function addNewCategory() {
@@ -5220,6 +5195,7 @@
       uiAlert('請輸入分類名稱！');
       return;
     }
+    if ((categories[manageCatType] || []).some(c => c.name === name)) { uiAlert('已有相同名稱的分類（包含已封存分類）'); return; }
     const defaultCalc = document.getElementById('newCatDefaultCalc').value;
     const fixedReturn = parseFloat(document.getElementById('newCatFixedReturn').value) || 20;
 
@@ -5227,7 +5203,7 @@
       id: 'cat_' + Date.now(),
       name,
       icon,
-      color: '#0A84FF',
+      color: '',
       defaultCalc: manageCatType === 'income' ? defaultCalc : 'opt3',
       fixedReturn: manageCatType === 'income' ? fixedReturn : 20
     });
