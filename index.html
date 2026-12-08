@@ -3502,7 +3502,7 @@
   }
 
   function markLocalDirty() {
-    localUpdatedAt = Date.now();
+    localUpdatedAt = Math.max(Date.now(), localUpdatedAt + 1);
     pendingCloudPush = true;
     safeSetStorage('driver_ledger_updated_at_v1', String(localUpdatedAt));
     safeSetStorage('driver_ledger_pending_push_v1', '1');
@@ -3754,7 +3754,7 @@
       bar = document.createElement('div');
       bar.id = 'pendingWarnBar';
       bar.style.cssText = 'position:fixed;left:12px;right:12px;top:calc(env(safe-area-inset-top,0px) + 8px);z-index:9999;background:#d93025;color:#fff;padding:12px 14px;border-radius:14px;font-size:14px;font-weight:600;box-shadow:0 6px 20px rgba(0,0,0,.45);text-align:center;';
-      bar.onclick = () => saveDataToCloud();
+      bar.onclick = () => syncWithCloud();
       document.body.appendChild(bar);
     }
     const mins = Math.floor((Date.now() - since) / 60000);
@@ -5560,56 +5560,79 @@
     URL.revokeObjectURL(url);
   }
 
+  function cloudCoversTransaction(expected, cloud) {
+    if (!expected || expected.id == null || !cloud || String(expected.id) !== String(cloud.id)) return false;
+    const expectedAt = Number(expected.updatedAt) || 0;
+    const cloudAt = Number(cloud.updatedAt) || 0;
+    if (cloudAt > expectedAt) return true; // 同 ID 有更新版本時，以伺服器的新版本為準。
+    if (cloudAt < expectedAt) return false;
+    const textFields = ['type', 'category', 'date', 'note', 'calcMode'];
+    if (textFields.some(k => String(expected[k] || '') !== String(cloud[k] || ''))) return false;
+    const numberFields = ['amount', 'deduction', 'tipFee'];
+    if (numberFields.some(k => (Number(expected[k]) || 0) !== (Number(cloud[k]) || 0))) return false;
+    const expectedRaw = expected.rawAmount == null ? expected.amount : expected.rawAmount;
+    const cloudRaw = cloud.rawAmount == null ? cloud.amount : cloud.rawAmount;
+    if ((Number(expectedRaw) || 0) !== (Number(cloudRaw) || 0)) return false;
+    const expectedFixed = expected.fixedReturn == null || expected.fixedReturn === '' ? null : Number(expected.fixedReturn);
+    const cloudFixed = cloud.fixedReturn == null || cloud.fixedReturn === '' ? null : Number(cloud.fixedReturn);
+    return expectedFixed === cloudFixed;
+  }
+
+  function isVerifiedCloudState(data, payload) {
+    if (!data || data.success !== true || data.status !== 'ok' || data.apiVersion !== 2 ||
+        !Array.isArray(data.transactions) || !Array.isArray(data.deletedIds) ||
+        !Number.isFinite(Number(data.revision))) return false;
+    const cloudById = new Map(data.transactions.filter(t => t && t.id != null).map(t => [String(t.id), t]));
+    const cloudDeleted = new Set(data.deletedIds.map(String));
+    const expectedTransactions = Array.isArray(payload.transactions) ? payload.transactions : [];
+    const expectedDeleted = Array.isArray(payload.deletedIds) ? payload.deletedIds : [];
+    return expectedTransactions.every(t => !t || t.id == null || cloudCoversTransaction(t, cloudById.get(String(t.id)))) &&
+      expectedDeleted.every(id => cloudDeleted.has(String(id)));
+  }
+
   async function postToCloudWithFallback(payload) {
     const bodyStr = JSON.stringify(payload);
+    let requestSent = false;
     try {
       const res = await fetch(API_URL, {
         method: 'POST',
         headers: { 'Content-Type': 'text/plain;charset=utf-8' },
         body: bodyStr
       });
+      requestSent = true;
       if (res.ok) {
-        try {
-          const j = await res.json();
-          if (j && j.status === 'error') throw new Error(j.message || 'server error');
-          if (j && Array.isArray(j.transactions)) return { verified: true, data: j };
-        } catch (parseErr) {
-          if (parseErr && parseErr.message && parseErr.message !== 'Unexpected end of JSON input') {
-            throw parseErr;
-          }
-        }
+        const data = await res.json();
+        if (isVerifiedCloudState(data, payload)) return { verified: true, data };
       }
-    } catch (_) {}
+    } catch (_) {
+      // 跨網域讀取回應可能被瀏覽器封鎖；POST 可能已送達，後續以 GET 判定。
+    }
 
-    // no-cors 只能確認請求送出，無法確認 Apps Script 是否成功寫入。
-    // 因此不可把它當成「已同步」，交由下次同步再次確認，避免資料悄悄遺失。
-    try {
-      await fetch(API_URL, {
-        method: 'POST',
-        mode: 'no-cors',
-        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-        body: bodyStr
-      });
-
-      // 主畫面/PWA 可能讀不到 POST 的跨網域回應，因此改用 GET 驗證寫入結果。
-      const checkUrl = `${API_URL}${API_URL.includes('?') ? '&' : '?'}action=load&verify=${Date.now()}`;
-      const checkRes = await fetch(checkUrl, { cache: 'no-store' });
-      if (checkRes.ok) {
-        const check = await checkRes.json();
-        const cloud = Array.isArray(check.transactions) ? check.transactions : [];
-        const cloudIds = new Set(cloud.map(t => String(t.id)));
-        const cloudFingerprints = new Set(cloud.map(t => transactionFingerprint(t)));
-        const pending = Array.isArray(payload.transactions) ? payload.transactions : [];
-        const allTransactionsPresent = pending.every(t => !t || t.id == null ||
-          cloudIds.has(String(t.id)) || cloudFingerprints.has(transactionFingerprint(t)));
-        const deletedPresent = Array.isArray(payload.deletedIds)
-          ? payload.deletedIds.every(id => !cloudIds.has(String(id)))
-          : true;
-        if (check && check.status !== 'error' && allTransactionsPresent && deletedPresent) {
-          return { verified: true, data: check };
-        }
+    if (!requestSent) {
+      try {
+        await fetch(API_URL, {
+          method: 'POST',
+          mode: 'no-cors',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: bodyStr
+        });
+      } catch (_) {
+        return { verified: false, sent: false };
       }
-    } catch (_) {}
+    }
+
+    // Apps Script 寫入與 GET 可能有短暫延遲；有限次重查，不靠模糊指紋確認。
+    const waits = [300, 700, 1400, 2500];
+    for (let i = 0; i < waits.length; i++) {
+      await new Promise(resolve => setTimeout(resolve, waits[i]));
+      try {
+        const checkUrl = `${API_URL}${API_URL.includes('?') ? '&' : '?'}action=load&verify=${Date.now()}`;
+        const checkRes = await fetch(checkUrl, { cache: 'no-store' });
+        if (!checkRes.ok) continue;
+        const data = await checkRes.json();
+        if (isVerifiedCloudState(data, payload)) return { verified: true, data };
+      } catch (_) {}
+    }
     return { verified: false, sent: true };
   }
 
@@ -5620,22 +5643,25 @@
       const key = String(t.id);
       if (deletedIds[key]) return;
       const prev = map.get(key);
-      if (!prev || (t.updatedAt || 0) >= (prev.updatedAt || 0)) map.set(key, t);
+      if (!prev || (Number(t.updatedAt) || 0) >= (Number(prev.updatedAt) || 0)) map.set(key, t);
     });
     return Array.from(map.values());
   }
 
-  // 同一筆紀錄可能因舊手機版本或匯入資料而產生不同 ID。
-  // 先用 ID 去重，再用內容指紋去除完全相同的重複紀錄。
-  function transactionFingerprint(t) {
-    if (!t) return '';
-    return [
-      String(t.date || ''), String(t.type || ''), String(t.category || ''),
-      Number(t.amount || 0), Number(t.rawAmount || 0), Number(t.deduction || 0),
-      Number(t.tipFee || 0), String(t.note || '')
-    ].join('|');
+  // 刪除標記以 ID 為準，併入雲端墓碑後才可合併／上傳帳目。
+  function mergeCloudDeletedIds(ids) {
+    if (!Array.isArray(ids)) throw new Error('雲端回應缺少 deletedIds');
+    const merged = { ...(deletedIds || {}) };
+    ids.forEach(id => {
+      if (id === null || id === undefined || id === '') return;
+      const key = String(id);
+      if (!merged[key]) merged[key] = Date.now();
+    });
+    deletedIds = merged;
+    safeSetStorage('driver_deleted_ids_v1', deletedIds);
   }
 
+  // 帳目身分只由 ID 決定。相同內容可能是兩筆合法交易，不能按指紋合併。
   function mergeTransactions(localList, cloudList) {
     const byId = new Map();
     const put = (t) => {
@@ -5643,150 +5669,204 @@
       const key = String(t.id);
       if (deletedIds[key]) return;
       const prev = byId.get(key);
-      if (!prev || (t.updatedAt || 0) >= (prev.updatedAt || 0)) byId.set(key, t);
+      if (!prev || (Number(t.updatedAt) || 0) >= (Number(prev.updatedAt) || 0)) byId.set(key, t);
     };
-    // 雲端先放入；相同內容指紋時優先保留雲端版本。
     (Array.isArray(cloudList) ? cloudList : []).forEach(put);
     (Array.isArray(localList) ? localList : []).forEach(put);
+    return Array.from(byId.values());
+  }
 
-    const byFingerprint = new Map();
-    Array.from(byId.values()).forEach(t => {
-      const fp = transactionFingerprint(t);
-      if (!fp) return;
-      const prev = byFingerprint.get(fp);
-      if (!prev || (t.updatedAt || 0) > (prev.updatedAt || 0)) byFingerprint.set(fp, t);
+  // 分類採聯集，保留本機順序和同 ID 的本機編輯，也補入雲端獨有分類。
+  function mergeCategories(local, cloud) {
+    const result = { income: [], expense: [] };
+    ['income', 'expense'].forEach(type => {
+      const map = new Map();
+      (Array.isArray(local && local[type]) ? local[type] : []).forEach(c => {
+        if (c && c.id != null) map.set(String(c.id), c);
+      });
+      (Array.isArray(cloud && cloud[type]) ? cloud[type] : []).forEach(c => {
+        if (c && c.id != null && !map.has(String(c.id))) map.set(String(c.id), c);
+      });
+      result[type] = Array.from(map.values());
     });
-    return Array.from(byFingerprint.values());
+    return result;
   }
 
   let syncInFlight = false;
   let syncAgainAfter = false;
+  let syncRetryCount = 0;
+  let syncRetryTimer = null;
+
+  function scheduleSyncRetry() {
+    if (syncRetryTimer) return;
+    syncRetryCount = Math.min(syncRetryCount + 1, 6);
+    const delay = Math.min(60000, 2000 * Math.pow(2, syncRetryCount - 1));
+    syncRetryTimer = setTimeout(() => {
+      syncRetryTimer = null;
+      syncWithCloud();
+    }, delay);
+  }
+
+  function resetSyncRetry() {
+    syncRetryCount = 0;
+    if (syncRetryTimer) clearTimeout(syncRetryTimer);
+    syncRetryTimer = null;
+  }
 
   async function syncWithCloud() {
     if (syncInFlight) { syncAgainAfter = true; return; }
     syncInFlight = true;
     setSyncLabel('同步中...');
     const snapUpdatedAt = localUpdatedAt;
+    let completed = false;
+    let retry = false;
 
     try {
-      if (pendingCloudPush) {
-        const pushRes = await saveDataToCloud(true);
-        if (!pushRes) return;
-      }
-
-      const fetchUrl = `${API_URL}${API_URL.includes('?') ? '&' : '?'}t=${Date.now()}`;
-      const res = await fetch(fetchUrl);
+      // 先讀雲端，先取得全裝置共用的刪除墓碑；不得在讀取前推送舊本機帳目。
+      const loadUrl = `${API_URL}${API_URL.includes('?') ? '&' : '?'}action=load&t=${Date.now()}`;
+      const res = await fetch(loadUrl, { cache: 'no-store' });
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       const data = await res.json();
+      if (!data || data.success !== true || data.status !== 'ok' || data.apiVersion !== 2 ||
+          !Array.isArray(data.transactions) || !Array.isArray(data.deletedIds)) {
+        throw new Error('伺服器版本或同步回應格式不相容');
+      }
 
+      // 若讀取期間使用者又編輯，不覆蓋新修改；下一輪會重新讀取後再合併。
       if (pendingChangedSince(snapUpdatedAt)) {
         syncAgainAfter = true;
         return;
       }
 
-      if (data && data.status !== 'error') {
-        const cloudTxs = Array.isArray(data.transactions) ? data.transactions : [];
-        const cloudShifts = Array.isArray(data.shifts) ? data.shifts : [];
-        const localClean = normalizeList(transactions);
-        const cloudClean = normalizeList(cloudTxs);
-        const merged = mergeTransactions(localClean, cloudClean);
-        const mergedShifts = mergeShifts(shifts, cloudShifts);
+      const localWasPending = pendingCloudPush;
+      const cloudTxs = data.transactions;
+      const cloudShifts = Array.isArray(data.shifts) ? data.shifts : [];
+      const cloudDeletedSet = new Set(data.deletedIds.map(String));
+      mergeCloudDeletedIds(data.deletedIds);
 
-        if (data.categories && Array.isArray(data.categories.income) && Array.isArray(data.categories.expense)) {
-          categories = data.categories;
-          ensureDefaultCategories();
-        }
-        if (data.targets && typeof data.targets === 'object') {
-          targets = { ...targets, ...data.targets };
-          safeSetStorage('driver_targets_v1', targets);
-        }
+      // 合併墓碑後再合併內容，任何已刪 ID 都不會從舊手機復活。
+      transactions = mergeTransactions(normalizeList(transactions), normalizeList(cloudTxs));
+      const localShiftsBeforeMerge = shifts.slice();
+      const mergedShifts = mergeShifts(shifts, cloudShifts);
+      if (mergedShifts.length < localShiftsBeforeMerge.length) autoBackupShifts('pre-sync');
+      shifts = mergedShifts;
 
-        const cloudIds = new Set(cloudClean.map(t => String(t.id)));
-        const needPushBack = merged.some(t => !cloudIds.has(String(t.id))) ||
-          merged.length !== cloudClean.length ||
-          Object.keys(deletedIds).length > 0 ||
-          mergedShifts.length !== cloudShifts.length;
+      if (data.categories && Array.isArray(data.categories.income) && Array.isArray(data.categories.expense)) {
+        categories = localWasPending
+          ? mergeCategories(categories, data.categories)
+          : mergeCategories(data.categories, categories);
+        ensureDefaultCategories();
+        safeSetStorage('driver_categories_v1', categories);
+      }
+      if (!localWasPending && data.targets && typeof data.targets === 'object') {
+        targets = { ...targets, ...data.targets };
+        safeSetStorage('driver_targets_v1', targets);
+      }
 
-        transactions = merged;
-        if (mergedShifts.length < shifts.length) autoBackupShifts('pre-sync');
-        shifts = mergedShifts;
-        safeSetStorage('driver_ledger_v1', transactions);
-        safeSetStorage('driver_shifts_v1', shifts);
-        updateShiftBackupHint();
-        renderAll();
+      const cloudIds = new Set(cloudTxs.map(t => String(t.id)));
+      const mergedIds = new Set(transactions.map(t => String(t.id)));
+      const transactionNeedsPush = Array.from(mergedIds).some(id => !cloudIds.has(id));
+      const tombstoneNeedsPush = Object.keys(deletedIds).some(id => !cloudDeletedSet.has(String(id)));
+      const cloudShiftIds = new Set(cloudShifts.filter(s => s && s.id != null).map(s => String(s.id)));
+      const shiftNeedsPush = normalizeShifts(shifts).some(s => !cloudShiftIds.has(String(s.id)));
+      const cloudCategoryIds = {
+        income: new Set((data.categories && Array.isArray(data.categories.income) ? data.categories.income : []).map(c => String(c.id))),
+        expense: new Set((data.categories && Array.isArray(data.categories.expense) ? data.categories.expense : []).map(c => String(c.id)))
+      };
+      const categoryNeedsPush = ['income', 'expense'].some(type =>
+        (categories[type] || []).some(c => c && c.id != null && !cloudCategoryIds[type].has(String(c.id)))
+      );
+      const needPushBack = localWasPending || transactionNeedsPush || tombstoneNeedsPush || shiftNeedsPush || categoryNeedsPush;
 
-        if (needPushBack) {
-          await saveDataToCloud(true);
-        } else {
-          clearLocalDirty();
-          setSyncLabel('已同步');
+      safeSetStorage('driver_ledger_v1', transactions);
+      safeSetStorage('driver_shifts_v1', shifts);
+      updateShiftBackupHint();
+      renderAll();
+
+      if (needPushBack) {
+        const pushOk = await saveDataToCloud(true);
+        if (!pushOk) {
+          retry = true;
+          return;
         }
       } else {
-        setSyncLabel('同步異常');
+        clearLocalDirty();
+        setSyncLabel('已同步');
       }
+      completed = true;
     } catch (e) {
-      setSyncLabel('離線暫存');
+      console.error('Cloud sync failed:', e);
+      setSyncLabel(pendingCloudPush ? '待補傳' : '離線暫存');
+      retry = true;
     } finally {
       syncInFlight = false;
-      if (syncAgainAfter) { syncAgainAfter = false; syncWithCloud(); }
+      const runAgain = syncAgainAfter;
+      syncAgainAfter = false;
+      if (completed) resetSyncRetry();
+      if (retry) scheduleSyncRetry();
+      else if (runAgain) syncWithCloud();
     }
   }
 
   async function saveDataToCloud(fromSync = false) {
-    if (!fromSync && syncInFlight) { syncAgainAfter = true; return false; }
+    // 外部呼叫一律先走完整 GET → 合併 → POST → GET 確認流程。
+    if (!fromSync) return syncWithCloud();
     setSyncLabel('上傳中...');
     const snapUpdatedAt = localUpdatedAt;
 
     try {
-      const res = await postToCloudWithFallback({
+      const payload = {
+        syncProtocol: 2,
         transactions: normalizeList(transactions),
         deletedIds: Object.keys(deletedIds),
         replaceAll: replaceAllOnNextPush,
         categories: categories,
         targets: targets,
         shifts: normalizeShifts(shifts)
-      });
+      };
+      const res = await postToCloudWithFallback(payload);
 
       if (pendingChangedSince(snapUpdatedAt)) {
-        if (!fromSync) syncWithCloud();
+        syncAgainAfter = true;
         return false;
       }
 
-      if (res && res.verified && res.data) {
-        const cloudClean = normalizeList(res.data.transactions);
-        const merged = mergeTransactions(normalizeList(transactions), cloudClean);
-        const cloudIds = new Set(cloudClean.map(t => String(t.id)));
-        const allSaved = merged.every(t => cloudIds.has(String(t.id)));
-        transactions = merged;
-        safeSetStorage('driver_ledger_v1', transactions);
-        if (Array.isArray(res.data.shifts)) {
-          const ms = mergeShifts(shifts, res.data.shifts);
-          if (ms.length < shifts.length) autoBackupShifts('pre-push-merge');
-          shifts = ms;
-          safeSetStorage('driver_shifts_v1', shifts);
-          updateShiftBackupHint();
-        }
-        renderAll();
-        if (!allSaved) {
-          setSyncLabel('待補傳');
-          return false;
-        }
-      }
-
-      // 只有收到並解析到 Apps Script 的成功回應，才可以清除待刪除清單與覆蓋旗標。
-      // no-cors 回應無法驗證時，保留待同步狀態，避免手機以為資料已安全寫入。
       if (!res || !res.verified || !res.data) {
         setSyncLabel('待補傳');
         return false;
       }
-      deletedIds = {};
-      safeSetStorage('driver_deleted_ids_v1', deletedIds);
+
+      const cloudClean = normalizeList(res.data.transactions);
+      const merged = mergeTransactions(normalizeList(transactions), cloudClean);
+      const cloudById = new Map(cloudClean.map(t => [String(t.id), t]));
+      const allSaved = merged.every(t => cloudCoversTransaction(t, cloudById.get(String(t.id))));
+      const cloudDeleted = new Set(res.data.deletedIds.map(String));
+      const allDeletesSaved = Object.keys(deletedIds).every(id => cloudDeleted.has(String(id)));
+      transactions = merged;
+      safeSetStorage('driver_ledger_v1', transactions);
+      mergeCloudDeletedIds(res.data.deletedIds);
+
+      if (Array.isArray(res.data.shifts)) {
+        const ms = mergeShifts(shifts, res.data.shifts);
+        if (ms.length < shifts.length) autoBackupShifts('pre-push-merge');
+        shifts = ms;
+        safeSetStorage('driver_shifts_v1', shifts);
+        updateShiftBackupHint();
+      }
+      renderAll();
+      if (!allSaved || !allDeletesSaved) {
+        setSyncLabel('待補傳');
+        return false;
+      }
+
       replaceAllOnNextPush = false;
       safeSetStorage('driver_replace_all_v1', '0');
+      // 刪除墓碑留在本機與雲端，防止尚未連線的舊裝置重送已刪帳目。
       clearLocalDirty();
       setSyncLabel('已同步');
       return true;
     } catch (e) {
+      console.error('Cloud push failed:', e);
       setSyncLabel('待補傳');
       return false;
     }
