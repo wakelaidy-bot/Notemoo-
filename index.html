@@ -990,6 +990,11 @@
       display: block;
     }
     .kpi-cell.m-avg strong, .kpi-cell.m-rev strong { font-size: 15px; }
+    .kpi-action { position:relative; cursor:pointer; user-select:none; transition:border-color .18s,transform .14s; }
+    .kpi-action::after { content:'↗'; position:absolute; top:6px; right:8px; color:var(--text-muted); font-size:10px; opacity:.72; }
+    .kpi-action:hover { border-color:color-mix(in srgb,var(--accent) 48%,var(--border)); }
+    .kpi-action:active { transform:scale(.98); }
+    .kpi-action:focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
 
     /* 相容舊 class（若 JS 有引用） */
     .sub-metrics, .mini-stats { display: none !important; }
@@ -1371,8 +1376,26 @@
       pointer-events: none;
       text-align: center;
     }
-    .doughnut-center-label { font-size: 12px; color: var(--text-muted); margin-bottom: 2px; }
-    .doughnut-center-value { font-size: 23px; font-weight: 800; font-variant-numeric: tabular-nums; }
+    .doughnut-center-label { max-width:min(118px,34vw); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:12px; color:var(--text-muted); margin-bottom:2px; }
+    .doughnut-center-value { max-width:100%; font-size:23px; font-weight:800; font-variant-numeric:tabular-nums; }
+    .category-selection-note {
+      display:flex;
+      align-items:center;
+      gap:9px;
+      min-height:54px;
+      margin:2px 3px 8px;
+      padding:8px 10px;
+      border:1px solid color-mix(in srgb,var(--selected-color,var(--accent)) 42%,var(--border));
+      border-radius:13px;
+      background:linear-gradient(115deg,color-mix(in srgb,var(--selected-color,var(--accent)) 13%,var(--card-elevated)),var(--card-elevated) 72%);
+      box-shadow:0 5px 16px color-mix(in srgb,var(--selected-color,var(--accent)) 10%,transparent);
+    }
+    .category-selection-note[hidden] { display:none !important; }
+    .selection-note-marker { flex:none; display:grid; place-items:center; width:27px; height:27px; border:2px solid var(--card); border-radius:50%; background:var(--selected-color,var(--accent)); color:#fff; font-size:13px; font-weight:900; box-shadow:0 0 0 2px color-mix(in srgb,var(--selected-color,var(--accent)) 35%,transparent); }
+    .selection-note-copy { display:flex; flex:1; flex-direction:column; gap:2px; min-width:0; }
+    .selection-note-copy strong { overflow:hidden; color:var(--text); font-size:12px; font-weight:800; text-overflow:ellipsis; white-space:nowrap; }
+    .selection-note-copy small { color:var(--text-muted); font-size:10px; font-variant-numeric:tabular-nums; }
+    .selection-note-clear { flex:none; min-height:34px; padding:0 10px; border:1px solid var(--border); border-radius:9px; background:var(--card); color:var(--text-muted); font-size:10px; font-weight:700; cursor:pointer; }
     .chart-tip { text-align: center; font-size: 11px; color: var(--text-muted); margin-bottom: 12px; }
 
     .rank-card-list { display: flex; flex-direction: column; gap: 8px; margin-bottom: 14px; }
@@ -1409,6 +1432,8 @@
     .rank-bar { position: absolute; left: 0; bottom: 0; height: 3px; background: var(--rc, var(--accent)); opacity: .55; }
 
     .cat-breakdown { margin-top: 12px; }
+    .jump-focus { outline:2px solid color-mix(in srgb,var(--accent) 70%,transparent); outline-offset:2px; border-radius:14px; }
+    .chart-wrapper, .ret-wrap { scroll-margin-top:92px; }
     .breakdown-title { font-size: 12.5px; font-weight: 700; margin-bottom: 8px; color: var(--text-muted); }
     .breakdown-foot { margin-top: 10px; padding-top: 8px; border-top: 0.5px solid var(--border); text-align: right; font-size: 12px; color: var(--text-muted); }
     .legend-dot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; margin-right: 6px; }
@@ -1616,26 +1641,45 @@
 
     .quick-amount-bar {
       display: flex;
-      gap: 6px;
       overflow-x: auto;
+      overflow-y: hidden;
       padding-bottom: 2px;
       margin-bottom: 10px;
       touch-action: pan-x;
+      scrollbar-width: none;
+      -webkit-overflow-scrolling: touch;
     }
     .quick-amount-bar::-webkit-scrollbar { display: none; }
+    .quick-amount-main {
+      display: grid;
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      gap: 4px;
+      flex: 0 0 100%;
+      width: 100%;
+      min-width: 0;
+    }
+    .quick-amount-extras {
+      display: flex;
+      flex: 0 0 auto;
+      gap: 6px;
+      padding-left: 6px;
+    }
     .quick-amt-btn {
       background: #2A2A2E;
       border: 0.5px solid #3C3C40;
       color: var(--text);
       border-radius: 10px;
-      min-height: 36px;
-      padding: 0 11px;
-      font-size: 13px;
+      min-width: 0;
+      min-height: 44px;
+      padding: 0 3px;
+      font-size: clamp(9px, 2.8vw, 12px);
       font-weight: 600;
       white-space: nowrap;
+      text-align: center;
       cursor: pointer;
       user-select: none;
     }
+    .quick-amount-extras .quick-amt-btn { min-width: 72px; padding: 0 12px; font-size: 12px; }
     .quick-amt-btn:active, .quick-amt-btn.pressed { transform: scale(0.92); background: #3A3A3E; }
     .quick-amt-btn.undo { background: transparent; border: 0.5px solid #48484C; color: var(--text-muted); }
     .quick-amt-btn.clear { background: rgba(255, 69, 58, 0.14); border: 0.5px solid rgba(255, 69, 58, 0.35); color: #FF6961; }
@@ -2732,15 +2776,15 @@
       </div>
 
       <div class="kpi-mosaic">
-        <div class="kpi-cell m-inc">
+        <div class="kpi-cell m-inc kpi-action" role="button" tabindex="0" aria-label="查看營收分類" title="點擊查看營收分類" onclick="jumpToAnalysisTarget('income')" onkeydown="handleKpiJumpKey(event,'income')">
           <span id="incomeTitleLabel">營收</span>
           <strong class="inc-color tabular" id="totalIncome">$0</strong>
         </div>
-        <div class="kpi-cell m-exp">
+        <div class="kpi-cell m-exp kpi-action" role="button" tabindex="0" aria-label="查看營運支出分類" title="點擊查看營運支出分類" onclick="jumpToAnalysisTarget('expense')" onkeydown="handleKpiJumpKey(event,'expense')">
           <span id="expenseTitleLabel">營運支出</span>
           <strong class="exp-color tabular" id="totalExpense">$0</strong>
         </div>
-        <div class="kpi-cell m-ded">
+        <div class="kpi-cell m-ded kpi-action" role="button" tabindex="0" aria-label="查看回金合計明細" title="點擊查看回金合計" onclick="jumpToAnalysisTarget('return')" onkeydown="handleKpiJumpKey(event,'return')">
           <span>回金合計</span>
           <strong class="deduct-color tabular" id="totalDeduction">$0</strong>
         </div>
@@ -2851,7 +2895,12 @@
             <strong class="doughnut-center-value inc-color" id="doughnutCenterValue">$0</strong>
           </div>
         </div>
-        <div class="chart-tip">點圓環或下方項目可鑽取明細 · 再點一次可取消篩選</div>
+        <div class="category-selection-note" id="categorySelectionNotice" aria-live="polite" hidden>
+          <span class="selection-note-marker" aria-hidden="true">✓</span>
+          <span class="selection-note-copy"><strong id="selectedCategoryLabel"></strong><small id="selectedCategoryMeta"></small></span>
+          <button type="button" class="selection-note-clear" onclick="clearDrillCategorySelection()">取消</button>
+        </div>
+        <div class="chart-tip">點選圓環切片或分類卡片；選取後分類會外凸並在圖下顯示摘要，再點一次可取消</div>
 
         <div class="category-toolbar">
           <label class="category-empty-toggle"><input type="checkbox" id="includeEmptyCategories" onchange="renderChart(getFilteredTransactions())" /><span>含空分類</span></label>
@@ -2935,15 +2984,19 @@
       <input type="number" id="inputAmount" inputmode="decimal" placeholder="輸入總金額" oninput="updateCalcPreview()" onkeydown="handleAmountKeydown(event)" />
     </div>
 
-    <div class="quick-amount-bar">
-      <button type="button" class="quick-amt-btn" onclick="addQuickAmount(10, this)">+$10</button>
-      <button type="button" class="quick-amt-btn" onclick="addQuickAmount(50, this)">+$50</button>
-      <button type="button" class="quick-amt-btn" onclick="addQuickAmount(100, this)">+$100</button>
-      <button type="button" class="quick-amt-btn" onclick="addQuickAmount(300, this)">+$300</button>
-      <button type="button" class="quick-amt-btn" onclick="addQuickAmount(500, this)">+$500</button>
-      <button type="button" class="quick-amt-btn" onclick="addQuickAmount(1000, this)">+$1,000</button>
-      <button type="button" class="quick-amt-btn undo" id="undoQuickAmtBtn" onclick="undoQuickAmount(this)">退回</button>
-      <button type="button" class="quick-amt-btn clear" onclick="clearAmount(this)">清除</button>
+    <div class="quick-amount-bar" aria-label="快速金額；向左滑動可使用退回或清除">
+      <div class="quick-amount-main" role="group" aria-label="快速加入金額">
+        <button type="button" class="quick-amt-btn" onclick="addQuickAmount(10, this)">+$10</button>
+        <button type="button" class="quick-amt-btn" onclick="addQuickAmount(50, this)">+$50</button>
+        <button type="button" class="quick-amt-btn" onclick="addQuickAmount(100, this)">+$100</button>
+        <button type="button" class="quick-amt-btn" onclick="addQuickAmount(300, this)">+$300</button>
+        <button type="button" class="quick-amt-btn" onclick="addQuickAmount(500, this)">+$500</button>
+        <button type="button" class="quick-amt-btn" onclick="addQuickAmount(1000, this)">+$1,000</button>
+      </div>
+      <div class="quick-amount-extras" role="group" aria-label="其他金額操作">
+        <button type="button" class="quick-amt-btn undo" id="undoQuickAmtBtn" onclick="undoQuickAmount(this)">退回</button>
+        <button type="button" class="quick-amt-btn clear" onclick="clearAmount(this)">清除</button>
+      </div>
     </div>
 
     <div class="calc-mode-box" id="calcModeBox">
@@ -4138,8 +4191,8 @@
       swipe.className = 'tx-swipe';
       swipe.innerHTML = `
         <div class="tx-swipe-acts">
-          <button type="button" class="sw-edit" onclick="closeSwipes();editTransaction(${t.id})">編輯</button>
-          <button type="button" class="sw-del" onclick="closeSwipes();deleteTransaction(${t.id})">刪除</button>
+          <button type="button" class="sw-edit">編輯</button>
+          <button type="button" class="sw-del">刪除</button>
         </div>
         <div class="tx-item">
           <div class="tx-left">
@@ -4157,6 +4210,15 @@
           </div>
         </div>
       `;
+      const transactionId = String(t.id);
+      swipe.querySelector('.sw-edit').addEventListener('click', () => {
+        closeSwipes();
+        editTransaction(transactionId);
+      });
+      swipe.querySelector('.sw-del').addEventListener('click', () => {
+        closeSwipes();
+        deleteTransaction(transactionId);
+      });
       listEl.appendChild(swipe);
     });
   }
@@ -4448,6 +4510,12 @@
     renderChart(getFilteredTransactions());
   }
 
+  function clearDrillCategorySelection() {
+    if (!selectedDrillCategoryId) return;
+    selectedDrillCategoryId = null;
+    renderChart(getFilteredTransactions());
+  }
+
   function normalizeCategoryKey(type, value) {
     const raw = value && typeof value === 'object' ? (value.id ?? value.name ?? '') : (value ?? '');
     const text = String(raw).trim();
@@ -4532,15 +4600,30 @@
     const countNote = document.getElementById('categoryCountNote');
     if (countNote) countNote.textContent = `${items.length} 個分類${includeEmpty ? '（含無紀錄）' : ''}`;
     const chartItems = items.filter(item => item.amount > 0);
+    const selectedPieItem = chartItems.find(item => item.catId === selectedDrillCategoryId);
+    centerLabelEl.textContent = isIncome ? '總營收' : '營運支出';
+    centerValueEl.textContent = `$${totalAmount.toLocaleString()}`;
+    centerValueEl.classList.remove('is-selected');
+    const selectionNoticeEl = document.getElementById('categorySelectionNotice');
+    if (selectionNoticeEl) {
+      selectionNoticeEl.hidden = !selectedPieItem;
+      if (selectedPieItem) {
+        const selectedPct = totalAmount ? (selectedPieItem.amount / totalAmount * 100).toFixed(1) : '0.0';
+        const selectedCount = isIncome ? `${selectedPieItem.count.toLocaleString()} 趟` : `${selectedPieItem.count.toLocaleString()} 筆`;
+        selectionNoticeEl.style.setProperty('--selected-color', selectedPieItem.color);
+        document.getElementById('selectedCategoryLabel').textContent = `已選取 ${selectedPieItem.icon} ${selectedPieItem.name}`;
+        document.getElementById('selectedCategoryMeta').textContent = `$${selectedPieItem.amount.toLocaleString()} · ${selectedPct}% · ${selectedCount}`;
+      }
+    }
     const ctxNode = document.getElementById('categoryChart');
     if (chartInstance) { chartInstance.destroy(); chartInstance = null; }
     if (ctxNode && typeof Chart !== 'undefined' && chartItems.length) {
       const ctx = ctxNode.getContext('2d');
       chartInstance = new Chart(ctx, {
-        type:'doughnut', data:{ labels:chartItems.map(i=>i.name), datasets:[{ data:chartItems.map(i=>i.amount), backgroundColor:chartItems.map(i=>i.color), borderColor:cssVar('--card','#161618'), borderWidth:3, hoverOffset:8 }] },
+        type:'doughnut', data:{ labels:chartItems.map(i=>i.name), datasets:[{ data:chartItems.map(i=>i.amount), backgroundColor:chartItems.map(i=>i.color), borderColor:chartItems.map(i=>selectedPieItem && i.catId===selectedPieItem.catId ? cssVar('--text','#F5F5F7') : cssVar('--card','#161618')), borderWidth:chartItems.map(i=>selectedPieItem ? (i.catId===selectedPieItem.catId ? 4 : 2) : 3), offset:chartItems.map(i=>selectedPieItem && i.catId===selectedPieItem.catId ? 14 : 0), hoverOffset:8 }] },
         options:{ responsive:true, maintainAspectRatio:false, cutout:'66%', animation:{duration:420}, interaction:{mode:'nearest',intersect:true},
           onClick:(event,elements)=>{ if(elements && elements.length) toggleDrillCategory(chartItems[elements[0].index].catId); },
-          plugins:{ legend:{display:false}, tooltip:{displayColors:false, callbacks:{label:ctx=>` ${ctx.label}: $${Number(ctx.raw).toLocaleString()} (${totalAmount ? (ctx.raw/totalAmount*100).toFixed(1) : '0.0'}%)`}} }
+          plugins:{ legend:{display:false}, tooltip:{enabled:false} }
         }
       });
     }
@@ -4561,7 +4644,7 @@
     if (!cards) cards = `<div class="category-empty-state">${totalAmount ? '目前沒有符合條件的分類。' : (includeEmpty ? '尚未建立分類。' : `本期間尚無${isIncome?'收入':'營運支出'}紀錄。開啟「含空分類」可查看分類清單。`)}</div>`;
     const returnRows = !isIncome ? (()=>{
       const returns = [...returnBuckets.values()].sort((a,b)=>b.amount-a.amount);
-      return `<div class="ret-wrap"><div class="ret-title"><b>↩️ 回金合計</b><strong>$${returnTotal.toLocaleString()}</strong></div><div class="ret-sub">回金獨立統計，不列入營運支出。</div>${returns.length ? returns.map(r=>`<div class="ret-item"><div class="ret-row"><span>${safeHtml(r.icon)} ${safeHtml(r.name)} <small>${r.count}筆 · ${returnTotal ? Math.round(r.amount/returnTotal*100) : 0}%</small></span><strong>$${r.amount.toLocaleString()}</strong></div></div>`).join('') : '<div class="ret-sub">本期間無回金紀錄</div>'}</div>`;
+      return `<div class="ret-wrap" id="returnSummary"><div class="ret-title"><b>↩️ 回金合計</b><strong>$${returnTotal.toLocaleString()}</strong></div><div class="ret-sub">回金獨立統計，不列入營運支出。</div>${returns.length ? returns.map(r=>`<div class="ret-item"><div class="ret-row"><span>${safeHtml(r.icon)} ${safeHtml(r.name)} <small>${r.count}筆 · ${returnTotal ? Math.round(r.amount/returnTotal*100) : 0}%</small></span><strong>$${r.amount.toLocaleString()}</strong></div></div>`).join('') : '<div class="ret-sub">本期間無回金紀錄</div>'}</div>`;
     })() : '';
     breakdownEl.innerHTML = `<div class="breakdown-title">分類明細 <span id="categoryCountNote" class="category-count-note"></span></div><div class="category-stat-list">${cards}</div><div class="breakdown-foot">${isIncome?'總營收':'營運支出'}：$${totalAmount.toLocaleString()}</div>${returnRows}`;
     const renderedCountNote = document.getElementById('categoryCountNote');
@@ -4610,6 +4693,30 @@
       if (analysisPane === 'weekly') refreshWeeklyPane();
       renderOrderRecords(getFilteredTransactions());
       renderChart(getFilteredTransactions());
+    }
+  }
+
+  function handleKpiJumpKey(event, target) {
+    if (event.key !== 'Enter' && event.key !== ' ') return;
+    event.preventDefault();
+    jumpToAnalysisTarget(target);
+  }
+
+  function jumpToAnalysisTarget(target) {
+    switchTab('chart');
+    const card = document.getElementById('catChartCard');
+    if (card && card.classList.contains('collapsed')) toggleFold('catChartCard');
+    chartMode = target === 'income' ? 'income' : 'expense';
+    selectedDrillCategoryId = null;
+    setAnalysisPane('categories');
+    const destination = target === 'return'
+      ? document.getElementById('returnSummary')
+      : document.getElementById('categoryChart')?.closest('.chart-wrapper');
+    if (destination) {
+      destination.scrollIntoView({ behavior:'smooth', block:target === 'return' ? 'center' : 'start' });
+      destination.classList.add('jump-focus');
+      clearTimeout(destination._jumpFocusTimer);
+      destination._jumpFocusTimer = setTimeout(() => destination.classList.remove('jump-focus'), 1500);
     }
   }
 
@@ -4688,10 +4795,10 @@
   }
 
   function editTransaction(id) {
-    const tx = transactions.find(t => t.id === id);
+    const tx = transactions.find(t => t.id != null && String(t.id) === String(id));
     if (!tx) return;
 
-    editingTxId = id;
+    editingTxId = String(tx.id);
     quickAmountHistory = [];
     updateUndoQuickBtnState();
     document.getElementById('submitTxBtn').textContent = '更新紀錄';
@@ -4877,7 +4984,7 @@
     }
 
     if (editingTxId !== null) {
-      const idx = transactions.findIndex(t => t.id === editingTxId);
+      const idx = transactions.findIndex(t => t.id != null && String(t.id) === String(editingTxId));
       if (idx !== -1) {
         transactions[idx] = {
           ...transactions[idx],
@@ -4930,9 +5037,11 @@
   }
 
   async function deleteTransaction(id) {
+    if (id == null) return;
     if (!(await uiConfirm('確定要刪除這筆紀錄嗎？', { title: '刪除紀錄', okText: '刪除' }))) return;
-    transactions = transactions.filter(t => t.id !== id);
-    deletedIds[String(id)] = Date.now();
+    const normalizedId = String(id);
+    transactions = transactions.filter(t => t.id == null || String(t.id) !== normalizedId);
+    deletedIds[normalizedId] = Date.now();
     safeSetStorage('driver_deleted_ids_v1', deletedIds);
     safeSetStorage('driver_ledger_v1', transactions);
     markLocalDirty();
