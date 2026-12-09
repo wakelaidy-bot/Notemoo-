@@ -2634,7 +2634,6 @@
     .category-stat-metric .inc-color { color:var(--income); }
     .category-stat-metric .deduct-color { color:var(--deduct); }
     .category-empty-state { padding:16px 9px; color:var(--text-muted); text-align:center; font-size:12px; }
-    .manage-cat-search { width:100%; margin:0 0 10px; }
     .manage-cat-item.is-archived { opacity:.72; }
     .archived-badge { display:inline-block; margin-left:6px; padding:2px 6px; border-radius:6px; background:rgba(142,142,147,.18); color:var(--text-muted); font-size:9px; font-weight:700; }
     .icon-action-btn.restore { background:rgba(48,209,88,.15); color:#30D158; }
@@ -2750,27 +2749,18 @@
       backdrop-filter: blur(16px);
       -webkit-backdrop-filter: blur(16px);
     }
-    .cat-manager-intro { display:flex; align-items:center; gap:11px; padding:2px 2px 1px; }
+    .cat-manager-intro { display:flex; align-items:center; gap:9px; padding:2px 2px 1px; }
     .cat-manager-mark {
       width:40px; height:40px; display:grid; place-items:center; flex:none;
       border-radius:13px; color:#8FC7FF; font-size:21px; font-weight:800;
       background:linear-gradient(145deg,rgba(10,132,255,.24),rgba(94,92,230,.14));
       box-shadow:inset 0 0 0 1px rgba(100,180,255,.22);
     }
-    .cat-manager-copy { min-width:0; display:flex; flex-direction:column; gap:3px; }
+    .cat-manager-copy { min-width:0; flex:1; display:flex; flex-direction:column; gap:3px; }
     .cat-manager-copy strong { font-size:15px; letter-spacing:.1px; }
     .cat-manager-copy span { color:var(--text-muted); font-size:11.5px; line-height:1.35; }
     .cat-sheet .cat-type-toggle { margin:0; border-radius:14px; padding:4px; background:rgba(255,255,255,.06); }
     .cat-sheet .cat-type-toggle button { min-height:42px; border-radius:11px; font-weight:700; }
-    .cat-manager-tools { display:flex; align-items:center; gap:8px; }
-    .manage-cat-search-wrap {
-      flex:1; min-width:0; height:44px; display:flex; align-items:center; gap:8px;
-      padding:0 12px; border:1px solid rgba(255,255,255,.08); border-radius:13px;
-      background:rgba(255,255,255,.055); color:var(--text-muted);
-    }
-    .manage-cat-search-wrap > span { font-size:23px; line-height:1; transform:rotate(-15deg); }
-    .manage-cat-search { min-width:0; height:42px; margin:0; padding:0; border:0; outline:0; background:transparent; color:var(--text); font-size:15px; }
-    .manage-cat-search::-webkit-search-cancel-button { filter:grayscale(1); }
     .cat-add-quick {
       height:44px; min-width:82px; display:flex; justify-content:center; align-items:center; gap:5px;
       padding:0 13px; border:1px solid rgba(10,132,255,.22); border-radius:13px;
@@ -3276,19 +3266,13 @@
         <strong>整理你的分類</strong>
         <span id="manageHint">封存後不會出現在新增帳目中，舊帳仍保留。</span>
       </div>
+      <button type="button" class="cat-add-quick" onclick="openAddCategoryForm()"><span>＋</span>新增</button>
     </div>
     <div class="type-toggle full cat-type-toggle">
       <button id="catManageInc" class="active-inc" onclick="setManageCatType('income')">收入</button>
       <button id="catManageExp" onclick="setManageCatType('expense')">支出</button>
     </div>
 
-    <div class="cat-manager-tools">
-      <label class="manage-cat-search-wrap">
-        <span aria-hidden="true">⌕</span>
-        <input type="search" class="manage-cat-search" id="manageCatSearch" placeholder="依名稱篩選分類" aria-label="依名稱篩選分類" oninput="renderManageCatList()" />
-      </label>
-      <button type="button" class="cat-add-quick" onclick="openAddCategoryForm()"><span>＋</span>新增</button>
-    </div>
     <div class="cat-filter-tabs" role="tablist" aria-label="分類狀態">
       <button type="button" id="catFilterActive" class="selected" role="tab" aria-selected="true" onclick="setCategoryStatusFilter('active')">使用中 <b id="catActiveCount">0</b></button>
       <button type="button" id="catFilterArchived" role="tab" aria-selected="false" onclick="setCategoryStatusFilter('archived')">已封存 <b id="catArchivedCount">0</b></button>
@@ -5035,7 +5019,7 @@
     document.getElementById('inputDate').value = initDate;
 
     setTxType(initType);
-    if (lastSavedCategory && categories[initType] && categories[initType].some(c => c.id === lastSavedCategory && !c.archived)) {
+    if (lastSavedCategory && categories[initType] && categories[initType].some(c => c.id === lastSavedCategory && !c.archived && !isAutoCalculatedCategory(initType, c))) {
       selectCategory(lastSavedCategory);
     }
     document.getElementById('modalBackdrop').classList.add('open');
@@ -5092,9 +5076,10 @@
     document.getElementById('btnTypeExp').className = type === 'expense' ? 'active-exp' : '';
     document.getElementById('calcModeBox').style.display = type === 'income' ? 'block' : 'none';
 
-    const list = (categories[type] || []).filter(c => !c.archived);
+    const list = (categories[type] || []).filter(c => !c.archived && (!isAutoCalculatedCategory(type, c) || isEditingSystemCategory(type, c)));
     if (!list.some(c => c.id === selectedCategory)) {
-      selectedCategory = list[0] ? list[0].id : '';
+      const preferred = list.find(c => !isSystemManagedCategory(type, c));
+      selectedCategory = (preferred || list[0]) ? (preferred || list[0]).id : '';
     }
     renderCategoryGrid();
 
@@ -5111,7 +5096,8 @@
     const grid = document.getElementById('categoryGrid');
     grid.innerHTML = '';
     const all = categories[currentTxType] || [];
-    const list = all.filter(c => !c.archived || (editingTxId && c.id === selectedCategory));
+    const list = all.filter(c => (!c.archived || (editingTxId && c.id === selectedCategory)) &&
+      (!isAutoCalculatedCategory(currentTxType, c) || isEditingSystemCategory(currentTxType, c)));
     if (!list.length) { grid.innerHTML = '<div class="category-empty-state">目前沒有可用分類，請先新增或還原分類。</div>'; return; }
     list.forEach(c => {
       const div = document.createElement('div');
@@ -5125,6 +5111,7 @@
   function selectCategory(catId) {
     const selected = (categories[currentTxType] || []).find(c => c.id === catId);
     if (selected && selected.archived && !editingTxId) return;
+    if (selected && isAutoCalculatedCategory(currentTxType, selected) && !isEditingSystemCategory(currentTxType, selected)) return;
     selectedCategory = catId;
     renderCategoryGrid();
     if (currentTxType === 'income' && !editingTxId) {
@@ -5321,7 +5308,7 @@
     document.getElementById('newCatIncomeExtra').style.display = type === 'income' ? 'grid' : 'none';
     document.getElementById('manageHint').textContent = type === 'income'
       ? '封存後會從新增帳目隱藏，舊帳仍保留。'
-      : '封存後會從新增帳目隱藏；系統回金項目保留供統計，不列入管理清單。';
+      : '系統回金分類不列入管理清單；「其他回金」仍可用於特殊回金記帳。';
     renderManageCatList();
   }
 
@@ -5345,11 +5332,20 @@
     return type === 'expense' && !!cat && (cat.id === 'deduct_fee' || cat.id === 'other_deduct_fee');
   }
 
+  function isAutoCalculatedCategory(type, cat) {
+    return type === 'expense' && !!cat && cat.id === 'deduct_fee';
+  }
+
+  function isEditingSystemCategory(type, cat) {
+    if (!editingTxId || !isSystemManagedCategory(type, cat)) return false;
+    const original = transactions.find(tx => tx.id != null && String(tx.id) === String(editingTxId));
+    return !!original && original.type === type && normalizeCategoryKey(type, original.category) === String(cat.id);
+  }
+
   function renderManageCatList() {
     const listEl = document.getElementById('manageCatList');
     listEl.innerHTML = '';
     const list = categories[manageCatType] || [];
-    const query = (document.getElementById('manageCatSearch')?.value || '').trim().toLocaleLowerCase();
     const formulaLabels = { opt1: '固定回金', opt2: '固定＋百回', opt3: '其他計算' };
     const manageableList = list.filter(c => !isSystemManagedCategory(manageCatType, c));
     const activeCount = manageableList.filter(c => !c.archived).length;
@@ -5369,7 +5365,6 @@
       if (isSystemManagedCategory(manageCatType, cat)) return;
       if (categoryStatusFilter === 'active' && cat.archived) return;
       if (categoryStatusFilter === 'archived' && !cat.archived) return;
-      if (query && !String(cat.name || '').toLocaleLowerCase().includes(query)) return;
       shown += 1;
       const fixedVal = cat.fixedReturn !== undefined ? cat.fixedReturn : 20;
       const calcVal = cat.defaultCalc || 'opt1';
@@ -5436,8 +5431,8 @@
       listEl.appendChild(item);
     });
     if (!shown) {
-      const title = query ? '找不到符合的分類' : (categoryStatusFilter === 'active' ? '目前沒有使用中的分類' : '目前沒有封存分類');
-      const detail = query ? '換個關鍵字試試。' : (categoryStatusFilter === 'active' ? '可以新增分類，或到「已封存」分頁還原。' : '封存的分類會保留舊帳，但不會出現在新增帳目中。');
+      const title = categoryStatusFilter === 'active' ? '目前沒有使用中的分類' : '目前沒有封存分類';
+      const detail = categoryStatusFilter === 'active' ? '可以新增分類，或到「已封存」分頁還原。' : '封存的分類會保留舊帳，但不會出現在新增帳目中。';
       listEl.innerHTML = `<div class="cat-empty-state"><strong>${title}</strong><span>${detail}</span></div>`;
     }
   }
@@ -5537,7 +5532,7 @@
       uiAlert('「回金」與「其他回金」為系統統計分類，不可封存。');
       return;
     }
-    if (list.filter(c => !c.archived).length <= 1) {
+    if (list.filter(c => !c.archived && !isSystemManagedCategory(manageCatType, c)).length <= 1) {
       uiAlert('至少需保留一個可用分類；請先新增其他分類。');
       return;
     }
@@ -5545,7 +5540,7 @@
     target.archived = true;
     touchCategory(target);
     if (selectedCategory === target.id && !editingTxId) {
-      const next = list.find(c => !c.archived);
+      const next = list.find(c => !c.archived && !isSystemManagedCategory(manageCatType, c));
       selectedCategory = next ? next.id : '';
     }
     saveCategoriesAndSync();
@@ -5594,8 +5589,6 @@
     const card = document.getElementById('addCatRowContainer');
     if (card) card.open = false;
     categoryStatusFilter = 'active';
-    const search = document.getElementById('manageCatSearch');
-    if (search) search.value = '';
     saveCategoriesAndSync();
     renderManageCatList();
     uiToast(`已新增「${name}」`, 'ok');
