@@ -3285,7 +3285,7 @@
     <div class="cat-manager-tools">
       <label class="manage-cat-search-wrap">
         <span aria-hidden="true">⌕</span>
-        <input type="search" class="manage-cat-search" id="manageCatSearch" placeholder="搜尋名稱" aria-label="搜尋分類" oninput="renderManageCatList()" />
+        <input type="search" class="manage-cat-search" id="manageCatSearch" placeholder="依名稱篩選分類" aria-label="依名稱篩選分類" oninput="renderManageCatList()" />
       </label>
       <button type="button" class="cat-add-quick" onclick="openAddCategoryForm()"><span>＋</span>新增</button>
     </div>
@@ -5321,7 +5321,7 @@
     document.getElementById('newCatIncomeExtra').style.display = type === 'income' ? 'grid' : 'none';
     document.getElementById('manageHint').textContent = type === 'income'
       ? '封存後會從新增帳目隱藏，舊帳仍保留。'
-      : '封存後會從新增帳目隱藏，系統回金分類不可封存。';
+      : '封存後會從新增帳目隱藏；系統回金項目保留供統計，不列入管理清單。';
     renderManageCatList();
   }
 
@@ -5341,19 +5341,24 @@
     }, 80);
   }
 
+  function isSystemManagedCategory(type, cat) {
+    return type === 'expense' && !!cat && (cat.id === 'deduct_fee' || cat.id === 'other_deduct_fee');
+  }
+
   function renderManageCatList() {
     const listEl = document.getElementById('manageCatList');
     listEl.innerHTML = '';
     const list = categories[manageCatType] || [];
     const query = (document.getElementById('manageCatSearch')?.value || '').trim().toLocaleLowerCase();
     const formulaLabels = { opt1: '固定回金', opt2: '固定＋百回', opt3: '其他計算' };
-    const activeCount = list.filter(c => !c.archived).length;
-    const archivedCount = list.length - activeCount;
+    const manageableList = list.filter(c => !isSystemManagedCategory(manageCatType, c));
+    const activeCount = manageableList.filter(c => !c.archived).length;
+    const archivedCount = manageableList.length - activeCount;
     const activeTab = document.getElementById('catFilterActive');
     const archivedTab = document.getElementById('catFilterArchived');
     document.getElementById('catActiveCount').textContent = activeCount;
     document.getElementById('catArchivedCount').textContent = archivedCount;
-    document.getElementById('catManageCount').textContent = `${list.length} 個分類 · ${activeCount} 個使用中 · ${archivedCount} 個已封存`;
+    document.getElementById('catManageCount').textContent = `${manageableList.length} 個分類 · ${activeCount} 個使用中 · ${archivedCount} 個已封存`;
     activeTab.classList.toggle('selected', categoryStatusFilter === 'active');
     activeTab.setAttribute('aria-selected', categoryStatusFilter === 'active' ? 'true' : 'false');
     archivedTab.classList.toggle('selected', categoryStatusFilter === 'archived');
@@ -5361,13 +5366,14 @@
 
     let shown = 0;
     list.forEach((cat, idx) => {
+      if (isSystemManagedCategory(manageCatType, cat)) return;
       if (categoryStatusFilter === 'active' && cat.archived) return;
       if (categoryStatusFilter === 'archived' && !cat.archived) return;
       if (query && !String(cat.name || '').toLocaleLowerCase().includes(query)) return;
       shown += 1;
       const fixedVal = cat.fixedReturn !== undefined ? cat.fixedReturn : 20;
       const calcVal = cat.defaultCalc || 'opt1';
-      const isProtected = (manageCatType === 'expense' && (cat.id === 'deduct_fee' || cat.id === 'other_deduct_fee'));
+      const isProtected = isSystemManagedCategory(manageCatType, cat);
       const isEditing = editingCatIndex === idx;
       const item = document.createElement('div');
       item.className = 'manage-cat-item' + (isEditing ? ' editing' : '') + (cat.archived ? ' is-archived' : '');
@@ -5502,7 +5508,7 @@
     const list = categories[manageCatType] || [];
     const current = list[idx];
     if (!current) return false;
-    return list.some((cat, i) => i !== idx && !!cat.archived === !!current.archived &&
+    return list.some((cat, i) => i !== idx && !isSystemManagedCategory(manageCatType, cat) && !!cat.archived === !!current.archived &&
       (direction < 0 ? i < idx : i > idx));
   }
 
@@ -5511,7 +5517,7 @@
     const current = list[idx];
     if (!current) return;
     const peers = list.map((cat, i) => ({ cat, i }))
-      .filter(x => !!x.cat.archived === !!current.archived)
+      .filter(x => !isSystemManagedCategory(manageCatType, x.cat) && !!x.cat.archived === !!current.archived)
       .map(x => x.i);
     const pos = peers.indexOf(idx);
     const targetIdx = peers[pos + (direction < 0 ? -1 : 1)];
