@@ -3041,6 +3041,54 @@
 
     /* 標題列同步狀態膠囊：不被硬切 */
     .sync-status { max-width: 100%; white-space: nowrap; }
+
+    /* =====================================================================
+       整體美化 v2
+       ===================================================================== */
+    /* 記一筆：拿掉公式列（實拿與回金已顯示在金額框右側），整體再矮一截 */
+    #txBottomSheet .calc-preview { display: none; }
+    #txBottomSheet .calc-mode-box { margin-bottom: 8px; }
+    #txBottomSheet { border-top: 1px solid color-mix(in srgb, var(--tx-accent) 40%, var(--border-strong)); }
+
+    /* 頁面頂部淡淡的光暈（只在最上方，不影響捲動效能） */
+    html { background: radial-gradient(110% 100% at 50% 0%, rgba(99,102,241,.20), transparent 68%) top / 100% 460px no-repeat, var(--bg); }
+    body { background: transparent; }
+    [data-theme="light"] html { background: radial-gradient(110% 100% at 50% 0%, rgba(99,102,241,.12), transparent 68%) top / 100% 460px no-repeat, var(--bg); }
+
+    /* 卡片：頂緣一道細亮邊，立體感更清楚 */
+    [data-theme="dark"] .calendar-card, [data-theme="dark"] .day-summary-bar, [data-theme="dark"] .summary-card,
+    [data-theme="dark"] .chart-card, [data-theme="dark"] .work-card, [data-theme="dark"] .tx-item {
+      box-shadow: var(--card-shadow), inset 0 1px 0 rgba(255,255,255,.055);
+    }
+
+    /* 交易列：圖示帶分類色、金額更醒目 */
+    .tx-icon { background: color-mix(in srgb, var(--cat, #8E8E93) 20%, var(--card-elevated)); border: 1px solid color-mix(in srgb, var(--cat, #8E8E93) 32%, transparent); border-radius: 14px; }
+    .tx-info h4 { font-weight: 700; letter-spacing: .01em; }
+    .tx-amount { font-size: 18px; font-weight: 800; font-variant-numeric: tabular-nums; letter-spacing: -.2px; }
+
+    /* 標題列主題按鈕：依模式顯示圖示 */
+    .header-actions .theme-btn[data-mode="dark"]::before { content: '🌙'; }
+    .header-actions .theme-btn[data-mode="light"]::before { content: '☀️'; }
+    .header-actions .theme-btn[data-mode="system"]::before { content: '📱'; }
+    .header-actions .theme-btn::before { font-size: 15px; }
+
+    /* 月曆：今天與選取日更明顯；點擊有回饋 */
+    .cal-cell { transition: transform .15s var(--ease), background .2s, box-shadow .2s; }
+    .cal-cell.selected { box-shadow: 0 0 0 1.5px #6366F1, 0 6px 16px rgba(99,102,241,.28); }
+
+    /* 底部導覽列：毛玻璃 + 柔和陰影 */
+    .tabbar-inner { -webkit-backdrop-filter: blur(22px) saturate(1.5); backdrop-filter: blur(22px) saturate(1.5); box-shadow: 0 10px 30px rgba(2,6,23,.45), inset 0 1px 0 rgba(255,255,255,.06); }
+    [data-theme="light"] .tabbar-inner { box-shadow: 0 10px 28px rgba(30,41,59,.14), inset 0 1px 0 rgba(255,255,255,.8); }
+
+    /* 浮動「記一筆」：呼吸感光暈 */
+    .fab { letter-spacing: .5px; }
+
+    /* 營運分析：大數字更有份量、進度條更滑順 */
+    .net-amount { letter-spacing: -1px; }
+    .target-fill { transition: width .7s var(--ease); box-shadow: 0 0 12px rgba(251,146,60,.35); }
+
+    /* 提示與空狀態 */
+    .empty-icon { filter: drop-shadow(0 6px 14px rgba(99,102,241,.25)); }
   </style>
 </head>
 <body>
@@ -3386,7 +3434,7 @@
 
     <div class="amount-input-box">
       <span>$</span>
-      <input type="number" id="inputAmount" inputmode="decimal" placeholder="總金額" oninput="updateCalcPreview()" onkeydown="handleAmountKeydown(event)" />
+      <input type="text" id="inputAmount" inputmode="numeric" pattern="[0-9]*" enterkeyhint="done" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="總金額" oninput="if(/[^0-9]/.test(this.value))this.value=this.value.replace(/[^0-9]/g,'');updateCalcPreview()" onkeydown="handleAmountKeydown(event)" />
       <button type="button" class="amt-clear" onclick="clearAmount(this)" aria-label="清除金額">✕</button>
       <div class="amt-live" aria-live="polite">
         <small id="calcReturnText">實拿</small>
@@ -4008,6 +4056,7 @@
     document.documentElement.dataset.theme = isLightTheme() ? 'light' : 'dark';
     const btn = document.getElementById('themeToggleBtn');
     if (btn) {
+      btn.dataset.mode = mode;
       const labels = { dark: '◐ 深色', light: '☀️ 日間', system: '⚙ 系統' };
       btn.textContent = labels[mode];
       btn.title = `外觀：${mode === 'dark' ? '深色' : mode === 'light' ? '日間' : '跟隨系統'}（點擊切換）`;
@@ -4685,7 +4734,7 @@
         </div>
         <div class="tx-item">
           <div class="tx-left">
-            <div class="tx-icon">${cat.icon}</div>
+            <div class="tx-icon" style="--cat:${cat.color || '#8E8E93'}">${cat.icon}</div>
             <div class="tx-info">
               <h4>${cat.name}</h4>
               <p>${cleanSubtitle || '無備註'}</p>
@@ -5287,6 +5336,17 @@
     }
     vv.addEventListener('resize', syncSheetToKeyboard);
     vv.addEventListener('scroll', syncSheetToKeyboard);
+  }());
+
+  /* 數字鍵盤沒有「完成」鍵：點彈窗的空白處就收起鍵盤 */
+  (function () {
+    const sheet = document.getElementById('txBottomSheet');
+    if (!sheet) return;
+    sheet.addEventListener('touchstart', function (e) {
+      if (e.target.closest('input, select, textarea, button, .cat-chip, .amt-live')) return;
+      const a = document.activeElement;
+      if (a && a !== document.body && typeof a.blur === 'function') a.blur();
+    }, { passive: true });
   }());
 
   function openModal() {
