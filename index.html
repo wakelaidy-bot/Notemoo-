@@ -2953,6 +2953,94 @@
     .expded-row + .expded-row { border-top: 1px dashed var(--border-strong); }
     .expded-row span { margin: 0 !important; font-size: 12px; }
     .expded-row strong { display: inline-block !important; font-size: 17px !important; }
+
+    /* =====================================================================
+       記一筆 v3：緊湊版（以 iPhone XS Max 414×896 為基準，彈窗約佔螢幕 55～60%）
+       ===================================================================== */
+    #txBottomSheet { padding: 8px 14px calc(8px + env(safe-area-inset-bottom)); border-radius: 24px 24px 0 0; }
+    #txBottomSheet .sheet-grabber { width: 34px; height: 4px; margin: 0 auto 8px; }
+    #txBottomSheet .sheet-header { margin-bottom: 8px; }
+    #txBottomSheet .type-toggle { padding: 3px; border-radius: 12px; }
+    #txBottomSheet .type-toggle button { min-height: 34px; font-size: 14px; border-radius: 9px; }
+
+    /* 分類：5 欄緊湊小磚，支出 10 項剛好 2 列，免滑動 */
+    #txBottomSheet .cat-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 5px; margin-bottom: 8px; padding: 0; max-height: 116px; }
+    #txBottomSheet .cat-chip { min-height: 50px; padding: 4px 2px; border-radius: 12px; gap: 1px; border-width: 1.5px; }
+    #txBottomSheet .cat-chip > div { font-size: 16px; width: 26px; height: 26px; line-height: 26px; border-radius: 9px; margin: 0; }
+    #txBottomSheet .cat-chip > span { display: block; max-width: 100%; font-size: 10.5px; line-height: 1.15; letter-spacing: -.2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    #txBottomSheet .cat-chip.selected { box-shadow: 0 3px 10px rgba(0, 0, 0, .18); }
+    #txBottomSheet .cat-grid[data-cols="6"] { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 4px; }
+    #txBottomSheet .cat-grid[data-cols="6"] .cat-chip > span { font-size: 10px; letter-spacing: -.3px; }
+
+    /* 金額：縮小、並把「實拿」搬進同一列右側 */
+    #txBottomSheet .amount-input-box { padding: 5px 8px 5px 14px; min-height: 52px; border-radius: 14px; margin-bottom: 6px; gap: 6px; }
+    #txBottomSheet .amount-input-box > span { font-size: 20px; margin-right: 0; }
+    #txBottomSheet .amount-input-box input { font-size: 26px; min-width: 0; flex: 1; }
+    #txBottomSheet .amount-input-box input::placeholder { font-size: 18px; font-weight: 600; letter-spacing: 0; }
+    #txBottomSheet .amt-clear { flex: none; width: 26px; height: 26px; border-radius: 50%; border: 0; background: var(--border-strong); color: var(--text-muted); font-size: 12px; line-height: 1; padding: 0; display: grid; place-items: center; cursor: pointer; }
+    #txBottomSheet .amount-input-box input:placeholder-shown ~ .amt-clear { display: none; }
+    #txBottomSheet .amt-live { flex: none; min-width: 84px; max-width: 46%; text-align: right; padding: 4px 8px 4px 10px; margin-left: 2px; border-left: 1px solid var(--border-strong); line-height: 1.15; }
+    #txBottomSheet .amt-live small { display: block; font-size: 10px; font-weight: 600; color: var(--text-muted); white-space: nowrap; }
+    #txBottomSheet .amt-live strong { display: block; font-size: 19px; font-weight: 800; color: var(--tx-accent); font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    #txBottomSheet[data-type="expense"] .amt-live { display: none; }
+
+    /* 快速金額：變矮 */
+    #txBottomSheet .quick-amount-bar { margin-bottom: 8px; padding-bottom: 0; }
+    #txBottomSheet .quick-amount-main { gap: 4px; }
+    #txBottomSheet .quick-amt-btn { min-height: 38px; border-radius: 10px; font-size: clamp(9.5px, 2.9vw, 12px); }
+    #txBottomSheet .quick-amount-extras .quick-amt-btn { min-width: 64px; }
+
+    /* 回金／小費／計算方式：壓成「一排下拉 + 一排分段 + 一行小字公式」 */
+    #txBottomSheet .calc-mode-box { padding: 7px; border-radius: 14px; margin-bottom: 8px; }
+    #txBottomSheet .fixed-return-row { gap: 6px; margin-bottom: 6px; }
+    #txBottomSheet .fixed-return-adjust { padding: 3px 4px 3px 10px; border-radius: 10px; font-size: 12px; background: var(--card); border: 1px solid var(--border); color: var(--text); }
+    #txBottomSheet .fixed-return-adjust select { background: var(--card-elevated); }
+    #txBottomSheet .fixed-return-adjust select { min-height: 30px; padding: 3px 6px; font-size: 13px; border-radius: 8px; }
+    #txBottomSheet .calc-options { gap: 5px; margin-bottom: 0; }
+    #txBottomSheet .calc-btn { min-height: 34px; padding: 2px; font-size: 12.5px; border-radius: 10px; }
+    #txBottomSheet .calc-btn.selected { box-shadow: 0 3px 10px var(--tx-glow); }
+    #txBottomSheet .calc-preview { display: block; margin-top: 5px; padding: 0 2px; background: none; border: 0; border-radius: 0; font-size: 11px; line-height: 1.3; color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+    /* 日期／備註：同一列，變矮 */
+    #txBottomSheet .meta-inputs { grid-template-columns: 1fr 1.25fr; gap: 6px; margin-bottom: 8px; }
+    #txBottomSheet .meta-inputs input { min-height: 40px; height: 40px; padding: 0 10px; border-radius: 12px; font-size: 15px; }
+
+    /* 底部按鈕 */
+    #txBottomSheet .sheet-footer-actions { grid-template-columns: 76px 1fr; gap: 8px; padding-top: 4px; background: linear-gradient(to top, var(--card) 75%, transparent); }
+    #txBottomSheet .cancel-sheet-btn, #txBottomSheet .submit-btn { min-height: 46px; border-radius: 14px; }
+    #txBottomSheet .submit-btn { font-size: 16px; box-shadow: 0 6px 16px var(--tx-glow); }
+
+    /* 小螢幕保險（iPhone SE / mini）：再縮一點 */
+    @media (max-height: 700px) {
+      #txBottomSheet .cat-chip { min-height: 44px; }
+      #txBottomSheet .cat-chip > div { display: none; }
+      #txBottomSheet .cat-chip > span { font-size: 12px; }
+      #txBottomSheet .cat-grid { max-height: 100px; }
+    }
+
+    /* =====================================================================
+       全站細節美化
+       ===================================================================== */
+    /* 首頁明細卡：原本左右內距為 0，上線卡與四格 KPI 貼著外框邊緣 */
+    .day-summary-bar { padding: 12px 9px 13px; gap: 10px; }
+    .day-summary-bar .shift-card { padding: 9px 10px; }
+    .day-summary-bar .shift-row { gap: 8px; }
+    .day-summary-bar .shift-metrics-pair { flex: 0 1 136px; min-width: 118px; padding: 4px 8px; }
+    .day-summary-bar .shift-card .shift-btn { min-width: 72px; padding: 0 12px; }
+    .day-summary-bar .shift-status-txt small { max-width: none; }
+
+    /* 營運分析：收合的卡片不再多出一截空白；展開時標題與內容間距收緊 */
+    #chartView .fold-inner { padding: 4px 16px 16px; transition: padding .32s var(--ease); }
+    #chartView .fold.collapsed .fold-inner,
+    #chartView .weekly-card.collapsed .fold-inner { padding-top: 0; padding-bottom: 0; }
+    #chartView .fold.collapsed .fold-body { padding-top: 0; }
+
+    /* 「↗」跳轉小箭頭不再壓在金額數字上 */
+    .expded-row.kpi-action::after { top: 50%; right: 0; transform: translateY(-50%); }
+    .expded-row.kpi-action strong { padding-right: 14px; }
+
+    /* 標題列同步狀態膠囊：不被硬切 */
+    .sync-status { max-width: 100%; white-space: nowrap; }
   </style>
 </head>
 <body>
@@ -3298,7 +3386,12 @@
 
     <div class="amount-input-box">
       <span>$</span>
-      <input type="number" id="inputAmount" inputmode="decimal" placeholder="輸入總金額" oninput="updateCalcPreview()" onkeydown="handleAmountKeydown(event)" />
+      <input type="number" id="inputAmount" inputmode="decimal" placeholder="總金額" oninput="updateCalcPreview()" onkeydown="handleAmountKeydown(event)" />
+      <button type="button" class="amt-clear" onclick="clearAmount(this)" aria-label="清除金額">✕</button>
+      <div class="amt-live" aria-live="polite">
+        <small id="calcReturnText">實拿</small>
+        <strong id="calcResultText">$0</strong>
+      </div>
     </div>
 
     <div class="quick-amount-bar" aria-label="快速金額；向左滑動可使用退回或清除">
@@ -3347,7 +3440,6 @@
       </div>
       <div class="calc-preview">
         <span id="calcFormulaText">公式：(總金額 - 固定回金) + 小費</span>
-        <strong id="calcResultText">實拿：$0</strong>
       </div>
     </div>
 
@@ -3751,7 +3843,7 @@
       safeSetStorage('driver_ledger_last_sync_clock_v1', lastSyncedClock);
       statusEl.textContent = `已同步 ${lastSyncedClock}`;
     } else if (stateText === '待補傳') {
-      statusEl.textContent = '已存本機 · 下次開啟自動補傳';
+      statusEl.textContent = '已存本機 · 待補傳';
     } else if (stateText === '上傳中...') {
       statusEl.innerHTML = '<span class="sync-spinner"></span>已存本機 · 背景上傳';
     } else if (isBusy) {
@@ -4467,7 +4559,9 @@
       .filter(([date]) => date.startsWith(monthPrefix))
       .map(([, amount]) => amount));
 
-    for (let i = 0; i < 42; i++) {
+    const daysInMonth = new Date(currentYear, currentMonth + 1, 0).getDate();
+    const calCells = Math.ceil((startOffset + daysInMonth) / 7) * 7;
+    for (let i = 0; i < calCells; i++) {
       const d = new Date(startDate.getFullYear(), startDate.getMonth(), startDate.getDate() + i);
       const dStr = formatDateYMD(d);
       const isCurrentMonth = d.getMonth() === currentMonth;
@@ -5168,6 +5262,33 @@
     undoBtn.disabled = !hasHistory;
   }
 
+
+  /* 鍵盤彈出時，把彈窗限制在「可視區」內，儲存鈕不會被 iOS 鍵盤蓋住 */
+  (function () {
+    const vv = window.visualViewport;
+    if (!vv) return;
+    function syncSheetToKeyboard() {
+      try {
+        document.querySelectorAll('.modal-backdrop').forEach(b => {
+          b.style.top = ''; b.style.bottom = ''; b.style.height = '';
+          const sh = b.querySelector('.bottom-sheet'); if (sh) sh.style.maxHeight = '';
+        });
+        const open = document.querySelector('.modal-backdrop.open');
+        if (!open) return;
+        const kb = window.innerHeight - vv.height - vv.offsetTop;
+        if (kb > 80) {
+          open.style.top = vv.offsetTop + 'px';
+          open.style.bottom = 'auto';
+          open.style.height = vv.height + 'px';
+          const sh = open.querySelector('.bottom-sheet');
+          if (sh) sh.style.maxHeight = (vv.height - 6) + 'px';
+        }
+      } catch (_) {}
+    }
+    vv.addEventListener('resize', syncSheetToKeyboard);
+    vv.addEventListener('scroll', syncSheetToKeyboard);
+  }());
+
   function openModal() {
     editingTxId = null;
     quickAmountHistory = [];
@@ -5263,6 +5384,7 @@
     const all = categories[currentTxType] || [];
     const list = all.filter(c => (!c.archived || (editingTxId && c.id === selectedCategory)) &&
       (!isAutoCalculatedCategory(currentTxType, c) || isEditingSystemCategory(currentTxType, c)));
+    grid.dataset.cols = list.length > 0 && list.length <= 6 ? '6' : '5';
     if (!list.length) { grid.innerHTML = '<div class="category-empty-state">目前沒有可用分類，請先新增或還原分類。</div>'; return; }
     list.forEach(c => {
       const div = document.createElement('div');
@@ -5351,7 +5473,9 @@
     }
 
     const { finalAmount, deduction } = calculateIncomeValues(raw, currentCalcMode, fixedFee, tipFee);
-    resultEl.textContent = `實拿：$${finalAmount.toLocaleString()} (回金$${deduction.toLocaleString()})`;
+    resultEl.textContent = `$${finalAmount.toLocaleString()}`;
+    const retEl = document.getElementById('calcReturnText');
+    if (retEl) retEl.textContent = deduction > 0 ? `實拿・回金$${deduction.toLocaleString()}` : '實拿';
   }
 
   function saveTransaction() {
