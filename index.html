@@ -2821,6 +2821,51 @@
       .cat-order-actions { gap:3px; }
       .cat-order-actions button { width:31px; height:34px; }
     }
+
+    /* ===== 視覺升級 v2：品牌色、卡片、按鈕、狀態膠囊、營運分析去重 ===== */
+    :root {
+      --bg: #0A0F1C; --card: #121A2C; --card-elevated: #1A243A;
+      --border: rgba(148,163,184,.14); --border-strong: rgba(148,163,184,.26);
+      --card-shadow: 0 10px 30px rgba(2,6,23,.45);
+      --brand-grad: linear-gradient(135deg,#3B82F6,#6366F1);
+      --brand-glow: 0 8px 22px rgba(79,70,229,.38);
+    }
+    [data-theme="light"] {
+      --bg: #EEF2F8; --card: #FFFFFF; --card-elevated: #F8FAFC;
+      --border: rgba(15,23,42,.08); --border-strong: rgba(15,23,42,.16);
+      --card-shadow: 0 8px 24px rgba(30,41,59,.08);
+      --brand-glow: 0 8px 20px rgba(79,70,229,.25);
+    }
+    .app-header { background: var(--bg); background: color-mix(in srgb, var(--bg) 80%, transparent); -webkit-backdrop-filter: blur(18px) saturate(1.4); backdrop-filter: blur(18px) saturate(1.4); border-bottom: 1px solid var(--border); }
+    .header-btn { border-radius: 999px; border: 1px solid var(--border); background: var(--card-elevated); font-weight: 600; transition: transform .15s var(--ease), background .2s; }
+    .header-btn:active, .quick-amt-btn:active, .calc-btn:active { transform: scale(.95); }
+    .sync-btn { background: var(--brand-grad); color: #fff; border: 0; box-shadow: var(--brand-glow); }
+    .sync-btn.done { background: linear-gradient(135deg,#22C55E,#16A34A); box-shadow: 0 8px 20px rgba(22,163,74,.3); }
+    .sync-status { display: inline-flex; align-items: center; gap: 6px; width: fit-content; font-size: 11px; font-weight: 600; padding: 2px 9px; border-radius: 999px; background: rgba(148,163,184,.14); color: var(--text-muted); }
+    .sync-status[data-state="ok"] { color: #22C55E; background: rgba(34,197,94,.14); }
+    .sync-status[data-state="busy"] { color: #60A5FA; background: rgba(96,165,250,.15); }
+    .sync-status[data-state="warn"] { color: #F59E0B; background: rgba(245,158,11,.16); }
+    .calendar-card, .summary-card, .chart-card, .day-summary-bar, .shift-card, .work-card, .period-compare-card { border-radius: 22px; border: 1px solid var(--border); box-shadow: var(--card-shadow); }
+    .summary-card { background: radial-gradient(120% 90% at 0% 0%, rgba(99,102,241,.22), transparent 60%), var(--card); }
+    .kpi-cell, .day-kpi-item { position: relative; overflow: hidden; border-radius: 16px; background: var(--card-elevated); border: 1px solid var(--border); }
+    .kpi-cell::before, .day-kpi-item::before { content: ""; position: absolute; left: 0; top: 14%; bottom: 14%; width: 3px; border-radius: 3px; background: var(--border-strong); }
+    .m-inc::before, .kpi-income::before { background: var(--income); }
+    .m-exp::before, .kpi-expense::before { background: var(--expense); }
+    .m-ded::before, .kpi-deduct::before { background: var(--deduct); }
+    .m-avg::before, .kpi-avg-tip::before { background: var(--avg); }
+    .m-rev::before { background: var(--day-income); }
+    .segment-control { background: var(--card-elevated); border: 1px solid var(--border); box-shadow: var(--card-shadow); }
+    .seg-indicator { background: var(--brand-grad); box-shadow: var(--brand-glow); }
+    .segment-btn.active { color: #fff; }
+    .fab, .submit-btn { background: var(--brand-grad) !important; color: #fff !important; border: 0; box-shadow: var(--brand-glow); }
+    .fab:active, .submit-btn:active { transform: scale(.96); }
+    .calc-btn.selected, .vmp-btn.on, .ops-range-switch .on, .chart-type-seg .on, .analysis-subtab.active { background: var(--brand-grad) !important; color: #fff !important; border-color: transparent !important; }
+    .bottom-sheet { border-radius: 26px 26px 0 0; border: 1px solid var(--border); }
+    .backup-tile { border-radius: 16px; border: 1px solid var(--border); background: var(--card-elevated); }
+    /* 營運分析：移除重複的月/年切換、重複的營收標題、重複提示字 */
+    .order-mode-switch, .compare-card-head, .compare-current, .order-detail-head small, .chart-tip, .target-hint { display: none !important; }
+    .period-compare-card[hidden] { display: none !important; }
+    .compare-summary-row { justify-content: flex-start; }
   </style>
 </head>
 <body>
@@ -2838,7 +2883,7 @@
   <div class="header-actions">
     <button class="header-btn theme-btn" id="themeToggleBtn" onclick="cycleTheme()" aria-label="切換外觀">◐ 深色</button>
     <button class="header-btn" onclick="openCatModal()">🏷️ 分類</button>
-    <button class="header-btn sync-btn" id="syncBtn" onclick="syncWithCloud()"><span class="sync-btn-txt">同步</span></button>
+    <button class="header-btn sync-btn" id="syncBtn" onclick="syncWithCloud(true)"><span class="sync-btn-txt">同步</span></button>
   </div>
 </header>
 
@@ -3589,13 +3634,16 @@
     const statusEl = document.getElementById('syncStatus');
     if (!statusEl) return;
     const isBusy = stateText === '同步中...' || stateText === '上傳中...';
+    statusEl.dataset.state = isBusy ? 'busy' : stateText === '已同步' ? 'ok' : stateText === '待補傳' ? 'warn' : 'idle';
     updateSyncBtn(stateText, isBusy);
     if (stateText === '已同步') {
       lastSyncedClock = formatShortClock();
       safeSetStorage('driver_ledger_last_sync_clock_v1', lastSyncedClock);
       statusEl.textContent = `已同步 ${lastSyncedClock}`;
-    } else if (stateText === '待補傳' && lastSyncedClock) {
-      statusEl.textContent = `待補傳 · ${lastSyncedClock}`;
+    } else if (stateText === '待補傳') {
+      statusEl.textContent = '已存本機 · 下次開啟自動補傳';
+    } else if (stateText === '上傳中...') {
+      statusEl.innerHTML = '<span class="sync-spinner"></span>已存本機 · 背景上傳';
     } else if (isBusy) {
       statusEl.innerHTML = `<span class="sync-spinner"></span>${stateText}`;
     } else {
@@ -3815,8 +3863,10 @@
       else syncWithCloud();
     };
     document.addEventListener('visibilitychange', () => {
-      if (!document.hidden) autoSync();
+      if (document.hidden) beaconPending();
+      else autoSync();
     });
+    window.addEventListener('pagehide', beaconPending);
     window.addEventListener('pageshow', (e) => { if (e.persisted) autoSync(); });
 
     setInterval(checkPendingWarning, 15000);
@@ -4015,6 +4065,7 @@
         if (viewMode === 'month') targets.month = val;
         else targets.year = val;
         safeSetStorage('driver_targets_v1', targets);
+        safeSetStorage('driver_targets_ts_v1', String(Date.now()));
         markLocalDirty();
         saveDataToCloud();
         renderAll();
@@ -4536,6 +4587,8 @@
     const monthBtn = document.getElementById('opsMonthModeBtn');
     if (weekControls) weekControls.hidden = !isWeek;
     if (periodControls) periodControls.hidden = isWeek;
+    const cmpCard = document.querySelector('.period-compare-card');
+    if (cmpCard) cmpCard.hidden = isWeek;
     if (weekBtn) { weekBtn.classList.toggle('on', isWeek); weekBtn.setAttribute('aria-pressed', String(isWeek)); }
     if (monthBtn) { monthBtn.classList.toggle('on', !isWeek); monthBtn.setAttribute('aria-pressed', String(!isWeek)); }
     const pane = document.getElementById('analysisPaneWeekly');
@@ -5704,6 +5757,7 @@
         }
 
         safeSetStorage('driver_ledger_v1', transactions);
+        requireFullPush();
         markLocalDirty();
         renderAll();
         saveDataToCloud();
@@ -5902,6 +5956,85 @@
     return false;
   }
 
+  // ===== 快速增量同步 =====
+  // 記帳後只送「有變動的幾筆」，不再整份帳本來回；用 keepalive 讓請求在 App 被滑掉後仍可送完。
+  let lastPushTs = Number(safeGetRaw('driver_last_push_ts_v1', '0')) || 0;
+  let lastSeenRev = Number(safeGetRaw('driver_last_rev_v1', '0')) || 0;
+  let needFullPush = safeGetRaw('driver_need_full_v1', lastPushTs ? '0' : '1') === '1';
+  let pushInFlight = false, pushAgain = false;
+
+  function requireFullPush() { needFullPush = true; safeSetStorage('driver_need_full_v1', '1'); }
+  function markCleanSync(rev, ts) {
+    const r = Number(rev) || 0;
+    if (r > 0) { lastSeenRev = r; safeSetStorage('driver_last_rev_v1', String(r)); }
+    lastPushTs = ts; safeSetStorage('driver_last_push_ts_v1', String(ts));
+    needFullPush = false; safeSetStorage('driver_need_full_v1', '0');
+  }
+  function buildDeltaPayload() {
+    const since = lastPushTs;
+    const payload = {
+      syncProtocol: 3,
+      action: 'push',
+      transactions: normalizeList(transactions).filter(t => (Number(t.updatedAt) || 0) >= since),
+      deletedIds: Object.keys(deletedIds).filter(id => (Number(deletedIds[id]) || 0) >= since),
+      shifts: normalizeShifts(shifts).filter(x => (Number(x.updatedAt) || 0) >= since)
+    };
+    const catChanged = ['income', 'expense'].some(tp => (categories[tp] || []).some(c => (Number(c.updatedAt) || 0) >= since));
+    if (catChanged) payload.categories = categories;
+    if ((Number(safeGetRaw('driver_targets_ts_v1', '0')) || 0) >= since) payload.targets = targets;
+    return payload;
+  }
+  async function pushDeltaCore() {
+    const snap = localUpdatedAt, startTs = Date.now();
+    setSyncLabel('上傳中...');
+    const ctl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+    const timer = ctl ? setTimeout(() => ctl.abort(), 25000) : null;
+    try {
+      const body = JSON.stringify(buildDeltaPayload());
+      const res = await fetch(API_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body, keepalive: body.length < 60000,
+        signal: ctl ? ctl.signal : undefined
+      });
+      const data = await res.json();
+      if (!data || data.success !== true || data.ack !== true) throw new Error('ack 格式不符');
+      const rev = Number(data.revision) || 0;
+      lastPushTs = startTs; safeSetStorage('driver_last_push_ts_v1', String(startTs));
+      // 只有「我們自己是唯一寫入者」時才推進版本號；否則下次開啟會自動完整讀取一次。
+      if (rev && (rev === lastSeenRev + 1 || (data.changed === false && rev === lastSeenRev))) {
+        lastSeenRev = rev; safeSetStorage('driver_last_rev_v1', String(rev));
+      }
+      if (!pendingChangedSince(snap)) { clearLocalDirty(); setSyncLabel('已同步'); }
+      else pushAgain = true;
+      return true;
+    } catch (e) {
+      console.warn('Delta push failed:', e);
+      setSyncLabel('待補傳');
+      return false;
+    } finally { if (timer) clearTimeout(timer); }
+  }
+  async function fastPush() {
+    if (needFullPush || !lastSeenRev) return syncWithCloud();
+    if (syncInFlight) { syncAgainAfter = true; return false; }
+    if (pushInFlight) { pushAgain = true; return false; }
+    pushInFlight = true;
+    let ok = false;
+    try { ok = await pushDeltaCore(); } finally { pushInFlight = false; }
+    if (!ok) scheduleSyncRetry();
+    if (syncAgainAfter && !syncInFlight) { syncAgainAfter = false; syncWithCloud(); }
+    else if (ok && pushAgain) { pushAgain = false; fastPush(); }
+    return ok;
+  }
+  // 切到背景／關閉時，若還有沒確認的變動，用 sendBeacon 再補送一次（伺服器以 ID 合併，重複送不會重複記帳）。
+  function beaconPending() {
+    if (!pendingCloudPush || needFullPush || !lastSeenRev || !navigator.sendBeacon) return;
+    try {
+      const blob = new Blob([JSON.stringify(buildDeltaPayload())], { type: 'text/plain;charset=UTF-8' });
+      if (blob.size < 60000) navigator.sendBeacon(API_URL, blob);
+    } catch (_) {}
+  }
+
   let syncInFlight = false;
   let syncAgainAfter = false;
   let syncRetryCount = 0;
@@ -5923,20 +6056,31 @@
     syncRetryTimer = null;
   }
 
-  async function syncWithCloud() {
-    if (syncInFlight) { syncAgainAfter = true; return; }
+  async function syncWithCloud(force = false) {
+    if (syncInFlight || pushInFlight) { syncAgainAfter = true; return; }
     syncInFlight = true;
     setSyncLabel('同步中...');
     const snapUpdatedAt = localUpdatedAt;
+    const syncStartTs = Date.now();
     let completed = false;
     let retry = false;
 
     try {
-      // 先讀雲端，先取得全裝置共用的刪除墓碑；不得在讀取前推送舊本機帳目。
-      const loadUrl = `${API_URL}${API_URL.includes('?') ? '&' : '?'}action=load&t=${Date.now()}`;
+      // 有待上傳的變動：先走增量上傳（很快）；失敗才退回完整同步。
+      if (!force && pendingCloudPush && !needFullPush && lastSeenRev > 0) {
+        if (await pushDeltaCore()) { completed = true; return; }
+      }
+      // 沒有待上傳：帶上版本號詢問，雲端沒變就只回一行（秒回）。
+      const gate = (!force && !pendingCloudPush && !needFullPush && lastSeenRev > 0) ? `&rev=${lastSeenRev}` : '';
+      const loadUrl = `${API_URL}${API_URL.includes('?') ? '&' : '?'}action=load${gate}&t=${Date.now()}`;
       const res = await fetch(loadUrl, { cache: 'no-store' });
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       const data = await res.json();
+      if (data && data.success === true && data.notModified === true) {
+        setSyncLabel('已同步');
+        completed = true;
+        return;
+      }
       if (!data || data.success !== true || data.status !== 'ok' || data.apiVersion !== 2 ||
           !Array.isArray(data.transactions) || !Array.isArray(data.deletedIds)) {
         throw new Error('伺服器版本或同步回應格式不相容');
@@ -5993,6 +6137,7 @@
         }
       } else {
         clearLocalDirty();
+        markCleanSync(data.revision, syncStartTs);
         setSyncLabel('已同步');
       }
       completed = true;
@@ -6012,9 +6157,10 @@
 
   async function saveDataToCloud(fromSync = false) {
     // 外部呼叫一律先走完整 GET → 合併 → POST → GET 確認流程。
-    if (!fromSync) return syncWithCloud();
+    if (!fromSync) return fastPush();
     setSyncLabel('上傳中...');
     const snapUpdatedAt = localUpdatedAt;
+    const pushStartTs = Date.now();
 
     try {
       const payload = {
@@ -6065,6 +6211,7 @@
       safeSetStorage('driver_replace_all_v1', '0');
       // 刪除墓碑留在本機與雲端，防止尚未連線的舊裝置重送已刪帳目。
       clearLocalDirty();
+      markCleanSync(res.data.revision, pushStartTs);
       setSyncLabel('已同步');
       return true;
     } catch (e) {
@@ -6108,6 +6255,7 @@
     autoBackupShifts('pre-restore');
     shifts = latest.shifts;
     safeSetStorage('driver_shifts_v1', shifts);
+    requireFullPush();
     markLocalDirty();
     renderAll();
     updateShiftBackupHint();
