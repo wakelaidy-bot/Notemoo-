@@ -2,7 +2,7 @@
 <html lang="zh-TW">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="運轉帳本" />
@@ -2269,7 +2269,7 @@
         text-overflow: ellipsis;
         white-space: nowrap;
       }
-      .sync-status { font-size: 9.5px; max-width: 112px; overflow: hidden; text-overflow: ellipsis; }
+      .sync-status { font-size: 9.5px; max-width: 112px; padding-inline: 6px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
       .header-actions {
         flex: 0 0 auto;
         gap: 4px;
@@ -3089,18 +3089,26 @@
 
     /* 提示與空狀態 */
     .empty-icon { filter: drop-shadow(0 6px 14px rgba(99,102,241,.25)); }
+    .sr-only { position:absolute !important; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; border:0; }
+    .weekly-hourly-row { width:100%; color:inherit; font:inherit; text-align:left; border:0; background:transparent; cursor:pointer; }
+    .weekly-hourly-row:focus-visible, .cat-chip:focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
+    @media (min-width: 900px) {
+      header.app-header { max-width:880px; margin-inline:auto; padding-inline:20px; }
+      .container { max-width:880px; padding-inline:20px; }
+    }
   </style>
 </head>
 <body>
+<h1 class="sr-only">運轉帳本</h1>
 <div id="appSplash" aria-hidden="true"><img src="data:image/png;base64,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" alt=""><div>運轉帳本</div></div>
 
 <header class="app-header">
   <div class="month-selector">
     <button class="month-btn btn-icon" onclick="changePeriod(-1)" aria-label="上一期">‹</button>
-    <div class="period-col">
-      <span id="currentPeriodLabel" class="period-label" onclick="toggleViewMode()" title="點擊切換 月/年度 檢視">2026年 11月</span>
-      <span class="sync-status" id="syncStatus">準備中</span>
-    </div>
+  <div class="period-col">
+    <span id="currentPeriodLabel" class="period-label" onclick="toggleViewMode()" title="點擊切換 月/年度 檢視">2026年 11月</span>
+    <span class="sync-status" id="syncStatus" aria-live="polite">準備中</span>
+  </div>
     <button class="month-btn btn-icon" onclick="changePeriod(1)" aria-label="下一期">›</button>
   </div>
   <div class="header-actions">
@@ -3386,8 +3394,8 @@
             </button>
             <button type="button" class="backup-tile" onclick="triggerImportJson()">
               <span class="bt-ico">📥</span>
-              <span class="bt-lab">匯入還原</span>
-              <span class="bt-sub">從備份檔</span>
+              <span class="bt-lab">匯入備份</span>
+              <span class="bt-sub">合併到目前帳本</span>
             </button>
             <button type="button" class="backup-tile" onclick="restoreLatestShiftBackup()">
               <span class="bt-ico">⏪</span>
@@ -3396,7 +3404,7 @@
             </button>
           </div>
           <div id="shiftBackupHint" class="backup-hint"></div>
-          <input type="file" id="importJsonInput" accept="application/json,.json" hidden onchange="handleImportJsonFile(event)" />
+          <input type="file" id="importJsonInput" aria-label="選擇 JSON 備份檔" accept="application/json,.json" hidden onchange="handleImportJsonFile(event)" />
         </div>
       </div></div>
     </div>
@@ -3416,8 +3424,8 @@
 </nav>
 
 <!-- 新增 / 編輯記帳彈出面板 -->
-<div class="modal-backdrop" id="modalBackdrop" onclick="closeModalOnBg(event)">
-  <div class="bottom-sheet" id="txBottomSheet">
+<div class="modal-backdrop" id="modalBackdrop" aria-hidden="true" inert onclick="closeModalOnBg(event)">
+  <div class="bottom-sheet" id="txBottomSheet" role="dialog" aria-modal="true" aria-label="新增或編輯帳目">
     <div class="sheet-grabber"></div>
     <div class="sheet-header">
       <div class="type-toggle">
@@ -3434,7 +3442,7 @@
 
     <div class="amount-input-box">
       <span>$</span>
-      <input type="text" id="inputAmount" inputmode="numeric" pattern="[0-9]*" enterkeyhint="done" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="總金額" oninput="if(/[^0-9]/.test(this.value))this.value=this.value.replace(/[^0-9]/g,'');updateCalcPreview()" onkeydown="handleAmountKeydown(event)" />
+      <input type="text" id="inputAmount" aria-label="總金額" inputmode="numeric" pattern="[0-9]*" enterkeyhint="done" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="總金額" oninput="if(/[^0-9]/.test(this.value))this.value=this.value.replace(/[^0-9]/g,'');updateCalcPreview()" onkeydown="handleAmountKeydown(event)" />
       <button type="button" class="amt-clear" onclick="clearAmount(this)" aria-label="清除金額">✕</button>
       <div class="amt-live" aria-live="polite">
         <small id="calcReturnText">實拿</small>
@@ -3461,7 +3469,7 @@
       <div class="fixed-return-row">
         <div class="fixed-return-adjust">
           <span>固定回金：</span>
-          <select id="inputFixedReturn" onchange="updateCalcPreview()">
+          <select id="inputFixedReturn" aria-label="固定回金" onchange="updateCalcPreview()">
             <option value="0">$0</option>
             <option value="10">$10</option>
             <option value="20" selected>$20</option>
@@ -3477,7 +3485,7 @@
         </div>
         <div class="fixed-return-adjust">
           <span>小費：</span>
-          <select id="inputTipFee" onchange="updateCalcPreview()"></select>
+          <select id="inputTipFee" aria-label="小費" onchange="updateCalcPreview()"></select>
         </div>
       </div>
 
@@ -3492,8 +3500,8 @@
     </div>
 
     <div class="meta-inputs">
-      <input type="date" id="inputDate" />
-      <input type="text" id="inputNote" placeholder="備註 (如: 趟數、地點)" onkeydown="handleNoteKeydown(event)" />
+      <input type="date" id="inputDate" aria-label="帳目日期" />
+      <input type="text" id="inputNote" aria-label="備註" placeholder="備註 (如: 趟數、地點)" onkeydown="handleNoteKeydown(event)" />
     </div>
 
     <div class="sheet-footer-actions">
@@ -3504,8 +3512,8 @@
 </div>
 
 <!-- 上線時段面板 -->
-<div class="modal-backdrop" id="shiftModalBackdrop" onclick="if(event.target===this)closeShiftModal()">
-  <div class="bottom-sheet">
+<div class="modal-backdrop" id="shiftModalBackdrop" aria-hidden="true" inert onclick="if(event.target===this)closeShiftModal()">
+  <div class="bottom-sheet" role="dialog" aria-modal="true" aria-labelledby="shiftModalTitle">
     <div class="sheet-grabber"></div>
     <div class="sheet-header">
       <strong class="sheet-title" id="shiftModalTitle">上線時段</strong>
@@ -3527,11 +3535,11 @@
 </div>
 
 <!-- 分類管理面板 -->
-<div class="modal-backdrop" id="catModalBackdrop" onclick="closeCatModalOnBg(event)">
-  <div class="bottom-sheet cat-sheet">
+<div class="modal-backdrop" id="catModalBackdrop" aria-hidden="true" inert onclick="closeCatModalOnBg(event)">
+  <div class="bottom-sheet cat-sheet" role="dialog" aria-modal="true" aria-labelledby="categoryModalTitle">
     <div class="sheet-grabber"></div>
     <div class="sheet-header">
-      <strong class="sheet-title">分類管理</strong>
+      <strong class="sheet-title" id="categoryModalTitle">分類管理</strong>
       <button class="btn-text strong" onclick="closeCatModal()">完成</button>
     </div>
     <div class="cat-manager-intro">
@@ -3557,16 +3565,16 @@
     <details class="add-cat-card" id="addCatRowContainer">
       <summary class="add-cat-card-title">＋ 新增分類</summary>
       <div class="add-cat-row">
-        <input type="text" id="newCatIcon" placeholder="圖示" value="📌" maxlength="4" />
-        <input type="text" id="newCatName" placeholder="分類名稱（例如：夜間加成）" />
+        <input type="text" id="newCatIcon" aria-label="分類圖示" placeholder="圖示" value="📌" maxlength="4" />
+        <input type="text" id="newCatName" aria-label="分類名稱" placeholder="分類名稱（例如：夜間加成）" />
       </div>
       <div class="add-cat-row income-extra" id="newCatIncomeExtra">
-        <select id="newCatDefaultCalc">
+        <select id="newCatDefaultCalc" aria-label="預設回金計算方式">
           <option value="opt1">1. 固定回金</option>
           <option value="opt2" selected>2. 固定+百回</option>
           <option value="opt3">3. 其他（不扣）</option>
         </select>
-        <select id="newCatFixedReturn">
+        <select id="newCatFixedReturn" aria-label="預設固定回金">
           <option value="0">固定 $0</option>
           <option value="10">固定 $10</option>
           <option value="20" selected>固定 $20</option>
@@ -3586,8 +3594,8 @@
 </div>
 
 <!-- 通用確認 / 輸入面板 + 提示 -->
-<div class="modal-backdrop ui-sheet-backdrop" id="uiSheetBackdrop">
-  <div class="bottom-sheet ui-sheet">
+<div class="modal-backdrop ui-sheet-backdrop" id="uiSheetBackdrop" aria-hidden="true" inert>
+  <div class="bottom-sheet ui-sheet" role="dialog" aria-modal="true" aria-labelledby="uiSheetTitle">
     <div class="sheet-grabber"></div>
     <div class="ui-sheet-title" id="uiSheetTitle"></div>
     <div class="ui-sheet-msg" id="uiSheetMsg"></div>
@@ -3638,7 +3646,15 @@
         input.className = 'ui-sheet-input';
         if (opts.input === 'number') { input.type = 'number'; input.inputMode = 'decimal'; }
         if (opts.input === 'textarea') input.readOnly = true;
-        if (opts.input === 'password') { input.type = 'password'; input.inputMode = 'numeric'; input.autocomplete = 'off'; }
+        if (opts.input === 'password') {
+          input.type = 'password';
+          input.inputMode = 'text';
+          input.autocomplete = 'off';
+          input.autocapitalize = 'off';
+          input.autocorrect = 'off';
+          input.spellcheck = false;
+        }
+        input.setAttribute('aria-label', opts.inputLabel || opts.title || '輸入內容');
         input.value = opts.value != null ? String(opts.value) : '';
         wrap.appendChild(input);
       }
@@ -3650,7 +3666,7 @@
       cancel.style.display = opts.noCancel ? 'none' : '';
       ok.parentNode.classList.toggle('single', !!opts.noCancel);
       const finish = (val) => {
-        bd.classList.remove('open');
+        setModalOpen('uiSheetBackdrop', false);
         const r = _uiSheetResolve; _uiSheetResolve = null;
         if (r) r(val);
       };
@@ -3658,7 +3674,7 @@
       cancel.onclick = () => finish(opts.input ? null : false);
       bd.onclick = (e) => { if (e.target === bd) finish(opts.input ? null : false); };
       if (input) input.onkeydown = (e) => { if (e.key === 'Enter' && opts.input !== 'textarea') ok.click(); };
-      bd.classList.add('open');
+      setModalOpen('uiSheetBackdrop', true, input ? 'input' : '#uiSheetOk');
       if (input) setTimeout(() => { input.focus(); input.select(); }, 60);
     });
   }
@@ -3738,27 +3754,9 @@
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', _initV13); else _initV13();
   function kpiMoney(n) { return `<span class="kpi-unit">$</span>${Number(n || 0).toLocaleString()}`; }
 
-  const API_BASE = 'https://script.google.com/macros/s/AKfycbwpHAJeapad907Fh3CCKeU2rPN_DKKDqG5Ti6Puv8xqLWO_MPPPpS2rJPKsPQczgzKI/exec';
-  let ACCESS_KEY = '';
-  try { ACCESS_KEY = localStorage.getItem('driver_access_key_v1') || ''; } catch (_) {}
-  let API_URL = API_BASE + (ACCESS_KEY ? '?key=' + encodeURIComponent(ACCESS_KEY) : '');
-  function saveAccessKey(k) {
-    ACCESS_KEY = k;
-    try { localStorage.setItem('driver_access_key_v1', k); } catch (_) {}
-    API_URL = API_BASE + '?key=' + encodeURIComponent(k);
-  }
-  let authPrompting = false;
-  async function requestAccessKey() {
-    if (authPrompting) return;
-    authPrompting = true;
-    try {
-      const wrong = !!ACCESS_KEY;
-      const v = await uiPrompt(wrong ? '密碼不正確，請重新輸入' : '請輸入通關密碼（這支手機只需輸入一次）', '', { title: '輸入密碼', input: 'password', okText: '確定' });
-      if (v === null || v === undefined || String(v).trim() === '') return;
-      saveAccessKey(String(v).trim());
-      setTimeout(() => syncWithCloud(true), 50);
-    } finally { authPrompting = false; }
-  }
+  const API_URL = 'https://script.google.com/macros/s/AKfycbwpHAJeapad907Fh3CCKeU2rPN_DKKDqG5Ti6Puv8xqLWO_MPPPpS2rJPKsPQczgzKI/exec';
+  // 清除舊版曾保存的共用碼；免金鑰版本不再讀取或傳送它。
+  try { localStorage.removeItem('driver_access_key_v1'); } catch (_) {}
 
   function safeGetStorage(key, fallback) {
     try {
@@ -3769,10 +3767,19 @@
     }
   }
 
+  let storageFailureWarned = false;
   function safeSetStorage(key, val) {
     try {
       localStorage.setItem(key, typeof val === 'string' ? val : JSON.stringify(val));
-    } catch (_) {}
+      return true;
+    } catch (error) {
+      console.error('Local storage write failed:', key, error);
+      if (!storageFailureWarned) {
+        storageFailureWarned = true;
+        if (typeof uiToast === 'function') uiToast('裝置儲存失敗；請檢查儲存空間，並先匯出備份。', 'err');
+      }
+      return false;
+    }
   }
 
   function safeGetRaw(key, fallback = '') {
@@ -3825,8 +3832,8 @@
   let localUpdatedAt = Number(safeGetRaw('driver_ledger_updated_at_v1', '0')) || 0;
   let pendingCloudPush = safeGetRaw('driver_ledger_pending_push_v1', '0') === '1';
   let deletedIds = safeGetStorage('driver_deleted_ids_v1', {});
-  let replaceAllOnNextPush = safeGetRaw('driver_replace_all_v1', '0') === '1';
   let lastSyncedClock = safeGetRaw('driver_ledger_last_sync_clock_v1', '');
+  let lastSyncedAt = Number(safeGetRaw('driver_ledger_last_sync_at_v1', '0')) || 0;
 
   let currentYear = new Date().getFullYear();
   let currentMonth = new Date().getMonth();
@@ -3862,6 +3869,33 @@
     return `${hh}:${mm}`;
   }
 
+  function formatLastSyncDisplay() {
+    if (!lastSyncedAt) return lastSyncedClock || '尚無記錄';
+    const d = new Date(lastSyncedAt);
+    const now = new Date();
+    const clock = formatShortClock(d);
+    return d.getFullYear() === now.getFullYear() && d.getMonth() === now.getMonth() && d.getDate() === now.getDate()
+      ? clock : `${d.getMonth() + 1}/${d.getDate()} ${clock}`;
+  }
+
+  function formatLastSyncFull() {
+    if (!lastSyncedAt) return lastSyncedClock ? `日期未記錄（舊版時間 ${lastSyncedClock}）` : '尚無成功同步記錄';
+    const d = new Date(lastSyncedAt);
+    return `${d.getFullYear()}/${String(d.getMonth() + 1).padStart(2, '0')}/${String(d.getDate()).padStart(2, '0')} ${formatShortClock(d)}`;
+  }
+
+  function renderSyncMeta(stateText = '準備中') {
+    const statusEl = document.getElementById('syncStatus');
+    if (!statusEl) return;
+    const count = countPendingSyncItems();
+    const time = formatLastSyncDisplay();
+    const details = `待補 ${count} · ${time}`;
+    const description = `同步狀態：${stateText}；待補傳 ${count} 個項目；最後成功同步：${formatLastSyncFull()}`;
+    statusEl.textContent = details;
+    statusEl.title = description;
+    statusEl.setAttribute('aria-label', description);
+  }
+
   let _syncBtnTimer = null;
   function updateSyncBtn(stateText, isBusy) {
     const btn = document.getElementById('syncBtn');
@@ -3888,17 +3922,11 @@
     updateSyncBtn(stateText, isBusy);
     if (stateText === '已同步') {
       lastSyncedClock = formatShortClock();
+      lastSyncedAt = Date.now();
       safeSetStorage('driver_ledger_last_sync_clock_v1', lastSyncedClock);
-      statusEl.textContent = `已同步 ${lastSyncedClock}`;
-    } else if (stateText === '待補傳') {
-      statusEl.textContent = '已存本機 · 待補傳';
-    } else if (stateText === '上傳中...') {
-      statusEl.innerHTML = '<span class="sync-spinner"></span>已存本機 · 背景上傳';
-    } else if (isBusy) {
-      statusEl.innerHTML = `<span class="sync-spinner"></span>${stateText}`;
-    } else {
-      statusEl.textContent = stateText;
+      safeSetStorage('driver_ledger_last_sync_at_v1', String(lastSyncedAt));
     }
+    renderSyncMeta(stateText);
   }
 
   function markLocalDirty() {
@@ -3906,6 +3934,7 @@
     pendingCloudPush = true;
     safeSetStorage('driver_ledger_updated_at_v1', String(localUpdatedAt));
     safeSetStorage('driver_ledger_pending_push_v1', '1');
+    renderSyncMeta('待補傳');
   }
 
   function pendingChangedSince(ts) {
@@ -4722,7 +4751,7 @@
       const cat = findCategoryInfo(t.type, t.category);
       const isInc = t.type === 'income';
       const deductBadge = (isInc && t.deduction > 0)
-        ? `<span class="tx-deduct-sub">回金 -$${t.deduction.toLocaleString()}</span>`
+        ? `<span class="tx-deduct-sub">回金 -$${Number(t.deduction || 0).toLocaleString()}</span>`
         : '';
       const cleanSubtitle = formatTxSubtitle(t);
       const swipe = document.createElement('div');
@@ -4734,14 +4763,14 @@
         </div>
         <div class="tx-item">
           <div class="tx-left">
-            <div class="tx-icon" style="--cat:${cat.color || '#8E8E93'}">${cat.icon}</div>
+            <div class="tx-icon" style="--cat:${safeCategoryColor(cat.color)}">${safeHtml(cat.icon)}</div>
             <div class="tx-info">
-              <h4>${cat.name}</h4>
-              <p>${cleanSubtitle || '無備註'}</p>
+              <h4>${safeHtml(cat.name)}</h4>
+              <p>${safeHtml(cleanSubtitle || '無備註')}</p>
             </div>
           </div>
           <div class="tx-right">
-            <span class="tx-amount ${isInc ? 'inc-color' : 'exp-color'}">${isInc ? '+' : '-'}$${t.amount.toLocaleString()}</span>
+            <span class="tx-amount ${isInc ? 'inc-color' : 'exp-color'}">${isInc ? '+' : '-'}$${Number(t.amount || 0).toLocaleString()}</span>
             ${deductBadge}
           </div>
         </div>`;
@@ -4990,13 +5019,16 @@
     if (dailyListEl) {
       const detailRows = rows.filter(row => row && row.count > 0).sort((a,b) => b.key.localeCompare(a.key));
       if (!detailRows.length) dailyListEl.innerHTML = '<div class="order-empty">本期間尚無接單紀錄</div>';
-      else dailyListEl.innerHTML = detailRows.map(row => {
-        const d = parseDateYMD(row.latestDate);
-        const label = isWeek || viewMode === 'month'
-          ? `${d.getMonth() + 1}/${d.getDate()}（${weekdayNames[d.getDay()]}）`
-          : `${currentYear}年 ${Number(row.key.slice(5, 7))}月`;
-        return `<button type="button" class="order-day-row" onclick="openOrderDate('${row.latestDate}')"><span class="order-day-top"><span class="order-day-title">${label}</span><strong class="order-day-revenue">$${row.revenue.toLocaleString()}</strong></span><span class="order-day-bottom"><span>${row.count} 趟</span><span>回金 $${row.returns.toLocaleString()}</span></span></button>`;
-      }).join('');
+      else {
+        dailyListEl.innerHTML = detailRows.map(row => {
+          const d = parseDateYMD(row.latestDate);
+          const label = isWeek || viewMode === 'month'
+            ? `${d.getMonth() + 1}/${d.getDate()}（${weekdayNames[d.getDay()]}）`
+            : `${currentYear}年 ${Number(row.key.slice(5, 7))}月`;
+          return `<button type="button" class="order-day-row"><span class="order-day-top"><span class="order-day-title">${label}</span><strong class="order-day-revenue">$${Number(row.revenue || 0).toLocaleString()}</strong></span><span class="order-day-bottom"><span>${Number(row.count || 0)} 趟</span><span>回金 $${Number(row.returns || 0).toLocaleString()}</span></span></button>`;
+        }).join('');
+        dailyListEl.querySelectorAll('.order-day-row').forEach((button, index) => button.addEventListener('click', () => openOrderDate(detailRows[index].latestDate)));
+      }
     }
 
     const hourlyEl = document.getElementById('weeklyHourlyList');
@@ -5011,8 +5043,9 @@
         hourlyEl.innerHTML = weekRows.length ? `<div class="weekly-hourly-head">⏱️ 每日上線與收入效率</div>${weekRows.map(row => {
           const rate = row.workMs > 0 ? Math.round(row.revenue / (row.workMs / 3600000)) : 0;
           const isBest = rate > 0 && rate === maxRate;
-          return `<div class="weekly-hourly-row${isBest ? ' best-day' : ''}" onclick="selectDate('${row.key}')"><span>${row.day.getMonth()+1}/${row.day.getDate()} ${weekdayNames[row.day.getDay()]}</span><span class="inc-color">$${row.revenue.toLocaleString()}</span><span>${row.workMs ? formatDuration(row.workMs) : '未打卡'}</span><strong class="weekly-hr-tag">${row.workMs ? `$${rate.toLocaleString()}/h` : '—'}</strong></div>`;
+          return `<button type="button" class="weekly-hourly-row${isBest ? ' best-day' : ''}"><span>${row.day.getMonth()+1}/${row.day.getDate()} ${weekdayNames[row.day.getDay()]}</span><span class="inc-color">$${Number(row.revenue || 0).toLocaleString()}</span><span>${row.workMs ? formatDuration(row.workMs) : '未打卡'}</span><strong class="weekly-hr-tag">${row.workMs ? `$${rate.toLocaleString()}/h` : '—'}</strong></button>`;
         }).join('')}` : '<div class="weekly-hourly-head">本週尚無上線紀錄</div>';
+        hourlyEl.querySelectorAll('.weekly-hourly-row').forEach((button, index) => button.addEventListener('click', () => selectDate(weekRows[index].key)));
       }
     }
     if (breakdownWrap) breakdownWrap.hidden = !isWeek;
@@ -5021,7 +5054,7 @@
       else {
         const catSums = new Map();
         incomes.forEach(tx => { const key = normalizeCategoryKey('income', tx.category); catSums.set(key, (catSums.get(key) || 0) + (Number(tx.amount) || 0)); });
-        breakdownEl.innerHTML = [...catSums.entries()].sort((a,b)=>b[1]-a[1]).map(([id,amount]) => { const cat=findCategoryInfo('income',id); return `<div class="stat-row"><span>${cat.icon} ${cat.name}</span><strong class="inc-color">$${amount.toLocaleString()}</strong></div>`; }).join('');
+        breakdownEl.innerHTML = [...catSums.entries()].sort((a,b)=>b[1]-a[1]).map(([id,amount]) => { const cat=findCategoryInfo('income',id); return `<div class="stat-row"><span>${safeHtml(cat.icon)} ${safeHtml(cat.name)}</span><strong class="inc-color">$${amount.toLocaleString()}</strong></div>`; }).join('');
       }
     }
     document.querySelectorAll('.ops-week-only').forEach(el => { el.hidden = !isWeek; });
@@ -5066,9 +5099,19 @@
     return String(value ?? '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
   }
 
+  function safeCategoryColor(value) {
+    const color = String(value || '').trim();
+    return /^#[0-9a-f]{3}(?:[0-9a-f]{1}|[0-9a-f]{3}|[0-9a-f]{5})?$/i.test(color) ? color : '#8E8E93';
+  }
+
+  function createRecordId() {
+    const uuid = typeof crypto !== 'undefined' && crypto.randomUUID ? crypto.randomUUID() : '';
+    return uuid ? `tx_${uuid}` : `tx_${Date.now()}_${Math.random().toString(36).slice(2, 10)}`;
+  }
+
   function getCategoryColor(type, catId, idx=0) {
     const cat = (categories[type] || []).find(c => String(c.id) === String(catId));
-    return cat && cat.color ? cat.color : getPaletteForType(type)[idx % getPaletteForType(type).length];
+    return safeCategoryColor(cat && cat.color ? cat.color : getPaletteForType(type)[idx % getPaletteForType(type).length]);
   }
 
   function renderChart(periodList) {
@@ -5149,7 +5192,7 @@
       if (selectedPieItem) {
         const selectedPct = totalAmount ? (selectedPieItem.amount / totalAmount * 100).toFixed(1) : '0.0';
         const selectedCount = isIncome ? `${selectedPieItem.count.toLocaleString()} 趟` : `${selectedPieItem.count.toLocaleString()} 筆`;
-        selectionNoticeEl.style.setProperty('--selected-color', selectedPieItem.color);
+        selectionNoticeEl.style.setProperty('--selected-color', safeCategoryColor(selectedPieItem.color));
         document.getElementById('selectedCategoryLabel').textContent = `已選取 ${selectedPieItem.icon} ${selectedPieItem.name}`;
         document.getElementById('selectedCategoryMeta').textContent = `$${selectedPieItem.amount.toLocaleString()} · ${selectedPct}% · ${selectedCount}`;
       }
@@ -5159,7 +5202,7 @@
     if (ctxNode && typeof Chart !== 'undefined' && chartItems.length) {
       const ctx = ctxNode.getContext('2d');
       chartInstance = new Chart(ctx, {
-        type:'doughnut', data:{ labels:chartItems.map(i=>i.name), datasets:[{ data:chartItems.map(i=>i.amount), backgroundColor:chartItems.map(i=>i.color), borderColor:chartItems.map(i=>selectedPieItem && i.catId===selectedPieItem.catId ? cssVar('--text','#F5F5F7') : cssVar('--card','#161618')), borderWidth:chartItems.map(i=>selectedPieItem ? (i.catId===selectedPieItem.catId ? 4 : 2) : 3), offset:chartItems.map(i=>selectedPieItem && i.catId===selectedPieItem.catId ? 14 : 0), hoverOffset:8 }] },
+        type:'doughnut', data:{ labels:chartItems.map(i=>i.name), datasets:[{ data:chartItems.map(i=>i.amount), backgroundColor:chartItems.map(i=>safeCategoryColor(i.color)), borderColor:chartItems.map(i=>selectedPieItem && i.catId===selectedPieItem.catId ? cssVar('--text','#F5F5F7') : cssVar('--card','#161618')), borderWidth:chartItems.map(i=>selectedPieItem ? (i.catId===selectedPieItem.catId ? 4 : 2) : 3), offset:chartItems.map(i=>selectedPieItem && i.catId===selectedPieItem.catId ? 14 : 0), hoverOffset:8 }] },
         options:{ responsive:true, maintainAspectRatio:false, cutout:'66%', animation:{duration:420}, interaction:{mode:'nearest',intersect:true},
           onClick:(event,elements)=>{ if(elements && elements.length) toggleDrillCategory(chartItems[elements[0].index].catId); },
           plugins:{ legend:{display:false}, tooltip:{enabled:false} }
@@ -5169,11 +5212,11 @@
     const rankByCategory = new Map(items.filter(item => item.amount > 0).sort((a,b) => b.amount-a.amount).slice(0,3).map((item,idx) => [item.catId, { rank:idx+1, pct:totalAmount ? item.amount/totalAmount*100 : 0 }]));
     const label1 = isIncome ? '趟數' : '筆數';
     const label2 = isIncome ? '營收' : '金額';
-    let cards = items.map(item => {
+    let cards = items.map((item, itemIndex) => {
       const pct = totalAmount && item.amount ? (item.amount / totalAmount * 100).toFixed(1) : '0.0';
       const active = selectedDrillCategoryId === item.catId;
       const rank = rankByCategory.get(item.catId);
-      return `<button type="button" class="category-stat-card${active?' active':''}" style="--cat-color:${safeHtml(item.color)};--share:${pct}%" onclick="${item.count ? `toggleDrillCategory('${safeHtml(item.catId)}')` : ''}" ${item.count ? '' : 'disabled'}>
+      return `<button type="button" class="category-stat-card${active?' active':''}" style="--cat-color:${safeCategoryColor(item.color)};--share:${pct}%" data-category-index="${itemIndex}" ${item.count ? '' : 'disabled'}>
         <span class="category-stat-name"><i class="legend-dot"></i><span><strong>${safeHtml(item.icon)} ${safeHtml(item.name)}</strong><span class="category-stat-meta">${rank?`<b class="category-rank-chip">TOP ${rank.rank} · ${rank.pct.toFixed(1)}%</b>`:''}${item.archived?'<small>已封存</small>':''}</span></span></span>
         <span class="category-stat-metric"><small>${label1}</small><strong>${item.count.toLocaleString()}</strong></span>
         <span class="category-stat-metric"><small>${label2}</small><strong class="${isIncome?'inc-color':'exp-color'}">$${item.amount.toLocaleString()}</strong></span>
@@ -5186,6 +5229,10 @@
       return `<div class="ret-wrap" id="returnSummary"><div class="ret-title"><b>↩️ 回金合計</b><strong>$${returnTotal.toLocaleString()}</strong></div><div class="ret-sub">回金獨立統計，不列入營運支出。</div>${returns.length ? returns.map(r=>`<div class="ret-item"><div class="ret-row"><span>${safeHtml(r.icon)} ${safeHtml(r.name)} <small>${r.count}筆 · ${returnTotal ? Math.round(r.amount/returnTotal*100) : 0}%</small></span><strong>$${r.amount.toLocaleString()}</strong></div></div>`).join('') : '<div class="ret-sub">本期間無回金紀錄</div>'}</div>`;
     })() : '';
     breakdownEl.innerHTML = `<div class="breakdown-title">分類明細 <span id="categoryCountNote" class="category-count-note"></span></div><div class="category-stat-list">${cards}</div><div class="breakdown-foot">${isIncome?'總營收':'營運支出'}：$${totalAmount.toLocaleString()}</div>${returnRows}`;
+    breakdownEl.querySelectorAll('.category-stat-card').forEach(card => {
+      const item = items[Number(card.dataset.categoryIndex)];
+      if (item && item.count) card.addEventListener('click', () => toggleDrillCategory(item.catId));
+    });
     const renderedCountNote = document.getElementById('categoryCountNote');
     if (renderedCountNote) renderedCountNote.textContent = `${items.length} 個分類${includeEmpty ? '（含無紀錄）' : ''}`;
 
@@ -5193,7 +5240,8 @@
     if (!targetItem) { if (drillEl) drillEl.innerHTML=''; if (selectedDrillCategoryId) selectedDrillCategoryId=null; }
     else {
       const matched = periodList.filter(tx => isIncome ? tx.type==='income' && normalizeCategoryKey('income',tx.category)===targetItem.catId : tx.type==='expense' && !isFixedDeductExpense(tx) && !isOtherDeductExpense(tx) && normalizeCategoryKey('expense',tx.category)===targetItem.catId).sort((a,b)=>String(b.date).localeCompare(String(a.date)));
-      drillEl.innerHTML = `<div class="cat-drilldown-box"><div class="cat-drilldown-header"><span>${safeHtml(targetItem.icon)} ${safeHtml(targetItem.name)} 明細（${matched.length} 筆）</span><button type="button" class="header-btn btn-sm" onclick="toggleDrillCategory('${safeHtml(targetItem.catId)}')">收合 ✕</button></div><div class="cat-drilldown-list">${matched.map(tx=>`<div class="cat-drilldown-item"><div class="min0"><div class="drill-date">${safeHtml(tx.date)}</div><div class="drill-sub">${safeHtml(formatTxSubtitle(tx)||'無備註')}</div></div><strong class="drill-amt ${isIncome?'inc-color':'exp-color'}">$${Number(tx.amount||0).toLocaleString()}</strong></div>`).join('')}</div></div>`;
+      drillEl.innerHTML = `<div class="cat-drilldown-box"><div class="cat-drilldown-header"><span>${safeHtml(targetItem.icon)} ${safeHtml(targetItem.name)} 明細（${matched.length} 筆）</span><button type="button" class="header-btn btn-sm" data-drill-collapse>收合 ✕</button></div><div class="cat-drilldown-list">${matched.map(tx=>`<div class="cat-drilldown-item"><div class="min0"><div class="drill-date">${safeHtml(tx.date)}</div><div class="drill-sub">${safeHtml(formatTxSubtitle(tx)||'無備註')}</div></div><strong class="drill-amt ${isIncome?'inc-color':'exp-color'}">$${Number(tx.amount||0).toLocaleString()}</strong></div>`).join('')}</div></div>`;
+      drillEl.querySelector('[data-drill-collapse]')?.addEventListener('click', () => toggleDrillCategory(targetItem.catId));
     }
   }
 
@@ -5349,6 +5397,52 @@
     }, { passive: true });
   }());
 
+  const _modalFocusReturn = new Map();
+  function setModalOpen(id, open, focusSelector) {
+    const backdrop = document.getElementById(id);
+    if (!backdrop) return;
+    if (open) {
+      _modalFocusReturn.set(id, document.activeElement);
+      backdrop.removeAttribute('inert');
+      backdrop.setAttribute('aria-hidden', 'false');
+      backdrop.classList.add('open');
+      setTimeout(() => {
+        const target = (focusSelector && backdrop.querySelector(focusSelector)) ||
+          backdrop.querySelector('button:not(:disabled), input:not(:disabled), select:not(:disabled), textarea:not(:disabled), [tabindex]:not([tabindex="-1"])');
+        if (target) target.focus({ preventScroll: true });
+      }, 30);
+    } else {
+      backdrop.classList.remove('open');
+      backdrop.setAttribute('aria-hidden', 'true');
+      backdrop.setAttribute('inert', '');
+      const previous = _modalFocusReturn.get(id);
+      _modalFocusReturn.delete(id);
+      if (previous && previous.isConnected && typeof previous.focus === 'function') setTimeout(() => previous.focus({ preventScroll: true }), 0);
+    }
+  }
+  document.addEventListener('keydown', event => {
+    const backdrop = Array.from(document.querySelectorAll('.modal-backdrop.open')).pop();
+    if (!backdrop) return;
+    if (event.key === 'Escape') {
+      event.preventDefault();
+      const close = {
+        modalBackdrop: closeModal,
+        shiftModalBackdrop: closeShiftModal,
+        catModalBackdrop: closeCatModal,
+        uiSheetBackdrop: () => document.getElementById('uiSheetCancel').click()
+      }[backdrop.id];
+      if (close) close();
+      return;
+    }
+    if (event.key !== 'Tab') return;
+    const focusable = Array.from(backdrop.querySelectorAll('button:not(:disabled):not([hidden]), input:not(:disabled):not([hidden]), select:not(:disabled):not([hidden]), textarea:not(:disabled):not([hidden]), [tabindex]:not([tabindex="-1"])'))
+      .filter(el => el.getClientRects().length > 0);
+    if (!focusable.length) { event.preventDefault(); backdrop.querySelector('[role="dialog"]')?.focus(); return; }
+    const first = focusable[0], last = focusable[focusable.length - 1];
+    if (event.shiftKey && (document.activeElement === first || !backdrop.contains(document.activeElement))) { event.preventDefault(); last.focus(); }
+    else if (!event.shiftKey && (document.activeElement === last || !backdrop.contains(document.activeElement))) { event.preventDefault(); first.focus(); }
+  });
+
   function openModal() {
     editingTxId = null;
     quickAmountHistory = [];
@@ -5366,7 +5460,7 @@
     if (lastSavedCategory && categories[initType] && categories[initType].some(c => c.id === lastSavedCategory && !c.archived && !isAutoCalculatedCategory(initType, c))) {
       selectCategory(lastSavedCategory);
     }
-    document.getElementById('modalBackdrop').classList.add('open');
+    setModalOpen('modalBackdrop', true, '#inputAmount');
   }
 
   function editTransaction(id) {
@@ -5402,12 +5496,12 @@
         setCalcMode(tx.deduction > 0 ? 'opt1' : 'opt3');
       }
     }
-    document.getElementById('modalBackdrop').classList.add('open');
+    setModalOpen('modalBackdrop', true, '#inputAmount');
   }
 
   function closeModal() {
     editingTxId = null;
-    document.getElementById('modalBackdrop').classList.remove('open');
+    setModalOpen('modalBackdrop', false);
   }
 
   function closeModalOnBg(e) {
@@ -5449,9 +5543,18 @@
     list.forEach(c => {
       const div = document.createElement('div');
       div.className = `cat-chip ${c.id === selectedCategory ? 'selected' : ''}${c.archived ? ' archived-category' : ''}`;
-      div.innerHTML = `<div>${c.icon}</div><span>${c.name}${c.archived ? '（已封存）' : ''}</span>`;
-      div.style.setProperty('--cat', c.color || '#8E8E93');
-      div.onclick = () => selectCategory(c.id);
+      div.setAttribute('role', 'button');
+      div.tabIndex = 0;
+      const icon = document.createElement('div');
+      icon.textContent = String(c.icon || '📌');
+      const name = document.createElement('span');
+      name.textContent = `${String(c.name || '未命名')}${c.archived ? '（已封存）' : ''}`;
+      div.append(icon, name);
+      div.style.setProperty('--cat', safeCategoryColor(c.color));
+      div.addEventListener('click', () => selectCategory(c.id));
+      div.addEventListener('keydown', event => {
+        if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); selectCategory(c.id); }
+      });
       grid.appendChild(div);
     });
   }
@@ -5543,10 +5646,15 @@
     const date = document.getElementById('inputDate').value;
     const userNote = document.getElementById('inputNote').value.trim();
 
-    if (!rawAmount || rawAmount <= 0 || !date) {
-      uiAlert('請輸入有效的金額與日期！');
+    if (!Number.isSafeInteger(rawAmount) || rawAmount <= 0 || !/^\d{4}-\d{2}-\d{2}$/.test(date) || isNaN(new Date(`${date}T00:00:00`).getTime())) {
+      uiAlert('請輸入有效的整數金額與日期！');
       return;
     }
+    if (!(categories[currentTxType] || []).some(c => String(c.id) === String(selectedCategory) && !c.archived)) {
+      uiAlert('請先選擇有效分類。');
+      return;
+    }
+    const nextTransactions = transactions.slice();
 
     let finalAmount = rawAmount;
     let deduction = 0;
@@ -5568,9 +5676,9 @@
     }
 
     if (editingTxId !== null) {
-      const idx = transactions.findIndex(t => t.id != null && String(t.id) === String(editingTxId));
+      const idx = nextTransactions.findIndex(t => t.id != null && String(t.id) === String(editingTxId));
       if (idx !== -1) {
-        transactions[idx] = {
+        nextTransactions[idx] = {
           ...transactions[idx],
           type: currentTxType,
           category: selectedCategory,
@@ -5586,8 +5694,8 @@
         };
       }
     } else {
-      transactions.push({
-        id: Date.now(),
+      nextTransactions.push({
+        id: createRecordId(),
         type: currentTxType,
         category: selectedCategory,
         amount: finalAmount,
@@ -5613,7 +5721,11 @@
     currentMonth = parseInt(parts[1], 10) - 1;
     updatePeriodLabel();
 
-    safeSetStorage('driver_ledger_v1', transactions);
+    if (!safeSetStorage('driver_ledger_v1', nextTransactions)) {
+      uiAlert('帳目尚未儲存到此裝置；請檢查儲存空間後重試。');
+      return;
+    }
+    transactions = nextTransactions;
     markLocalDirty();
     closeModal();
     renderAll();
@@ -5624,10 +5736,18 @@
     if (id == null) return;
     if (!(await uiConfirm('確定要刪除這筆紀錄嗎？', { title: '刪除紀錄', okText: '刪除' }))) return;
     const normalizedId = String(id);
-    transactions = transactions.filter(t => t.id == null || String(t.id) !== normalizedId);
-    deletedIds[normalizedId] = Date.now();
-    safeSetStorage('driver_deleted_ids_v1', deletedIds);
-    safeSetStorage('driver_ledger_v1', transactions);
+    const previousTransactions = transactions;
+    const previousDeletedIds = deletedIds;
+    const nextTransactions = transactions.filter(t => t.id == null || String(t.id) !== normalizedId);
+    const nextDeletedIds = { ...deletedIds, [normalizedId]: Date.now() };
+    if (!safeSetStorage('driver_ledger_v1', nextTransactions) || !safeSetStorage('driver_deleted_ids_v1', nextDeletedIds)) {
+      safeSetStorage('driver_ledger_v1', previousTransactions);
+      safeSetStorage('driver_deleted_ids_v1', previousDeletedIds);
+      uiAlert('刪除尚未儲存到此裝置；請檢查儲存空間後重試。');
+      return;
+    }
+    transactions = nextTransactions;
+    deletedIds = nextDeletedIds;
     markLocalDirty();
     renderAll();
     saveDataToCloud();
@@ -5635,12 +5755,12 @@
 
   function openCatModal() {
     setManageCatType(currentTxType || 'income');
-    document.getElementById('catModalBackdrop').classList.add('open');
+    setModalOpen('catModalBackdrop', true);
   }
 
   function closeCatModal() {
     editingCatIndex = null;
-    document.getElementById('catModalBackdrop').classList.remove('open');
+    setModalOpen('catModalBackdrop', false);
     renderCategoryGrid();
     renderAll();
   }
@@ -5756,7 +5876,7 @@
         item.innerHTML = `
           <div class="manage-cat-top">
             <div class="manage-cat-left">
-              <span class="manage-cat-icon-wrap" style="--cc:${safeHtml(cat.color || '#8E8E93')}">${safeHtml(cat.icon || '📌')}</span>
+              <span class="manage-cat-icon-wrap" style="--cc:${safeCategoryColor(cat.color)}">${safeHtml(cat.icon || '📌')}</span>
               <div class="min0">
                 <div class="manage-cat-name">${safeHtml(cat.name || '未命名')}${isProtected ? '<span class="sys-badge">系統</span>' : ''}${cat.archived ? '<span class="archived-badge">已封存</span>' : ''}</div>
                 <div class="manage-cat-meta">${cat.archived ? '不會用於新帳目 · 舊帳保留' : safeHtml(metaText)}</div>
@@ -5969,15 +6089,19 @@
       downloadBlob(blob, `運轉帳本備份_${formatDateYMD(new Date())}.json`);
     } else {
       const headers = ['日期', '類型', '分類', '原始金額', '實收/支出金額', '回金', '小費', '備註'];
+      const csvCell = value => {
+        let text = String(value ?? '');
+        if (/^[\s\u0000-\u001f]*[=+\-@]/.test(text)) text = `'${text}`;
+        return `"${text.replace(/"/g, '""')}"`;
+      };
       const rows = transactions.map(t => {
         const cat = findCategoryInfo(t.type, t.category);
         const typeStr = t.type === 'income' ? '收入' : '支出';
         const rawAmt = t.rawAmount !== undefined ? t.rawAmount : t.amount;
         const tipAmt = getTxTipAmount(t);
-        const safeNote = `"${String(t.note || '').replace(/"/g, '""')}"`;
-        return [t.date, typeStr, cat.name, rawAmt, t.amount, t.deduction || 0, tipAmt, safeNote].join(',');
+        return [t.date, typeStr, cat.name, rawAmt, t.amount, t.deduction || 0, tipAmt, t.note || ''].map(csvCell).join(',');
       });
-      const csvContent = '\uFEFF' + [headers.join(','), ...rows].join('\n');
+      const csvContent = '\uFEFF' + [headers.map(csvCell).join(','), ...rows].join('\r\n');
       const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
       downloadBlob(blob, `運轉帳本報表_${formatDateYMD(new Date())}.csv`);
     }
@@ -5990,9 +6114,66 @@
     input.click();
   }
 
+  function validLedgerDate(value) {
+    if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+    const date = new Date(`${value}T00:00:00`);
+    return !Number.isNaN(date.getTime()) && formatDateYMD(date) === value;
+  }
+
+  function sanitizeImportedTransaction(t, index) {
+    if (!t || typeof t !== 'object' || Array.isArray(t) || !['income', 'expense'].includes(t.type) || !validLedgerDate(String(t.date || ''))) return null;
+    const raw = t.rawAmount == null ? t.amount : t.rawAmount;
+    const rawAmount = Number(raw), amount = Number(t.amount);
+    if (!Number.isSafeInteger(rawAmount) || rawAmount <= 0 || !Number.isSafeInteger(amount) || amount < 0) return null;
+    if (t.type === 'expense' && amount <= 0) return null;
+    const numeric = value => Number.isSafeInteger(Number(value)) && Number(value) >= 0 ? Number(value) : 0;
+    const idValue = typeof t.id === 'string' || typeof t.id === 'number' ? String(t.id).slice(0, 128) : '';
+    let id = idValue || createRecordId();
+    if (deletedIds && deletedIds[id]) id = createRecordId();
+    const calcMode = ['opt1', 'opt2', 'opt3'].includes(t.calcMode) ? t.calcMode : null;
+    const updatedAt = Number(t.updatedAt);
+    return {
+      id, type: t.type, category: String(t.category ?? '未分類').trim().slice(0, 100) || '未分類',
+      amount, rawAmount, deduction: Math.min(rawAmount, numeric(t.deduction)), tipFee: numeric(t.tipFee),
+      calcMode, fixedReturn: t.fixedReturn == null ? null : Math.min(1000000, numeric(t.fixedReturn)),
+      date: t.date, note: String(t.note ?? '').slice(0, 1000),
+      updatedAt: Number.isFinite(updatedAt) && updatedAt > 0 ? Math.min(updatedAt, Date.now() + 300000) : Date.now()
+    };
+  }
+
+  function sanitizeImportedCategories(input) {
+    if (!input || !Array.isArray(input.income) || !Array.isArray(input.expense)) return null;
+    const cleanType = type => input[type].filter(c => c && typeof c === 'object' && !Array.isArray(c) && c.id != null)
+      .slice(0, 300).map(c => ({
+        id: String(c.id).slice(0, 128), name: String(c.name || '未命名分類').trim().slice(0, 60),
+        icon: String(c.icon || '📌').slice(0, 4), color: /^#[0-9a-f]{3,8}$/i.test(String(c.color || '')) ? String(c.color) : '',
+        defaultCalc: ['opt1', 'opt2', 'opt3'].includes(c.defaultCalc) ? c.defaultCalc : 'opt3',
+        fixedReturn: Math.min(1000000, Math.max(0, Number(c.fixedReturn) || 0)), archived: !!c.archived,
+        updatedAt: Number(c.updatedAt) || Date.now()
+      }));
+    return { income: cleanType('income'), expense: cleanType('expense') };
+  }
+
+  function sanitizeImportedShifts(input) {
+    if (!Array.isArray(input)) return null;
+    return input.filter(s => s && typeof s === 'object' && !Array.isArray(s) && s.id != null && Number.isFinite(Number(s.start)) && Number(s.start) > 0 && (s.end == null || s.end === '' || (Number.isFinite(Number(s.end)) && Number(s.end) > Number(s.start))))
+      .slice(0, 10000).map(s => ({ id: String(s.id).slice(0, 128), start: Number(s.start), end: s.end == null || s.end === '' ? null : Number(s.end) }));
+  }
+
+  function sanitizeImportedTargets(input) {
+    if (!input || typeof input !== 'object' || Array.isArray(input)) return {};
+    const out = {};
+    Object.entries(input).slice(0, 1000).forEach(([key, value]) => {
+      const n = Number(value);
+      if ((key === 'month' || key === 'year' || /^\d{4}-(0[1-9]|1[0-2])$/.test(key)) && Number.isSafeInteger(n) && n >= 0 && n <= 1000000000) out[key] = n;
+    });
+    return out;
+  }
+
   function handleImportJsonFile(event) {
     const file = event.target.files && event.target.files[0];
     if (!file) return;
+    if (file.size > 10 * 1024 * 1024) { uiAlert('備份檔超過 10 MB，請先確認檔案來源。'); return; }
 
     const reader = new FileReader();
     reader.onload = async (e) => {
@@ -6007,58 +6188,71 @@
           return;
         }
 
-        const cleanTxs = importedTxs
-          .filter(t => t && t.date && typeof t.amount === 'number' && (t.type === 'income' || t.type === 'expense'))
-          .map((t, idx) => ({
-            ...t,
-            id: t.id || (Date.now() + idx)
-          }));
+        const cleanTxs = importedTxs.map(sanitizeImportedTransaction).filter(Boolean);
 
         if (cleanTxs.length === 0) {
           uiAlert('檔案內沒有有效的收支紀錄。');
           return;
         }
 
-        const shouldReplace = await uiConfirm(
-          `讀取到 ${cleanTxs.length} 筆紀錄。\n\n按「覆蓋還原」會清空現有資料並以此備份取代（取消則改為合併匯入）。`,
-          { title: '匯入備份', okText: '覆蓋還原', cancelText: '合併匯入' }
+        const proceed = await uiConfirm(
+          `讀取到 ${cleanTxs.length} 筆有效帳目。匯入會合併到目前帳本；同 ID 紀錄以備份資料取代本機版本。雲端既有帳目不會被清除。`,
+          { title: '合併匯入備份', okText: '合併匯入', cancelText: '取消', danger: false }
         );
+        if (!proceed) return;
 
-        if (shouldReplace) {
-          transactions = cleanTxs;
-          deletedIds = {};
-          safeSetStorage('driver_deleted_ids_v1', deletedIds);
-          replaceAllOnNextPush = true;
-          safeSetStorage('driver_replace_all_v1', '1');
-        } else {
-          const existingMap = new Map(transactions.map(t => [String(t.id), t]));
-          cleanTxs.forEach(t => {
-            existingMap.set(String(t.id), t);
+        const existingMap = new Map(transactions.map(t => [String(t.id), t]));
+        cleanTxs.forEach(t => existingMap.set(String(t.id), t));
+        const nextTransactions = Array.from(existingMap.values());
+        const parsedCategories = parsed && !Array.isArray(parsed) ? sanitizeImportedCategories(parsed.categories) : null;
+        const nextCategories = parsedCategories ? { ...categories } : categories;
+        if (parsedCategories) {
+          ['income', 'expense'].forEach(type => {
+            const map = new Map((categories[type] || []).map(c => [String(c.id), c]));
+            parsedCategories[type].forEach(c => map.set(String(c.id), c));
+            nextCategories[type] = Array.from(map.values());
           });
-          transactions = Array.from(existingMap.values());
         }
-
-        if (parsed && !Array.isArray(parsed) && parsed.categories && parsed.categories.income && parsed.categories.expense) {
-          categories = parsed.categories;
-          ensureDefaultCategories();
+        const parsedTargets = parsed && !Array.isArray(parsed) ? sanitizeImportedTargets(parsed.targets) : {};
+        const nextTargets = { ...targets, ...parsedTargets };
+        const parsedShifts = parsed && !Array.isArray(parsed) ? sanitizeImportedShifts(parsed.shifts) : null;
+        let nextShifts = shifts;
+        if (parsedShifts) {
+          const shiftMap = new Map(shifts.map(x => [String(x.id), x]));
+          parsedShifts.forEach(x => shiftMap.set(String(x.id), x));
+          nextShifts = Array.from(shiftMap.values());
         }
-        if (parsed && !Array.isArray(parsed) && parsed.targets) {
-          targets = { ...targets, ...parsed.targets };
-          safeSetStorage('driver_targets_v1', targets);
+        const importWrites = [['driver_ledger_v1', nextTransactions]];
+        if (parsedCategories) importWrites.push(['driver_categories_v1', nextCategories]);
+        if (Object.keys(parsedTargets).length) importWrites.push(['driver_targets_v1', nextTargets]);
+        if (parsedShifts) importWrites.push(['driver_shifts_v1', nextShifts]);
+        const importBefore = new Map(importWrites.map(([key]) => [key, safeGetRaw(key, null)]));
+        let writesOk = true;
+        for (const [key, value] of importWrites) {
+          if (!safeSetStorage(key, value)) { writesOk = false; break; }
         }
-        if (parsed && !Array.isArray(parsed) && Array.isArray(parsed.shifts)) {
-          autoBackupShifts('pre-import');
-          shifts = parsed.shifts;
-          safeSetStorage('driver_shifts_v1', shifts);
-          updateShiftBackupHint();
+        if (!writesOk) {
+          importBefore.forEach((raw, key) => {
+            try {
+              if (raw === null) localStorage.removeItem(key);
+              else localStorage.setItem(key, raw);
+            } catch (_) {}
+          });
+          uiAlert('匯入未完成：本機儲存失敗，已嘗試還原原有資料；請先釋出空間或匯出備份後重試。');
+          return;
         }
-
-        safeSetStorage('driver_ledger_v1', transactions);
+        if (parsedShifts) autoBackupShifts('pre-import');
+        transactions = nextTransactions;
+        categories = nextCategories;
+        targets = nextTargets;
+        shifts = nextShifts;
+        if (parsedCategories) ensureDefaultCategories();
+        if (parsedShifts) updateShiftBackupHint();
         requireFullPush();
         markLocalDirty();
         renderAll();
         saveDataToCloud();
-        uiAlert(`已成功匯入 ${cleanTxs.length} 筆紀錄！`);
+        uiToast(`已匯入 ${cleanTxs.length} 筆帳目；雲端同步進行中。`, 'ok');
       } catch (err) {
         uiAlert('JSON 解析失敗，請確認選擇的是運轉帳本匯出的備份檔。');
       }
@@ -6159,8 +6353,7 @@
     for (let i = 0; i < waits.length; i++) {
       await new Promise(resolve => setTimeout(resolve, waits[i]));
       try {
-        const checkUrl = `${API_URL}${API_URL.includes('?') ? '&' : '?'}action=load&verify=${Date.now()}`;
-        const checkRes = await fetch(checkUrl, { cache: 'no-store' });
+        const checkRes = await fetch(API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: 'load' }), cache: 'no-store' });
         if (!checkRes.ok) continue;
         const data = await checkRes.json();
         if (isVerifiedCloudState(data, payload)) return { verified: true, data };
@@ -6281,6 +6474,22 @@
     if ((Number(safeGetRaw('driver_targets_ts_v1', '0')) || 0) >= since) payload.targets = targets;
     return payload;
   }
+
+  function countPendingSyncItems() {
+    if (!pendingCloudPush) return 0;
+    try {
+      const payload = buildDeltaPayload();
+      let count = payload.transactions.length + payload.deletedIds.length + payload.shifts.length;
+      if (payload.categories) {
+        count += ['income', 'expense'].reduce((sum, type) => sum + (categories[type] || []).filter(c => (Number(c.updatedAt) || 0) >= lastPushTs).length, 0);
+      }
+      if (payload.targets) count += 1;
+      return Math.max(count, 1);
+    } catch (_) {
+      return 1;
+    }
+  }
+
   async function pushDeltaCore() {
     const snap = localUpdatedAt, startTs = Date.now();
     setSyncLabel('上傳中...');
@@ -6295,7 +6504,6 @@
         signal: ctl ? ctl.signal : undefined
       });
       const data = await res.json();
-      if (data && data.code === 'AUTH') { setSyncLabel('待補傳'); requestAccessKey(); return false; }
       if (!data || data.success !== true || data.ack !== true) throw new Error('ack 格式不符');
       const rev = Number(data.revision) || 0;
       lastPushTs = startTs; safeSetStorage('driver_last_push_ts_v1', String(startTs));
@@ -6371,15 +6579,14 @@
         if (await pushDeltaCore()) { completed = true; return; }
       }
       // 沒有待上傳：帶上版本號詢問，雲端沒變就只回一行（秒回）。
-      const gate = (!force && !pendingCloudPush && !needFullPush && lastSeenRev > 0) ? `&rev=${lastSeenRev}` : '';
+      const loadPayload = { action: 'load' };
+      if (!force && !pendingCloudPush && !needFullPush && lastSeenRev > 0) loadPayload.rev = lastSeenRev;
       // 已有本機資料的裝置，只向雲端讀近 13 個月；按「同步」鈕或新手機才完整讀取。
       const _d = new Date();
-      const winParam = (!force && lastSeenRev > 0 && transactions.length > 0) ? `&from=${formatDateYMD(new Date(_d.getFullYear(), _d.getMonth() - 13, 1))}` : '';
-      const loadUrl = `${API_URL}${API_URL.includes('?') ? '&' : '?'}action=load${gate}${winParam}&t=${Date.now()}`;
-      const res = await fetch(loadUrl, { cache: 'no-store' });
+      if (!force && lastSeenRev > 0 && transactions.length > 0) loadPayload.from = formatDateYMD(new Date(_d.getFullYear(), _d.getMonth() - 13, 1));
+      const res = await fetch(API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(loadPayload), cache: 'no-store' });
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       const data = await res.json();
-      if (data && data.code === 'AUTH') { setSyncLabel('待補傳'); requestAccessKey(); return; }
       if (data && data.success === true && data.notModified === true) {
         setSyncLabel('已同步');
         completed = true;
@@ -6485,7 +6692,6 @@
         syncProtocol: 2,
         transactions: normalizeList(transactions),
         deletedIds: Object.keys(deletedIds),
-        replaceAll: replaceAllOnNextPush,
         categories: categories,
         targets: targets,
         shifts: normalizeShifts(shifts)
@@ -6525,8 +6731,6 @@
         return false;
       }
 
-      replaceAllOnNextPush = false;
-      safeSetStorage('driver_replace_all_v1', '0');
       // 刪除墓碑留在本機與雲端，防止尚未連線的舊裝置重送已刪帳目。
       clearLocalDirty();
       markCleanSync(res.data.revision, pushStartTs);
@@ -6814,7 +7018,7 @@
       if (bestDay) {
         bestBox.innerHTML = `
           <div class="work-best-banner">
-            <span>🏆 單日最高時薪：${bestDay.dStr.slice(5)} (${wkNames[bestDay.monIdx]}) · 實收 $${bestDay.inc.toLocaleString()} / ${formatDuration(bestDay.ms)}</span>
+            <span>🏆 單日最高時薪：${safeHtml(bestDay.dStr.slice(5))} (${wkNames[bestDay.monIdx]}) · 實收 $${bestDay.inc.toLocaleString()} / ${formatDuration(bestDay.ms)}</span>
             <strong>$${bestDay.rate.toLocaleString()}/h</strong>
           </div>
         `;
@@ -6864,11 +7068,11 @@
   function openShiftModal() {
     cancelShiftEdit();
     renderShiftList();
-    document.getElementById('shiftModalBackdrop').classList.add('open');
+    setModalOpen('shiftModalBackdrop', true);
   }
 
   function closeShiftModal() {
-    document.getElementById('shiftModalBackdrop').classList.remove('open');
+    setModalOpen('shiftModalBackdrop', false);
     editingShiftId = null;
   }
 
@@ -6891,10 +7095,15 @@
             <div class="shift-item-time">${formatHM(s.start)} ～ ${endStr}${cross}</div>
             <div class="shift-item-sub">時長 ${dur}</div>
           </div>
-          <button class="ed" onclick="startShiftEdit(${s.id})">編輯</button>
-          <button class="del" onclick="deleteShift(${s.id})">刪除</button>
+          <button type="button" class="ed" data-shift-action="edit">編輯</button>
+          <button type="button" class="del" data-shift-action="delete">刪除</button>
         </div>`;
       }).join('');
+    listEl.querySelectorAll('.shift-item').forEach((item, index) => {
+      const shift = segs[index];
+      item.querySelector('[data-shift-action="edit"]')?.addEventListener('click', () => startShiftEdit(shift.id));
+      item.querySelector('[data-shift-action="delete"]')?.addEventListener('click', () => deleteShift(shift.id));
+    });
   }
 
   function startShiftEdit(id) {
