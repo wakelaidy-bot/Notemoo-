@@ -2609,8 +2609,8 @@
       .order-record-panel { padding: 11px; }
       .order-period-bar { gap: 5px; }
       .order-period-label { min-width: 76px; font-size: 11.5px; }
-      .order-period-stepper button { width: 29px; height: 30px; }
-      .order-mode-switch button { min-width: 32px; padding: 6px 7px; }
+      .order-period-stepper button { width: 40px; height: 40px; }
+      .order-mode-switch button { min-width: 40px; min-height: 40px; padding: 6px 9px; }
     }
 
 
@@ -2719,9 +2719,9 @@
     .day-count-heading, .day-count-filter-row { display:flex; align-items:center; justify-content:space-between; gap:8px; min-width:0; }
     .day-count-filter-row #dayOrderCountText { flex:0 0 auto; white-space:nowrap; font-size:11px; }
     .day-filter-group { display:flex; align-items:center; justify-content:flex-end; gap:3px; margin-left:auto; min-width:0; }
-    .day-filter-btn { min-height:24px; padding:3px 6px; border:1px solid var(--border); border-radius:999px; color:var(--text-muted); background:transparent; font:inherit; font-size:9.5px; font-weight:650; white-space:nowrap; cursor:pointer; transition:background .16s ease,color .16s ease,border-color .16s ease; }
+    .day-filter-btn { min-height:40px; padding:6px 10px; border:1px solid var(--border); border-radius:999px; color:var(--text-muted); background:transparent; font:inherit; font-size:10.5px; font-weight:700; white-space:nowrap; cursor:pointer; transition:background .16s ease,color .16s ease,border-color .16s ease; }
     .day-filter-btn b { margin-left:2px; color:inherit; font-size:9px; font-variant-numeric:tabular-nums; opacity:.75; }
-    .day-filter-btn.on { color:#D8F4FF; border-color:rgba(100,210,255,.33); background:rgba(100,210,255,.13); }
+    .day-filter-btn.on { color:var(--text); border-color:rgba(100,210,255,.72); background:rgba(100,210,255,.2); box-shadow:0 0 0 1px rgba(100,210,255,.1) inset; }
     .day-filter-empty { padding:13px 10px; border:1px dashed var(--border); border-radius:13px; color:var(--text-muted); text-align:center; font-size:12px; }
     .ops-panel-head { display:flex; align-items:center; justify-content:space-between; gap:8px; margin:0 0 12px; }
     .ops-panel-title { min-width:0; }
@@ -4691,9 +4691,9 @@
   }
 
   function renderSelectedDayView() {
-    const dayList = transactions
-      .filter(t => t.date === selectedDateStr)
-      .sort((a, b) => b.id - a.id);
+    const dayList = sortTransactionsNewestFirst(
+      transactions.filter(t => t.date === selectedDateStr)
+    );
 
     let dayInc = 0, dayExp = 0, dayDeduct = 0, dayTip = 0, dayOrderCount = 0;
     dayList.forEach(t => {
@@ -4790,9 +4790,9 @@
   }
 
   function copyDaySummary() {
-    const dayList = transactions
-      .filter(t => t.date === selectedDateStr)
-      .sort((a, b) => a.id - b.id);
+    const dayList = sortTransactionsNewestFirst(
+      transactions.filter(t => t.date === selectedDateStr)
+    );
 
     let dayInc = 0, dayExp = 0, dayDeduct = 0, dayTip = 0, dayOrderCount = 0;
     const itemLines = [];
@@ -5108,7 +5108,24 @@
 
   function createRecordId() {
     const uuid = typeof crypto !== 'undefined' && crypto.randomUUID ? crypto.randomUUID() : '';
-    return uuid ? `tx_${uuid}` : `tx_${Date.now()}_${Math.random().toString(36).slice(2, 10)}`;
+    const createdAt = Date.now();
+    return `tx_${createdAt}_${uuid || Math.random().toString(36).slice(2, 10)}`;
+  }
+
+  function transactionSortTimestamp(tx) {
+    const id = String(tx && tx.id != null ? tx.id : '');
+    const embeddedTime = id.match(/^tx_(\d{13})_/);
+    if (embeddedTime) return Number(embeddedTime[1]);
+    if (/^\d{13}$/.test(id)) return Number(id);
+    const updatedAt = Number(tx && tx.updatedAt);
+    return Number.isFinite(updatedAt) && updatedAt > 0 ? updatedAt : 0;
+  }
+
+  function sortTransactionsNewestFirst(items) {
+    return items
+      .map((tx, index) => ({ tx, index, timestamp: transactionSortTimestamp(tx) }))
+      .sort((a, b) => (b.timestamp - a.timestamp) || (b.index - a.index))
+      .map(item => item.tx);
   }
 
   function getCategoryColor(type, catId, idx=0) {
