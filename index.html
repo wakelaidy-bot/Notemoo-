@@ -3147,8 +3147,19 @@
 
     /* 日明細：篩選鈕在左、複製摘要在右，同一排 */
     .day-count-heading { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-width: 0; }
-    .day-count-heading .day-filter-group { margin-left: 0; justify-content: flex-start; flex: 1 1 auto; }
+    .day-count-heading .day-filter-group { margin-left: auto; justify-content: flex-end; flex: 0 1 auto; }
     .day-count-heading .mini-copy-btn { flex: none; }
+    /* 選取日期標籤（左）：今天顯示「今天」，其他日期顯示月日＋星期 */
+    .day-date-label { display:flex; flex-direction:column; justify-content:center; gap:1px; min-width:0; flex:0 0 auto; line-height:1.15; }
+    .day-date-label .ddl-main { display:flex; align-items:center; gap:6px; font-size:17px; font-weight:800; letter-spacing:.2px; color:var(--text); white-space:nowrap; }
+    .day-date-label .ddl-sub { font-size:10.5px; font-weight:600; color:var(--text-muted); white-space:nowrap; font-variant-numeric:tabular-nums; }
+    .day-date-label .ddl-dot { width:7px; height:7px; border-radius:50%; background:var(--accent); box-shadow:0 0 0 3px rgba(10,132,255,.18); flex:none; }
+    .day-date-label.is-today .ddl-main { color:var(--accent); }
+    @media (max-width:380px) {
+      .day-count-heading { gap:5px; }
+      .day-date-label .ddl-main { font-size:15px; }
+      .day-date-label .ddl-sub { font-size:9.5px; }
+    }
 
     /* 設定分頁 */
     #settingsView .set-card { background: var(--card); border: .5px solid var(--border); border-radius: var(--radius-lg); margin-bottom: 12px; overflow: hidden; box-shadow: var(--card-shadow); }
@@ -3210,6 +3221,7 @@
     <div class="day-summary-bar">
       <div class="day-count-meta">
         <div class="day-count-heading">
+          <div class="day-date-label" id="daySelectedLabel" aria-live="polite"></div>
           <div class="day-filter-group" id="dayTransactionFilters" role="group" aria-label="帳目類型篩選"></div>
           <button type="button" class="mini-copy-btn header-btn btn-sm" id="copyDaySummaryBtn" onclick="copyDaySummary()">複製摘要</button>
         </div>
@@ -4782,6 +4794,21 @@
     }
   }
 
+  function updateDaySelectedLabel() {
+    const el = document.getElementById('daySelectedLabel');
+    if (!el) return;
+    const d = parseDateYMD(selectedDateStr);
+    const isToday = selectedDateStr === formatDateYMD(new Date());
+    const week = ['日', '一', '二', '三', '四', '五', '六'][d.getDay()];
+    const mmdd = `${d.getMonth() + 1}/${d.getDate()}`;
+    const sameYear = d.getFullYear() === new Date().getFullYear();
+    const sub = `${sameYear ? '' : d.getFullYear() + '/'}${mmdd} 週${week}`;
+    el.classList.toggle('is-today', isToday);
+    el.innerHTML = isToday
+      ? `<span class="ddl-main"><i class="ddl-dot"></i>今天</span><span class="ddl-sub">${sub}</span>`
+      : `<span class="ddl-main">${d.getMonth() + 1}月${d.getDate()}日</span><span class="ddl-sub">${sameYear ? '' : d.getFullYear() + '年 '}週${week}</span>`;
+  }
+
   function setDayTransactionFilter(filter) {
     dayTransactionFilter = ['all', 'income', 'expense'].includes(filter) ? filter : 'all';
     closeSwipes();
@@ -4820,6 +4847,7 @@
       income: dayList.filter(t => t.type === 'income').length,
       expense: dayList.filter(t => t.type !== 'income').length
     };
+    updateDaySelectedLabel();
     const filtersEl = document.getElementById('dayTransactionFilters');
     if (filtersEl) filtersEl.innerHTML = `
       <button type="button" class="day-filter-btn${dayTransactionFilter === 'all' ? ' on' : ''}" aria-pressed="${dayTransactionFilter === 'all'}" onclick="setDayTransactionFilter('all')">全部 <b>${counts.all}</b></button>
