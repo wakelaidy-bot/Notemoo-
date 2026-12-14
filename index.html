@@ -3101,7 +3101,6 @@
     .header-title { display: none; font-size: 18px; font-weight: 700; letter-spacing: .5px; }
     body[data-tab="settings"] .header-title { display: block; }
     body[data-tab="settings"] .month-selector { display: none; }
-    .header-actions { gap: 0; }
     .sync-wrap { position: relative; display: inline-flex; }
     .header-actions .sync-btn { min-width: 42px; width: 42px; height: 42px; min-height: 42px; padding: 0; border-radius: 50%; }
     .header-actions .sync-btn .sync-btn-txt { display: none; }
@@ -3120,10 +3119,36 @@
     .sync-wrap .sync-status[data-state="warn"] { background: #FF9F0A; }
 
     /* 底部分頁列：三個分頁 + 記一筆 */
-    .tabbar .segment-control { grid-template-columns: repeat(3, 1fr); max-width: none; }
-    .tabbar .seg-indicator { width: calc((100% - 6px) / 3); }
-    .segment-control.on-settings .seg-indicator { transform: translateX(200%); }
-    .tabbar .fab { flex: 0 0 112px; padding: 0 10px; }
+    .tabbar .segment-control { grid-template-columns: repeat(2, 1fr); flex: 0 0 168px; max-width: 168px; }
+    .tabbar .seg-indicator { width: calc((100% - 6px) / 2); }
+    .segment-control.on-settings .seg-indicator { opacity: 0; }
+    .seg-indicator { transition: transform .32s var(--ease), opacity .2s; }
+
+    /* 記一筆：加寬、漸層、柔光、圓形加號 */
+    .tabbar .fab {
+      position: relative; overflow: hidden; flex: 1 1 auto; min-width: 0; height: 50px;
+      padding: 0 16px; gap: 10px; justify-content: center; border-radius: 20px;
+      background: linear-gradient(135deg, #3FA2FF 0%, #0A84FF 48%, #5E5CE6 100%);
+      box-shadow: 0 8px 22px rgba(10, 132, 255, .45), 0 2px 6px rgba(94, 92, 230, .35),
+                  inset 0 1px 0 rgba(255, 255, 255, .38), inset 0 -2px 0 rgba(0, 0, 0, .12);
+      font-size: 17px; font-weight: 800; letter-spacing: 3px; text-shadow: 0 1px 2px rgba(0, 0, 0, .25);
+    }
+    .tabbar .fab::after { content: ''; position: absolute; inset: 0; pointer-events: none;
+      background: linear-gradient(180deg, rgba(255, 255, 255, .20) 0%, rgba(255, 255, 255, 0) 55%); }
+    .tabbar .fab .fab-plus { width: 26px; height: 26px; border-radius: 50%; flex: none;
+      display: inline-flex; align-items: center; justify-content: center;
+      background: rgba(255, 255, 255, .24); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .28); }
+    .tabbar .fab:active { transform: scale(.97); filter: brightness(.95); }
+
+    /* 標頭：齒輪與同步並排 */
+    .header-actions { gap: 8px; }
+    .header-actions .settings-btn { width: 42px; height: 42px; min-width: 42px; min-height: 42px; padding: 0; border-radius: 50%; }
+    .header-actions .settings-btn.active { color: var(--accent); border-color: var(--accent); background: rgba(10, 132, 255, .16); }
+
+    /* 日明細：篩選鈕在左、複製摘要在右，同一排 */
+    .day-count-heading { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-width: 0; }
+    .day-count-heading .day-filter-group { margin-left: 0; justify-content: flex-start; flex: 1 1 auto; }
+    .day-count-heading .mini-copy-btn { flex: none; }
 
     /* 設定分頁 */
     #settingsView .set-card { background: var(--card); border: .5px solid var(--border); border-radius: var(--radius-lg); margin-bottom: 12px; overflow: hidden; box-shadow: var(--card-shadow); }
@@ -3154,6 +3179,9 @@
   </div>
   <div class="header-title" id="headerTitle">設定</div>
   <div class="header-actions">
+    <button type="button" class="header-btn settings-btn" id="settingsBtn" onclick="toggleSettings()" aria-label="設定" title="設定">
+      <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-2 2 2 2 0 01-2-2v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83 0 2 2 0 010-2.83l.06-.06a1.65 1.65 0 00.33-1.82 1.65 1.65 0 00-1.51-1H3a2 2 0 01-2-2 2 2 0 012-2h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 010-2.83 2 2 0 012.83 0l.06.06a1.65 1.65 0 001.82.33H9a1.65 1.65 0 001-1.51V3a2 2 0 012-2 2 2 0 012 2v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 0 2 2 0 010 2.83l-.06.06a1.65 1.65 0 00-.33 1.82V9a1.65 1.65 0 001.51 1H21a2 2 0 012 2 2 2 0 01-2 2h-.09a1.65 1.65 0 00-1.51 1z"/></svg>
+    </button>
     <span class="sync-wrap">
       <button class="header-btn sync-btn" id="syncBtn" onclick="syncWithCloud(true)" aria-label="立即同步"><span class="sync-btn-txt">同步</span></button>
       <span class="sync-status" id="syncStatus" role="status" aria-live="polite"></span>
@@ -3182,12 +3210,8 @@
     <div class="day-summary-bar">
       <div class="day-count-meta">
         <div class="day-count-heading">
-          <span id="daySelectedDateLabel">明細日期：--</span>
-          <button type="button" class="mini-copy-btn header-btn btn-sm" id="copyDaySummaryBtn" onclick="copyDaySummary()">複製摘要</button>
-        </div>
-        <div class="day-count-filter-row">
-          <span id="dayOrderCountText">收入筆數：0 筆</span>
           <div class="day-filter-group" id="dayTransactionFilters" role="group" aria-label="帳目類型篩選"></div>
+          <button type="button" class="mini-copy-btn header-btn btn-sm" id="copyDaySummaryBtn" onclick="copyDaySummary()">複製摘要</button>
         </div>
       </div>
       <div class="shift-card" id="shiftCard">
@@ -3480,9 +3504,8 @@
       <span class="seg-indicator"></span>
       <button class="segment-btn active" id="tabCalendar" onclick="switchTab('calendar')"><span class="seg-ico">📅</span><span>日曆</span></button>
       <button class="segment-btn" id="tabChart" onclick="switchTab('chart')"><span class="seg-ico">📊</span><span>分析</span></button>
-      <button class="segment-btn" id="tabSettings" onclick="switchTab('settings')"><span class="seg-ico">⚙️</span><span>設定</span></button>
     </div>
-    <button class="fab" onclick="openModal()" aria-label="記一筆"><span class="fab-plus">＋</span><span class="fab-txt">記一筆</span></button>
+    <button class="fab" onclick="openModal()" aria-label="記一筆"><span class="fab-plus"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></span><span class="fab-txt">記一筆</span></button>
   </div>
 </nav>
 
@@ -4783,8 +4806,6 @@
       }
     });
     const dayAvgPrice = dayOrderCount > 0 ? Math.round(dayInc / dayOrderCount) : 0;
-    document.getElementById('daySelectedDateLabel').textContent = `明細日期：${selectedDateStr}`;
-    document.getElementById('dayOrderCountText').textContent = `收入筆數：${dayOrderCount} 筆`;
     animNum(document.getElementById('dayTotalIncome'), dayInc, kpiMoney, true);
     animNum(document.getElementById('dayTotalDeduction'), dayDeduct, kpiMoney, true);
     animNum(document.getElementById('dayAvgPrice'), dayAvgPrice, kpiMoney, true);
@@ -5371,6 +5392,12 @@
     loadChartJs().then(() => { if (isChartTabVisible()) renderAnalysisPane(); }).catch(() => {});
   }
 
+  let lastMainTab = 'calendar';
+  // 右上角齒輪：開啟設定；在設定頁再按一次就回到剛才的分頁。
+  function toggleSettings() {
+    switchTab(document.body.dataset.tab === 'settings' ? lastMainTab : 'settings');
+  }
+
   function switchTab(tab) {
     if (tab !== 'chart' && tab !== 'settings') tab = 'calendar';
     const views = { calendar: 'calendarView', chart: 'chartView', settings: 'settingsView' };
@@ -5384,12 +5411,15 @@
     target.classList.add('fade-in');
     document.getElementById('tabCalendar').classList.toggle('active', tab === 'calendar');
     document.getElementById('tabChart').classList.toggle('active', tab === 'chart');
-    document.getElementById('tabSettings').classList.toggle('active', tab === 'settings');
+    if (tab !== 'settings') lastMainTab = tab;
     const seg = document.getElementById('segmentControl');
     if (seg) {
-      seg.classList.toggle('on-chart', tab === 'chart');
+      // 設定頁時，滑動指示器保留在原位但隱藏，兩個分頁都不亮。
+      seg.classList.toggle('on-chart', lastMainTab === 'chart');
       seg.classList.toggle('on-settings', tab === 'settings');
     }
+    const sb = document.getElementById('settingsBtn');
+    if (sb) { sb.classList.toggle('active', tab === 'settings'); sb.setAttribute('aria-pressed', String(tab === 'settings')); }
     document.body.dataset.tab = tab;
     if (tab === 'chart') {
       renderAnalysisPane();
