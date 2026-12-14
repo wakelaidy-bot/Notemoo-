@@ -1,12 +1,12 @@
 // 運轉帳本離線快取；API 請求不經過 Service Worker。
-const CACHE = 'driver-ledger-cache-v3';
+const CACHE = 'driver-ledger-cache-v4';
 const CACHE_PREFIX = 'driver-ledger-cache-';
 const LEGACY_CACHE = 'ledger-v1';
 
 self.addEventListener('install', event => {
   event.waitUntil(
     caches.open(CACHE)
-      .then(cache => cache.addAll(['./', './index.html']))
+      .then(cache => cache.addAll(['./', './index.html', './chart.min.js']))
       .then(() => self.skipWaiting())
   );
 });
