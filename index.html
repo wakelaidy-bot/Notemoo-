@@ -261,7 +261,8 @@
       position: fixed;
       left: 0;
       right: 0;
-      bottom: 0;
+      bottom: var(--tabbar-vv-offset, 0px);
+      transform: translate3d(0, 0, 0);
       z-index: 25;
       padding: 8px 14px calc(10px + env(safe-area-inset-bottom));
       display: flex;
@@ -5364,7 +5365,14 @@
   (function () {
     const vv = window.visualViewport;
     if (!vv) return;
+    const getViewportGap = () => window.innerHeight - vv.height - vv.offsetTop;
+    let baseViewportGap = getViewportGap();
+    function syncTabbarToVisualViewport() {
+      const offset = getViewportGap() - baseViewportGap;
+      document.documentElement.style.setProperty('--tabbar-vv-offset', offset + 'px');
+    }
     function syncSheetToKeyboard() {
+      syncTabbarToVisualViewport();
       try {
         document.querySelectorAll('.modal-backdrop').forEach(b => {
           b.style.top = ''; b.style.bottom = ''; b.style.height = '';
@@ -5382,8 +5390,16 @@
         }
       } catch (_) {}
     }
+    syncTabbarToVisualViewport();
     vv.addEventListener('resize', syncSheetToKeyboard);
     vv.addEventListener('scroll', syncSheetToKeyboard);
+    window.addEventListener('resize', syncTabbarToVisualViewport);
+    window.addEventListener('orientationchange', () => {
+      requestAnimationFrame(() => {
+        baseViewportGap = getViewportGap();
+        syncTabbarToVisualViewport();
+      });
+    });
   }());
 
   /* 數字鍵盤沒有「完成」鍵：點彈窗的空白處就收起鍵盤 */
