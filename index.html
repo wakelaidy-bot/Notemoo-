@@ -86,6 +86,7 @@
 
     body {
       margin: 0;
+      min-height: 100vh;
       background-color: var(--bg);
       color: var(--text);
       padding-top: env(safe-area-inset-top);
@@ -261,8 +262,8 @@
       position: fixed;
       left: 0;
       right: 0;
+      top: auto;
       bottom: 0;
-      transform: translate3d(0, 0, 0);
       z-index: 25;
       padding: 8px 14px calc(10px + env(safe-area-inset-bottom));
       display: flex;
@@ -5364,16 +5365,8 @@
   /* 鍵盤彈出時，把彈窗限制在「可視區」內，儲存鈕不會被 iOS 鍵盤蓋住 */
   (function () {
     const vv = window.visualViewport;
-    function syncTabbarToVisualViewport() {
-      const tabbar = document.querySelector('.tabbar');
-      if (!tabbar) return;
-      const viewportBottom = vv ? vv.offsetTop + vv.height : window.innerHeight;
-      const top = Math.max(0, viewportBottom - tabbar.getBoundingClientRect().height);
-      tabbar.style.top = top + 'px';
-      tabbar.style.bottom = 'auto';
-    }
+    if (!vv) return;
     function syncSheetToKeyboard() {
-      if (!vv) return;
       try {
         document.querySelectorAll('.modal-backdrop').forEach(b => {
           b.style.top = ''; b.style.bottom = ''; b.style.height = '';
@@ -5391,18 +5384,8 @@
         }
       } catch (_) {}
     }
-    syncTabbarToVisualViewport();
-    window.addEventListener('resize', syncTabbarToVisualViewport);
-    window.addEventListener('orientationchange', syncTabbarToVisualViewport);
-    if (vv) {
-      vv.addEventListener('resize', syncTabbarToVisualViewport);
-      vv.addEventListener('scroll', syncTabbarToVisualViewport);
-      vv.addEventListener('resize', syncSheetToKeyboard);
-      vv.addEventListener('scroll', syncSheetToKeyboard);
-    }
-    if ('ResizeObserver' in window) {
-      new ResizeObserver(syncTabbarToVisualViewport).observe(document.querySelector('.tabbar'));
-    }
+    vv.addEventListener('resize', syncSheetToKeyboard);
+    vv.addEventListener('scroll', syncSheetToKeyboard);
   }());
 
   /* 數字鍵盤沒有「完成」鍵：點彈窗的空白處就收起鍵盤 */
