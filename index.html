@@ -3151,6 +3151,36 @@
     .day-count-heading .mini-copy-btn { flex: none; }
     /* 選取日期標籤（左）：今天顯示「今天」，其他日期顯示月日＋星期 */
     .cat-action.default-pick.is-default { color:#FFD60A; border-color:rgba(255,214,10,.55); background:rgba(255,214,10,.14); }
+    /* ===== 記一筆：回金方式區（置頂）、其他回金、金額區 ===== */
+    #txBottomSheet .calc-mode-box { padding: 8px 8px 7px; border-radius: 16px; margin-bottom: 8px; }
+    #txBottomSheet .calc-mode-box .sheet-section-label { margin: 0 2px 5px; }
+    #txBottomSheet .calc-options { gap: 4px; padding: 3px; margin-bottom: 7px; background: var(--card); border: 1px solid var(--border); border-radius: 13px; }
+    #txBottomSheet .calc-btn { min-height: 40px; border: 0; background: transparent; color: var(--text-muted); font-size: 13.5px; font-weight: 700; border-radius: 10px; }
+    #txBottomSheet .calc-btn.selected { color: #fff; }
+    #txBottomSheet .fixed-return-row { margin-bottom: 0; }
+    #txBottomSheet .fixed-return-adjust > span { color: var(--text-muted); font-weight: 600; white-space: nowrap; }
+    #txBottomSheet .fixed-return-adjust select { font-size: 14px; font-weight: 800; }
+    #txBottomSheet .other-return-box input { width: 64px; min-height: 30px; padding: 3px 8px; border: 1px solid var(--border); border-radius: 8px; background: var(--card-elevated); color: var(--text); font: inherit; font-size: 15px; font-weight: 800; text-align: right; font-variant-numeric: tabular-nums; outline: none; }
+    #txBottomSheet .other-return-box input:focus { border-color: var(--tx-accent); box-shadow: 0 0 0 3px var(--tx-glow); }
+    .other-return-chips { display: flex; align-items: center; gap: 5px; margin-top: 6px; flex-wrap: wrap; }
+    .other-return-chips button { min-width: 44px; min-height: 30px; padding: 0 10px; border: 1px solid var(--border); border-radius: 999px; background: var(--card); color: var(--text); font: inherit; font-size: 12.5px; font-weight: 800; font-variant-numeric: tabular-nums; }
+    .other-return-chips button:active { background: var(--tx-grad); color: #fff; border-color: transparent; }
+    .other-return-chips small { flex: 1 1 100%; color: var(--text-muted); font-size: 10.5px; line-height: 1.3; }
+    #txBottomSheet .amount-input-box { margin-top: 0; }
+    #txBottomSheet .quick-amt-btn { min-height: 42px; font-weight: 800; font-variant-numeric: tabular-nums; }
+    #txBottomSheet .quick-amount-bar { margin-bottom: 10px; }
+
+    /* ===== 分類管理：操作列縮成單排小按鈕 ===== */
+    .manage-cat-actions { display: flex; align-items: center; gap: 5px; padding-top: 6px; }
+    .manage-cat-actions .cat-action { min-height: 28px; height: 28px; padding: 0 8px; gap: 3px; border-radius: 8px; font-size: 11px; white-space: nowrap; flex: none; }
+    .manage-cat-actions .cat-action > span { font-size: 11px; line-height: 1; }
+    .manage-cat-actions .cat-order-actions { margin-left: auto; gap: 4px; }
+    .manage-cat-actions .cat-order-actions button { width: 28px; height: 28px; border-radius: 8px; font-size: 13px; }
+    @media (max-width:380px) {
+      .manage-cat-actions { gap: 4px; }
+      .manage-cat-actions .cat-action { padding: 0 6px; font-size: 10.5px; }
+      .manage-cat-actions .cat-order-actions button { width: 26px; }
+    }
     .sheet-section-label { margin:2px 2px 5px; font-size:11px; font-weight:700; color:var(--text-muted); letter-spacing:.3px; }
     .day-date-label { display:flex; flex-direction:column; justify-content:center; gap:1px; min-width:0; flex:0 0 auto; line-height:1.15; }
     .day-date-label .ddl-main { display:flex; align-items:center; gap:6px; font-size:17px; font-weight:800; letter-spacing:.2px; color:var(--text); white-space:nowrap; }
@@ -3538,6 +3568,52 @@
       </div>
     </div>
 
+    <div class="calc-mode-box" id="calcModeBox">
+      <div class="sheet-section-label">回金方式</div>
+      <div class="calc-options">
+        <button type="button" class="calc-btn selected" id="calcOpt1" onclick="setCalcModeByUser('opt1')">固定回金</button>
+        <button type="button" class="calc-btn" id="calcOpt2" onclick="setCalcModeByUser('opt2')">固定＋百回</button>
+        <button type="button" class="calc-btn" id="calcOpt3" onclick="setCalcModeByUser('opt3')">其他</button>
+      </div>
+
+      <div class="fixed-return-row" id="returnParamRow">
+        <div class="fixed-return-adjust" id="fixedReturnBox">
+          <span>固定回金</span>
+          <select id="inputFixedReturn" aria-label="固定回金" onchange="updateCalcPreview()">
+            <option value="0">$0</option>
+            <option value="10">$10</option>
+            <option value="20" selected>$20</option>
+            <option value="30">$30</option>
+            <option value="40">$40</option>
+            <option value="50">$50</option>
+            <option value="60">$60</option>
+            <option value="70">$70</option>
+            <option value="80">$80</option>
+            <option value="90">$90</option>
+            <option value="100">$100</option>
+          </select>
+        </div>
+        <div class="fixed-return-adjust other-return-box" id="otherReturnBox" style="display:none;">
+          <span>其他回金 $</span>
+          <input type="text" id="inputOtherReturn" aria-label="其他回金金額" inputmode="numeric" pattern="[0-9]*" autocomplete="off" placeholder="0" oninput="if(/[^0-9]/.test(this.value))this.value=this.value.replace(/[^0-9]/g,'');updateCalcPreview()" />
+        </div>
+        <div class="fixed-return-adjust">
+          <span>小費</span>
+          <select id="inputTipFee" aria-label="小費" onchange="updateCalcPreview()"></select>
+        </div>
+      </div>
+      <div class="other-return-chips" id="otherReturnChips" style="display:none;" role="group" aria-label="其他回金快選">
+        <button type="button" onclick="setOtherReturn(0)">0</button>
+        <button type="button" onclick="setOtherReturn(20)">20</button>
+        <button type="button" onclick="setOtherReturn(50)">50</button>
+        <button type="button" onclick="setOtherReturn(100)">100</button>
+        <small>儲存時會自動另記一筆「其他回金」支出</small>
+      </div>
+      <div class="calc-preview">
+        <span id="calcFormulaText">公式：(總金額 - 固定回金) + 小費</span>
+      </div>
+    </div>
+
     <div class="amount-input-box">
       <span>$</span>
       <input type="text" id="inputAmount" aria-label="總金額" inputmode="numeric" pattern="[0-9]*" enterkeyhint="done" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="總金額" oninput="if(/[^0-9]/.test(this.value))this.value=this.value.replace(/[^0-9]/g,'');updateCalcPreview()" onkeydown="handleAmountKeydown(event)" />
@@ -3560,40 +3636,6 @@
       <div class="quick-amount-extras" role="group" aria-label="其他金額操作">
         <button type="button" class="quick-amt-btn undo" id="undoQuickAmtBtn" onclick="undoQuickAmount(this)">退回</button>
         <button type="button" class="quick-amt-btn clear" onclick="clearAmount(this)">清除</button>
-      </div>
-    </div>
-
-    <div class="calc-mode-box" id="calcModeBox">
-      <div class="fixed-return-row">
-        <div class="fixed-return-adjust">
-          <span>固定回金：</span>
-          <select id="inputFixedReturn" aria-label="固定回金" onchange="updateCalcPreview()">
-            <option value="0">$0</option>
-            <option value="10">$10</option>
-            <option value="20" selected>$20</option>
-            <option value="30">$30</option>
-            <option value="40">$40</option>
-            <option value="50">$50</option>
-            <option value="60">$60</option>
-            <option value="70">$70</option>
-            <option value="80">$80</option>
-            <option value="90">$90</option>
-            <option value="100">$100</option>
-          </select>
-        </div>
-        <div class="fixed-return-adjust">
-          <span>小費：</span>
-          <select id="inputTipFee" aria-label="小費" onchange="updateCalcPreview()"></select>
-        </div>
-      </div>
-
-      <div class="calc-options">
-        <button type="button" class="calc-btn selected" id="calcOpt1" onclick="setCalcModeByUser('opt1')">1.固定回金</button>
-        <button type="button" class="calc-btn" id="calcOpt2" onclick="setCalcModeByUser('opt2')">2.固定+百回</button>
-        <button type="button" class="calc-btn" id="calcOpt3" onclick="setCalcModeByUser('opt3')">3.其他</button>
-      </div>
-      <div class="calc-preview">
-        <span id="calcFormulaText">公式：(總金額 - 固定回金) + 小費</span>
       </div>
     </div>
 
@@ -5651,6 +5693,7 @@
     editingTxId = null;
     quickAmountHistory = [];
     calcModeTouched = false;
+    { const o = document.getElementById('inputOtherReturn'); if (o) o.value = ''; }
     updateUndoQuickBtnState();
     document.getElementById('submitTxBtn').textContent = '儲存紀錄';
     document.getElementById('inputAmount').value = '';
@@ -5793,6 +5836,31 @@
     ['opt1', 'opt2', 'opt3'].forEach((m, idx) => {
       document.getElementById(`calcOpt${idx + 1}`).className = `calc-btn ${mode === m ? 'selected' : ''}`;
     });
+    syncReturnInputs();
+    updateCalcPreview();
+  }
+
+  // 「其他」回金：只在新增收入時出現，輸入金額後儲存會自動另記一筆「其他回金」支出
+  function syncReturnInputs() {
+    const isOther = currentCalcMode === 'opt3';
+    const canOther = isOther && !editingTxId;
+    const fixedBox = document.getElementById('fixedReturnBox');
+    const otherBox = document.getElementById('otherReturnBox');
+    const chips = document.getElementById('otherReturnChips');
+    if (fixedBox) fixedBox.style.display = isOther ? 'none' : '';
+    if (otherBox) otherBox.style.display = canOther ? '' : 'none';
+    if (chips) chips.style.display = canOther ? '' : 'none';
+  }
+
+  function getOtherReturnValue() {
+    if (currentTxType !== 'income' || currentCalcMode !== 'opt3' || editingTxId) return 0;
+    const el = document.getElementById('inputOtherReturn');
+    return Math.max(0, parseInt(el && el.value, 10) || 0);
+  }
+
+  function setOtherReturn(v) {
+    const el = document.getElementById('inputOtherReturn');
+    if (el) el.value = v ? String(v) : '';
     updateCalcPreview();
   }
 
@@ -5846,13 +5914,19 @@
       const totalReturn = Math.min(raw, Math.max(0, fixedFee) + hundredReturn);
       formulaEl.textContent = `固定$${fixedFee} + 百回$${hundredReturn} = 回金$${totalReturn}`;
     } else {
-      formulaEl.textContent = `公式：全額實拿 + 小費$${tipFee}`;
+      const otherRet = getOtherReturnValue();
+      formulaEl.textContent = otherRet > 0
+        ? `全額 + 小費$${tipFee} − 其他回金$${otherRet}（另記支出）`
+        : `公式：全額實拿 + 小費$${tipFee}`;
     }
 
     const { finalAmount, deduction } = calculateIncomeValues(raw, currentCalcMode, fixedFee, tipFee);
-    resultEl.textContent = `$${finalAmount.toLocaleString()}`;
+    const otherReturn = getOtherReturnValue();
+    const shownAmount = Math.max(0, finalAmount - otherReturn);
+    resultEl.textContent = `$${shownAmount.toLocaleString()}`;
     const retEl = document.getElementById('calcReturnText');
-    if (retEl) retEl.textContent = deduction > 0 ? `實拿・回金$${deduction.toLocaleString()}` : '實拿';
+    const shownReturn = deduction + otherReturn;
+    if (retEl) retEl.textContent = shownReturn > 0 ? `實拿・回金$${shownReturn.toLocaleString()}` : '實拿';
   }
 
   function saveTransaction() {
@@ -5889,6 +5963,12 @@
       }
     }
 
+    const otherReturnAmount = getOtherReturnValue();
+    if (otherReturnAmount > 0 && otherReturnAmount > rawAmount + tipFeeToSave) {
+      uiAlert('其他回金不能大於總金額。');
+      return;
+    }
+
     if (editingTxId !== null) {
       const idx = nextTransactions.findIndex(t => t.id != null && String(t.id) === String(editingTxId));
       if (idx !== -1) {
@@ -5922,6 +6002,23 @@
         note: finalNote,
         updatedAt: Date.now()
       });
+      if (otherReturnAmount > 0) {
+        const incomeCatName = (findCategoryInfo('income', selectedCategory) || {}).name || '收入';
+        nextTransactions.push({
+          id: createRecordId(),
+          type: 'expense',
+          category: 'other_deduct_fee',
+          amount: otherReturnAmount,
+          rawAmount: otherReturnAmount,
+          deduction: 0,
+          tipFee: 0,
+          calcMode: null,
+          fixedReturn: 0,
+          date: date,
+          note: `其他回金（${incomeCatName} 原$${rawAmount}）`,
+          updatedAt: Date.now() + 1
+        });
+      }
     }
 
     lastSavedType = currentTxType;
