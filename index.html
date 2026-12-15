@@ -3150,6 +3150,8 @@
     .day-count-heading .day-filter-group { margin-left: auto; justify-content: flex-end; flex: 0 1 auto; }
     .day-count-heading .mini-copy-btn { flex: none; }
     /* 選取日期標籤（左）：今天顯示「今天」，其他日期顯示月日＋星期 */
+    .cat-action.default-pick.is-default { color:#FFD60A; border-color:rgba(255,214,10,.55); background:rgba(255,214,10,.14); }
+    .sheet-section-label { margin:2px 2px 5px; font-size:11px; font-weight:700; color:var(--text-muted); letter-spacing:.3px; }
     .day-date-label { display:flex; flex-direction:column; justify-content:center; gap:1px; min-width:0; flex:0 0 auto; line-height:1.15; }
     .day-date-label .ddl-main { display:flex; align-items:center; gap:6px; font-size:17px; font-weight:800; letter-spacing:.2px; color:var(--text); white-space:nowrap; }
     .day-date-label .ddl-sub { font-size:10.5px; font-weight:600; color:var(--text-muted); white-space:nowrap; font-variant-numeric:tabular-nums; }
@@ -3536,8 +3538,6 @@
       </div>
     </div>
 
-    <div class="cat-grid" id="categoryGrid"></div>
-
     <div class="amount-input-box">
       <span>$</span>
       <input type="text" id="inputAmount" aria-label="總金額" inputmode="numeric" pattern="[0-9]*" enterkeyhint="done" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="總金額" oninput="if(/[^0-9]/.test(this.value))this.value=this.value.replace(/[^0-9]/g,'');updateCalcPreview()" onkeydown="handleAmountKeydown(event)" />
@@ -3588,14 +3588,17 @@
       </div>
 
       <div class="calc-options">
-        <button type="button" class="calc-btn selected" id="calcOpt1" onclick="setCalcMode('opt1')">1.固定回金</button>
-        <button type="button" class="calc-btn" id="calcOpt2" onclick="setCalcMode('opt2')">2.固定+百回</button>
-        <button type="button" class="calc-btn" id="calcOpt3" onclick="setCalcMode('opt3')">3.其他</button>
+        <button type="button" class="calc-btn selected" id="calcOpt1" onclick="setCalcModeByUser('opt1')">1.固定回金</button>
+        <button type="button" class="calc-btn" id="calcOpt2" onclick="setCalcModeByUser('opt2')">2.固定+百回</button>
+        <button type="button" class="calc-btn" id="calcOpt3" onclick="setCalcModeByUser('opt3')">3.其他</button>
       </div>
       <div class="calc-preview">
         <span id="calcFormulaText">公式：(總金額 - 固定回金) + 小費</span>
       </div>
     </div>
+
+    <div class="sheet-section-label" id="catSectionLabel">分類</div>
+    <div class="cat-grid" id="categoryGrid"></div>
 
     <div class="meta-inputs">
       <input type="date" id="inputDate" aria-label="帳目日期" />
@@ -3924,6 +3927,29 @@
 
   const FIXED_RETURN_OPTIONS = [0, 10, 20, 30, 40, 50, 60, 70, 80, 90, 100];
 
+  // 記一筆的「預設分類」：收入、支出各一個，存在這支手機上；未設定則沿用上次使用的分類。
+  let defaultCats = safeGetStorage('driver_default_cat_v1', {});
+  function getDefaultCategoryId(type) {
+    const id = defaultCats && defaultCats[type];
+    if (!id) return '';
+    const ok = (categories[type] || []).some(c => String(c.id) === String(id) && !c.archived && !isAutoCalculatedCategory(type, c));
+    return ok ? id : '';
+  }
+  function setDefaultCategory(idx) {
+    const cat = (categories[manageCatType] || [])[idx];
+    if (!cat || cat.archived) return;
+    if (!defaultCats || typeof defaultCats !== 'object') defaultCats = {};
+    if (defaultCats[manageCatType] === cat.id) {
+      delete defaultCats[manageCatType];
+      uiToast('已取消預設，之後記一筆會沿用上次分類', 'ok');
+    } else {
+      defaultCats[manageCatType] = cat.id;
+      uiToast(`記一筆預設分類：${cat.name}`, 'ok');
+    }
+    safeSetStorage('driver_default_cat_v1', defaultCats);
+    renderManageCatList();
+  }
+
   let categories = safeGetStorage('driver_categories_v1', DEFAULT_CATEGORIES);
   let transactions = safeGetStorage('driver_ledger_v1', []);
   let targets = safeGetStorage('driver_targets_v1', { month: 60000, year: 800000 });
@@ -3947,6 +3973,7 @@
   let lastSavedDate = null;
   let quickAmountHistory = [];
   let currentCalcMode = 'opt1';
+  let calcModeTouched = false; // 本次記一筆已手動選過回金方式 → 之後換分類不再被分類預設覆蓋
   let editingTxId = null;
   let manageCatType = 'income';
   let categoryStatusFilter = 'active';
@@ -5623,6 +5650,7 @@
   function openModal() {
     editingTxId = null;
     quickAmountHistory = [];
+    calcModeTouched = false;
     updateUndoQuickBtnState();
     document.getElementById('submitTxBtn').textContent = '儲存紀錄';
     document.getElementById('inputAmount').value = '';
@@ -5634,7 +5662,10 @@
     document.getElementById('inputDate').value = initDate;
 
     setTxType(initType);
-    if (lastSavedCategory && categories[initType] && categories[initType].some(c => c.id === lastSavedCategory && !c.archived && !isAutoCalculatedCategory(initType, c))) {
+    const defCatId = getDefaultCategoryId(initType);
+    if (defCatId) {
+      selectCategory(defCatId);
+    } else if (lastSavedCategory && categories[initType] && categories[initType].some(c => c.id === lastSavedCategory && !c.archived && !isAutoCalculatedCategory(initType, c))) {
       selectCategory(lastSavedCategory);
     }
     setModalOpen('modalBackdrop', true, '#inputAmount');
@@ -5645,6 +5676,7 @@
     if (!tx) return;
 
     editingTxId = String(tx.id);
+    calcModeTouched = true;
     quickAmountHistory = [];
     updateUndoQuickBtnState();
     document.getElementById('submitTxBtn').textContent = '更新紀錄';
@@ -5700,7 +5732,7 @@
 
     if (type === 'income') {
       const cat = list.find(c => c.id === selectedCategory);
-      if (cat && !editingTxId) {
+      if (cat && !editingTxId && !calcModeTouched) {
         document.getElementById('inputFixedReturn').value = String(cat.fixedReturn !== undefined ? cat.fixedReturn : 20);
         setCalcMode(cat.defaultCalc || 'opt1');
       }
@@ -5744,11 +5776,16 @@
     renderCategoryGrid();
     if (currentTxType === 'income' && !editingTxId) {
       const cat = (categories.income || []).find(c => c.id === catId);
-      if (cat) {
+      if (cat && !calcModeTouched) {
         document.getElementById('inputFixedReturn').value = String(cat.fixedReturn !== undefined ? cat.fixedReturn : 20);
         setCalcMode(cat.defaultCalc || 'opt1');
       }
     }
+  }
+
+  function setCalcModeByUser(mode) {
+    calcModeTouched = true;
+    setCalcMode(mode);
   }
 
   function setCalcMode(mode) {
@@ -6061,6 +6098,7 @@
             </div>
           </div>
           <div class="manage-cat-actions">
+            ${cat.archived ? '' : `<button type="button" class="cat-action default-pick${(defaultCats && defaultCats[manageCatType] === cat.id) ? ' is-default' : ''}" onclick="setDefaultCategory(${idx})" aria-pressed="${!!(defaultCats && defaultCats[manageCatType] === cat.id)}"><span>${(defaultCats && defaultCats[manageCatType] === cat.id) ? '★' : '☆'}</span>預設</button>`}
             <button type="button" class="cat-action edit" onclick="startEditCat(${idx})"><span>✎</span>編輯</button>
             <div class="cat-order-actions" aria-label="調整分類順序">
               <button type="button" onclick="moveCategory(${idx}, -1)" ${canMoveCategory(idx, -1) ? '' : 'disabled'} title="上移" aria-label="上移">↑</button>
@@ -6587,7 +6625,15 @@
       const cloudList = Array.isArray(cloud && cloud[type]) ? cloud[type] : [];
       const localById = new Map(localList.filter(c => c && c.id != null).map(c => [String(c.id), c]));
       const cloudById = new Map(cloudList.filter(c => c && c.id != null).map(c => [String(c.id), c]));
-      const orderedIds = [...localById.keys(), ...[...cloudById.keys()].filter(id => !localById.has(id))];
+      // 順序以「較新那一側」為準：任一次調整順序都會更新分類的 updatedAt，
+      // 因此本機若是全新安裝／被清空（updatedAt 皆為 0，僅有程式內建順序），就會採用雲端順序，
+      // 不會再因版本更新而被內建預設順序蓋掉。
+      const maxTs = list => list.reduce((m, c) => Math.max(m, Number(c && c.updatedAt) || 0), 0);
+      const lMax = maxTs(localList), cMax = maxTs(cloudList);
+      const localFirst = lMax > cMax || (preferLocal && lMax > 0 && lMax >= cMax);
+      const firstById = localFirst ? localById : cloudById;
+      const secondById = localFirst ? cloudById : localById;
+      const orderedIds = [...firstById.keys(), ...[...secondById.keys()].filter(id => !firstById.has(id))];
       result[type] = orderedIds.map(id => {
         const l = localById.get(id), c = cloudById.get(id);
         if (!l) return c;
@@ -6611,6 +6657,7 @@
       const cloudById = new Map(cloudList.filter(c => c && c.id != null).map(c => [String(c.id), c]));
       const localById = new Map(localList.filter(c => c && c.id != null).map(c => [String(c.id), c]));
       if (localById.size !== cloudById.size) return true;
+      if ([...localById.keys()].join('|') !== [...cloudById.keys()].join('|')) return true;
       for (const [id, item] of localById) {
         const saved = cloudById.get(id);
         if (!saved) return true;
