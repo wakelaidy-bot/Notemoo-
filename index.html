@@ -3162,10 +3162,14 @@
     #txBottomSheet .fixed-return-adjust select { font-size: 14px; font-weight: 800; }
     #txBottomSheet .other-return-box input { width: 64px; min-height: 30px; padding: 3px 8px; border: 1px solid var(--border); border-radius: 8px; background: var(--card-elevated); color: var(--text); font: inherit; font-size: 15px; font-weight: 800; text-align: right; font-variant-numeric: tabular-nums; outline: none; }
     #txBottomSheet .other-return-box input:focus { border-color: var(--tx-accent); box-shadow: 0 0 0 3px var(--tx-glow); }
-    .other-return-chips { display: flex; align-items: center; gap: 5px; margin-top: 6px; flex-wrap: wrap; }
-    .other-return-chips button { min-width: 44px; min-height: 30px; padding: 0 10px; border: 1px solid var(--border); border-radius: 999px; background: var(--card); color: var(--text); font: inherit; font-size: 12.5px; font-weight: 800; font-variant-numeric: tabular-nums; }
-    .other-return-chips button:active { background: var(--tx-grad); color: #fff; border-color: transparent; }
-    .other-return-chips small { flex: 1 1 100%; color: var(--text-muted); font-size: 10.5px; line-height: 1.3; }
+    .other-return-chips { display: grid; grid-template-columns: 0.8fr 1fr 1fr 1fr 1.15fr; gap: 5px; margin-top: 6px; }
+    .other-return-chips button { min-height: 40px; padding: 0; border: 1px solid var(--border); border-radius: 11px; background: var(--card); color: var(--text); font: inherit; font-size: 13px; font-weight: 800; font-variant-numeric: tabular-nums; transition: transform .12s ease, background .15s ease; }
+    .other-return-chips button:active, .other-return-chips button.pressed { transform: scale(.93); background: var(--tx-grad); color: #fff; border-color: transparent; }
+    .other-return-chips button.orc-zero { color: #F87171; background: rgba(248,113,113,.10); border-color: rgba(248,113,113,.3); }
+    .other-return-chips button.orc-undo { color: var(--text-muted); background: transparent; font-size: 12px; }
+    .other-return-chips button.orc-undo:disabled { opacity: .38; }
+    .other-return-chips small { grid-column: 1 / -1; color: var(--text-muted); font-size: 10.5px; line-height: 1.3; }
+    #txBottomSheet .other-return-box.over input { border-color: #F87171; color: #F87171; box-shadow: 0 0 0 3px rgba(248,113,113,.18); }
     #txBottomSheet .amount-input-box { margin-top: 0; }
     #txBottomSheet .quick-amt-btn { min-height: 42px; font-weight: 800; font-variant-numeric: tabular-nums; }
     #txBottomSheet .quick-amount-bar { margin-bottom: 10px; }
@@ -3603,10 +3607,11 @@
         </div>
       </div>
       <div class="other-return-chips" id="otherReturnChips" style="display:none;" role="group" aria-label="其他回金快選">
-        <button type="button" onclick="setOtherReturn(0)">0</button>
-        <button type="button" onclick="setOtherReturn(20)">20</button>
-        <button type="button" onclick="setOtherReturn(50)">50</button>
-        <button type="button" onclick="setOtherReturn(100)">100</button>
+        <button type="button" class="orc-zero" onclick="addOtherReturn(0, this)" aria-label="其他回金歸零">0</button>
+        <button type="button" onclick="addOtherReturn(10, this)">+10</button>
+        <button type="button" onclick="addOtherReturn(50, this)">+50</button>
+        <button type="button" onclick="addOtherReturn(100, this)">+100</button>
+        <button type="button" class="orc-undo" id="undoOtherReturnBtn" onclick="undoOtherReturn(this)">退回</button>
         <small>儲存時會自動另記一筆「其他回金」支出</small>
       </div>
       <div class="calc-preview">
@@ -5693,7 +5698,7 @@
     editingTxId = null;
     quickAmountHistory = [];
     calcModeTouched = false;
-    { const o = document.getElementById('inputOtherReturn'); if (o) o.value = ''; }
+    { const o = document.getElementById('inputOtherReturn'); if (o) o.value = ''; otherReturnHistory = []; updateUndoOtherReturnState(); }
     updateUndoQuickBtnState();
     document.getElementById('submitTxBtn').textContent = '儲存紀錄';
     document.getElementById('inputAmount').value = '';
@@ -5858,9 +5863,37 @@
     return Math.max(0, parseInt(el && el.value, 10) || 0);
   }
 
-  function setOtherReturn(v) {
+  // 其他回金快速金額：與總金額相同，可連點疊加；「0」歸零；「退回」還原上一步
+  let otherReturnHistory = [];
+  function pulseBtn(btnEl) {
+    if (!btnEl) return;
+    btnEl.classList.remove('pressed');
+    void btnEl.offsetWidth;
+    btnEl.classList.add('pressed');
+    setTimeout(() => btnEl.classList.remove('pressed'), 160);
+  }
+  function updateUndoOtherReturnState() {
+    const b = document.getElementById('undoOtherReturnBtn');
+    if (b) b.disabled = otherReturnHistory.length === 0;
+  }
+  function addOtherReturn(v, btnEl) {
+    pulseBtn(btnEl);
     const el = document.getElementById('inputOtherReturn');
-    if (el) el.value = v ? String(v) : '';
+    if (!el) return;
+    const cur = parseInt(el.value, 10) || 0;
+    if (v === 0 && cur === 0) return;
+    otherReturnHistory.push(el.value);
+    const next = v === 0 ? 0 : cur + v;
+    el.value = next ? String(next) : '';
+    updateUndoOtherReturnState();
+    updateCalcPreview();
+  }
+  function undoOtherReturn(btnEl) {
+    pulseBtn(btnEl);
+    if (!otherReturnHistory.length) return;
+    const el = document.getElementById('inputOtherReturn');
+    if (el) el.value = otherReturnHistory.pop();
+    updateUndoOtherReturnState();
     updateCalcPreview();
   }
 
@@ -5922,6 +5955,8 @@
 
     const { finalAmount, deduction } = calculateIncomeValues(raw, currentCalcMode, fixedFee, tipFee);
     const otherReturn = getOtherReturnValue();
+    const orBox = document.getElementById('otherReturnBox');
+    if (orBox) orBox.classList.toggle('over', otherReturn > 0 && otherReturn > raw + tipFee);
     const shownAmount = Math.max(0, finalAmount - otherReturn);
     resultEl.textContent = `$${shownAmount.toLocaleString()}`;
     const retEl = document.getElementById('calcReturnText');
