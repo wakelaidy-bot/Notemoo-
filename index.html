@@ -2829,6 +2829,8 @@
     .cat-empty-state strong { display:block; margin-bottom:5px; color:var(--text); font-size:13px; }
     .cat-empty-state span { font-size:11px; line-height:1.45; }
     .add-cat-card { margin-top:2px; border-radius:15px; background:rgba(255,255,255,.035); }
+    .add-cat-card.is-opening { border-color:rgba(10,132,255,.48); box-shadow:0 0 0 2px rgba(10,132,255,.09); }
+    .add-cat-card[open] { background:color-mix(in srgb, var(--accent) 7%, var(--card-elevated)); border-color:color-mix(in srgb, var(--accent) 35%, var(--border)); }
     .add-cat-card > summary { min-height:43px; font-size:13px; }
     .add-cat-card[open] > summary { min-height:36px; color:var(--text); font-weight:700; }
     .add-cat-card .add-cat-btn { min-height:44px; border-radius:12px; }
@@ -3924,17 +3926,6 @@ body.target-rest-lock { overflow:hidden; }
       </div>
       <button type="button" class="cat-add-quick" onclick="openAddCategoryForm()"><span>＋</span>新增</button>
     </div>
-    <div class="type-toggle full cat-type-toggle">
-      <button id="catManageInc" class="active-inc" onclick="setManageCatType('income')">收入</button>
-      <button id="catManageExp" onclick="setManageCatType('expense')">支出</button>
-    </div>
-
-    <div class="cat-filter-tabs" role="tablist" aria-label="分類狀態">
-      <button type="button" id="catFilterActive" class="selected" role="tab" aria-selected="true" onclick="setCategoryStatusFilter('active')">使用中 <b id="catActiveCount">0</b></button>
-      <button type="button" id="catFilterArchived" role="tab" aria-selected="false" onclick="setCategoryStatusFilter('archived')">已封存 <b id="catArchivedCount">0</b></button>
-    </div>
-    <div class="cat-list-summary" id="catManageCount"></div>
-    <div class="manage-cat-list" id="manageCatList"></div>
 
     <details class="add-cat-card" id="addCatRowContainer">
       <summary class="add-cat-card-title">＋ 新增分類</summary>
@@ -3964,6 +3955,19 @@ body.target-rest-lock { overflow:hidden; }
       </div>
       <button type="button" class="add-cat-btn" onclick="addNewCategory()">新增此分類</button>
     </details>
+    <div class="type-toggle full cat-type-toggle">
+      <button id="catManageInc" class="active-inc" onclick="setManageCatType('income')">收入</button>
+      <button id="catManageExp" onclick="setManageCatType('expense')">支出</button>
+    </div>
+
+    <div class="cat-filter-tabs" role="tablist" aria-label="分類狀態">
+      <button type="button" id="catFilterActive" class="selected" role="tab" aria-selected="true" onclick="setCategoryStatusFilter('active')">使用中 <b id="catActiveCount">0</b></button>
+      <button type="button" id="catFilterArchived" role="tab" aria-selected="false" onclick="setCategoryStatusFilter('archived')">已封存 <b id="catArchivedCount">0</b></button>
+    </div>
+    <div class="cat-list-summary" id="catManageCount"></div>
+    <div class="manage-cat-list" id="manageCatList"></div>
+
+
   </div>
 </div>
 
@@ -6613,13 +6617,23 @@ body.target-rest-lock { overflow:hidden; }
 
   function openAddCategoryForm() {
     const card = document.getElementById('addCatRowContainer');
-    if (!card) return;
+    const sheet = document.querySelector('#catModalBackdrop .cat-sheet');
+    if (!card || !sheet) return;
+
+    // 只展開分類管理面板內的表單，不使用 scrollIntoView，避免整個頁面跟著跳動。
     card.open = true;
-    setTimeout(() => {
-      card.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    card.classList.add('is-opening');
+    requestAnimationFrame(() => {
       const name = document.getElementById('newCatName');
       if (name) name.focus({ preventScroll: true });
-    }, 80);
+      // 僅在表單超出面板可視範圍時，捲動面板本身。
+      const cardRect = card.getBoundingClientRect();
+      const sheetRect = sheet.getBoundingClientRect();
+      if (cardRect.bottom > sheetRect.bottom - 12) {
+        sheet.scrollTo({ top: sheet.scrollTop + cardRect.bottom - sheetRect.bottom + 24, behavior: 'smooth' });
+      }
+      setTimeout(() => card.classList.remove('is-opening'), 260);
+    });
   }
 
   function isSystemManagedCategory(type, cat) {
