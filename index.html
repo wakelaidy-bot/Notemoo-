@@ -310,8 +310,6 @@
       transition: transform .32s var(--ease);
     }
     .segment-control.on-chart .seg-indicator { transform: translateX(100%); }
-    .segment-control.on-detail .seg-indicator { transform: translateX(100%); }
-    .segment-control.on-chart .seg-indicator { transform: translateX(200%); }
     .tabbar .segment-btn {
       position: relative;
       z-index: 1;
@@ -3121,7 +3119,6 @@
     .sync-wrap .sync-status[data-state="warn"] { background: #FF9F0A; }
 
     /* 底部分頁列：三個分頁 + 記一筆 */
-    .tabbar .segment-control { grid-template-columns: repeat(2, 1fr); flex: 0 0 168px; max-width: 168px; }
     .tabbar .seg-indicator { width: calc((100% - 6px) / 2); }
     .segment-control.on-settings .seg-indicator { opacity: 0; }
     .seg-indicator { transition: transform .32s var(--ease), opacity .2s; }
@@ -3214,10 +3211,6 @@
     #settingsView #backupCard { margin-bottom: 12px; }
   
     /* 明細分頁 */
-    .tabbar .segment-control { grid-template-columns: repeat(3, 1fr); flex: 0 1 216px; max-width: 216px; }
-    .tabbar .seg-indicator { width: calc((100% - 6px) / 3); }
-    .segment-control.on-detail .seg-indicator { transform: translateX(100%); }
-    .segment-control.on-chart .seg-indicator { transform: translateX(200%); }
     .tabbar .fab { white-space: nowrap; min-width: 0; }
     .tabbar .segment-control { flex-basis: 204px; }
     .dt-sum { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 16px; font-variant-numeric: tabular-nums; }
@@ -3242,7 +3235,7 @@
     .dt-empty { color: var(--text-muted); text-align: center; padding: 36px 16px; }
 
     /* 自訂區間與全站質感 */
-    body.dt-custom[data-tab="detail"] .month-selector { visibility: hidden; }
+    body.dt-custom.ledger-on[data-tab="chart"] .month-selector { visibility: hidden; }
     .dt-mode { display: grid; grid-template-columns: 1fr 1fr; margin-bottom: 10px; border-bottom: 1px solid var(--border-strong); }
     .dt-mode button { min-height: 44px; border: 0; border-bottom: 3px solid transparent; background: none; color: var(--text-muted); font: inherit; font-weight: 700; }
     .dt-mode button.on { color: var(--text); border-bottom-color: var(--accent); }
@@ -3312,6 +3305,39 @@
     @media (max-width:360px) { .dt-detail-panel { padding-left:14px; } }
     @media (max-width:380px) { .tabbar-inner { gap:5px; } .tabbar .fab { flex-basis:116px; padding:0 9px; font-size:14px; } .tabbar .segment-control { height:46px; } }
 
+
+    /* 流水帳併入分析 */
+    #analysisPaneLedger .dt-dates input { padding: 0 6px; font-size: 14px; }
+    body.ledger-on[data-tab="chart"] #chartView > .summary-card { display: none; }
+    .tabbar .segment-control { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .tabbar .seg-indicator { width: calc((100% - 6px) / 2); }
+    .segment-control.on-chart .seg-indicator { transform: translateX(100%); }
+    #chartView .analysis-subtab { flex: 1 1 0; }
+    #analysisPaneLedger .dt-sum { background: var(--card-elevated); border: 1px solid var(--border); border-left: 3px solid var(--accent); border-radius: 12px; box-shadow: none; padding: 12px 14px; }
+    #analysisPaneLedger .dt-net strong { font-size: 30px; }
+    #analysisPaneLedger .dt-mode { grid-template-columns: 1fr 1fr 1.6fr; border: 1px solid var(--border); border-radius: 14px; padding: 4px; gap: 4px; }
+    #analysisPaneLedger .dt-mode button { min-height: 40px; border: 0; border-radius: 10px; }
+    #analysisPaneLedger .dt-mode button.on, #analysisPaneLedger .dt-seg button.on, #analysisPaneLedger .dt-chips button.on { background: var(--brand-grad); color: #fff; }
+    #analysisPaneLedger .dt-card { box-shadow: none; }
+    #analysisPaneLedger .dt-day h3 { position: static; background: none; }
+
+    /* 目標缺口 */
+    .target-plan { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 8px; margin-top: 10px; }
+    .target-plan div { padding: 8px 10px; border-radius: 10px; background: var(--card); border: 1px solid var(--border); text-align: left; }
+    .target-plan span { display: block; font-size: 12px; color: var(--text-muted); }
+    .target-plan b { font-size: 20px; font-variant-numeric: tabular-nums; }
+    /* 營運數據：固定展開、去掉外框 */
+    #chartView #catChartCard { background: none; border: 0; box-shadow: none; padding: 0; }
+    #chartView #catChartCard > .fold-head { display: none; }
+    /* 彈窗：一致的標題、關閉鈕 */
+    .sheet-x { flex: none; width: 44px; height: 44px; border: 0; border-radius: 50%; background: var(--card-elevated); color: var(--text); font-size: 16px; }
+    .tx-titlebar { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; font-size: 18px; }
+    .bottom-sheet:not(#txBottomSheet) > .sheet-header { position: sticky; top: -10px; z-index: 4; background: var(--card); padding: 8px 0; }
+    /* 記一筆分類：一排四個 */
+    #txBottomSheet .cat-grid, #txBottomSheet .cat-grid[data-cols] { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; max-height: 172px; }
+    #txBottomSheet .cat-grid .cat-chip { min-height: 80px; }
+    #txBottomSheet .cat-grid .cat-chip > div { display: block; font-size: 24px; width: 40px; height: 40px; line-height: 40px; }
+    #txBottomSheet .cat-grid .cat-chip > span, #txBottomSheet .cat-grid[data-cols] .cat-chip > span { font-size: 13px; letter-spacing: 0; }
 </style>
 </head>
 <body data-tab="calendar">
@@ -3434,6 +3460,7 @@
           </span>
         </div>
         <div class="target-track" id="targetProgressTrack" role="progressbar" aria-label="營收目標完成比例" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div id="targetProgressBar" class="target-fill"></div></div>
+        <div class="target-plan" id="targetPlan"></div>
         <div class="target-hint" id="targetHint">點此修改目標 ✎</div>
       </div>
 
@@ -3465,7 +3492,7 @@
 
 
     <!-- 營運數據：共用同一份期間與交易資料 -->
-    <div class="chart-card fold collapsed" id="catChartCard">
+    <div class="chart-card fold" id="catChartCard">
       <div class="fold-head" onclick="toggleFold('catChartCard')">
         <span class="fold-title" id="chartTitle">📊 營運數據</span>
         <span class="fold-right"><span class="order-fold-summary" id="orderFoldSummary">$0 · 0趟</span><span class="fold-chev">›</span></span>
@@ -3475,6 +3502,7 @@
           <button type="button" class="analysis-subtab" id="analysisTabWeekly" role="tab" aria-selected="false" aria-controls="analysisPaneWeekly" onclick="setAnalysisPane('weekly')">營運趨勢</button>
           <button type="button" class="analysis-subtab" id="analysisTabWork" role="tab" aria-selected="false" aria-controls="analysisPaneWork" onclick="setAnalysisPane('work')">工時效率</button>
           <button type="button" class="analysis-subtab active" id="analysisTabCategories" role="tab" aria-selected="true" aria-controls="analysisPaneCategories" onclick="setAnalysisPane('categories')">分類收支</button>
+          <button type="button" class="analysis-subtab" id="analysisTabLedger" role="tab" aria-selected="false" aria-controls="analysisPaneLedger" onclick="setAnalysisPane('ledger')">流水帳</button>
         </div>
         <section class="analysis-pane weekly-pane" id="analysisPaneWeekly" role="tabpanel" aria-labelledby="analysisTabWeekly" hidden>
           <div class="weekly-panel ops-unified-panel">
@@ -3587,14 +3615,9 @@
         <div id="categoryBreakdown" class="cat-breakdown"></div>
         <div id="categoryDrilldown"></div>
         </section>
-      </div></div>
-    </div>
-  </div>
-
-  <!-- 明細分頁 -->
-  <div id="detailView" class="tab-view" style="display:none;">
+        <section class="analysis-pane" id="analysisPaneLedger" role="tabpanel" aria-labelledby="analysisTabLedger" hidden>
     <div class="dt-mode" id="dtMode">
-      <button type="button" class="on" data-m="period">月／年</button><button type="button" id="dtModeRange" data-m="range">自訂區間</button>
+      <button type="button" class="on" data-m="month">月</button><button type="button" data-m="year">年</button><button type="button" id="dtModeRange" data-m="range">自訂區間</button>
     </div>
     <div class="dt-range" id="dtRange" hidden>
       <div class="dt-chips" id="dtChips">
@@ -3604,8 +3627,6 @@
     </div>
     <div class="dt-sum">
       <div class="dt-net"><span id="dtTitle">本期淨利</span><strong id="dtNet">$0</strong></div>
-      <div class="dt-bar" aria-hidden="true"><i id="dtBarExp"></i></div>
-      <small id="dtStats"></small>
       <div class="dt-cells">
         <div><span>收入</span><b class="inc-color" id="dtInc">$0</b></div>
         <div><span>支出</span><b class="exp-color" id="dtExp">$0</b></div>
@@ -3621,8 +3642,12 @@
     </div>
     <div class="dt-count" id="dtCount" aria-live="polite"></div>
     <div id="dtList"></div>
+  </section>
+      </div></div>
+    </div>
   </div>
 
+  <!-- 明細分頁 -->
   <!-- 設定分頁 -->
   <div id="settingsView" class="tab-view" style="display:none;">
     <div class="set-card">
@@ -3690,7 +3715,6 @@
     <div class="segment-control" id="segmentControl">
       <span class="seg-indicator"></span>
       <button class="segment-btn active" id="tabCalendar" onclick="switchTab('calendar')"><span class="seg-ico">📅</span><span>日曆</span></button>
-      <button class="segment-btn" id="tabDetail" onclick="switchTab('detail')"><span class="seg-ico">🧾</span><span>明細</span></button>
       <button class="segment-btn" id="tabChart" onclick="switchTab('chart')"><span class="seg-ico">📊</span><span>分析</span></button>
     </div>
     <button class="fab" onclick="openModal()" aria-label="記一筆"><span class="fab-plus"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></span><span class="fab-txt">記一筆</span></button>
@@ -3701,6 +3725,7 @@
 <div class="modal-backdrop" id="modalBackdrop" aria-hidden="true" inert onclick="closeModalOnBg(event)">
   <div class="bottom-sheet" id="txBottomSheet" role="dialog" aria-modal="true" aria-label="新增或編輯帳目">
     <div class="sheet-grabber"></div>
+    <div class="tx-titlebar"><strong id="txSheetTitle">記一筆</strong><button type="button" class="sheet-x" aria-label="關閉" onclick="closeModal()">✕</button></div>
     <div class="sheet-header">
       <div class="type-toggle">
         <button id="btnTypeInc" class="active-inc" onclick="setTxType('income')">收入</button>
@@ -3798,7 +3823,7 @@
     <div class="sheet-grabber"></div>
     <div class="sheet-header">
       <strong class="sheet-title" id="shiftModalTitle">上線時段</strong>
-      <button class="btn-text strong" onclick="closeShiftModal()">完成</button>
+      <button type="button" class="sheet-x" aria-label="關閉" onclick="closeShiftModal()">✕</button>
     </div>
     <div id="shiftList"></div>
     <div class="shift-edit" id="shiftEditBox" style="display:none;">
@@ -3821,7 +3846,7 @@
     <div class="sheet-grabber"></div>
     <div class="sheet-header">
       <strong class="sheet-title" id="categoryModalTitle">分類管理</strong>
-      <button class="btn-text strong" onclick="closeCatModal()">完成</button>
+      <button type="button" class="sheet-x" aria-label="關閉" onclick="closeCatModal()">✕</button>
     </div>
     <div class="cat-manager-intro">
       <span class="cat-manager-mark">▦</span>
@@ -4959,6 +4984,7 @@
   }
 
   function renderDetail() {
+    document.querySelectorAll('#dtMode button').forEach(x => x.classList.toggle('on', x.dataset.m === (detailRange ? 'range' : viewMode)));
     let inc = 0, exp = 0, op = 0, ret = 0;
     dtBase().forEach(t => {
       if (t.type === 'income') { inc += t.amount; ret += (t.deduction || 0); }
@@ -4970,10 +4996,6 @@
     set('dtTitle', detailRange ? (r.days ? `${md(r.from)}–${md(r.to)} 淨利（${r.days} 天）` : '請選擇開始與結束日期') : viewMode === 'month' ? `${currentYear} 年 ${currentMonth + 1} 月淨利` : `${currentYear} 年淨利`);
     set('dtNet', dtMoney(inc - exp)); set('dtInc', dtMoney(inc)); set('dtExp', dtMoney(op)); set('dtRet', dtMoney(ret));
 
-    const trips = dtBase().filter(t => t.type === 'income');
-    const workDays = new Set(trips.map(t => t.date)).size;
-    set('dtStats', trips.length ? `收入 ${trips.length} 筆，${workDays} 個收入日，平均每日淨利 ${dtMoney(Math.round((inc - exp) / workDays))}` : '這段期間還沒有收入');
-    document.getElementById('dtBarExp').style.width = `${inc > 0 ? Math.min(100, Math.max(0, exp / inc * 100)) : (exp > 0 ? 100 : 0)}%`;
     const rows = detailRows();
     set('dtCount', rows.length ? `共 ${rows.length} 筆` : '');
     const box = document.getElementById('dtList');
@@ -5017,8 +5039,8 @@
   document.getElementById('dtMode').addEventListener('click', e => {
     const b = e.target.closest('button'); if (!b) return;
     detailRange = b.dataset.m === 'range';
-    document.querySelectorAll('#dtMode button').forEach(x => x.classList.toggle('on', x === b));
-    document.getElementById('dtRange').hidden = !detailRange;
+    if (!detailRange && viewMode !== b.dataset.m) toggleViewMode();
+        document.getElementById('dtRange').hidden = !detailRange;
     document.body.classList.toggle('dt-custom', detailRange);
     if (detailRange && !document.getElementById('dtFrom').value) dtQuick('week'); else renderDetail();
   });
@@ -5044,7 +5066,7 @@
   });
 
   function renderAll() {
-    if (document.body.dataset.tab === 'detail') renderDetail();
+    if (!document.getElementById('analysisPaneLedger').hidden) renderDetail();
     try { syncViewModePill(); } catch (_) {}
     renderCalendar();
     renderSelectedDayView();
@@ -5085,6 +5107,16 @@
       : `${viewMode === 'month' ? '本月' : '年度'}營收目標 ($${targetVal.toLocaleString()})：達成率 ${targetPct}%`;
     document.getElementById('targetPct').textContent = `${targetPct}%`;
     document.getElementById('targetProgressBar').style.width = `${displayPct}%`;
+    const gap = Math.max(0, targetVal - inc);
+    const now = new Date(), today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    const start = new Date(currentYear, viewMode === 'month' ? currentMonth : 0, 1);
+    const end = viewMode === 'month' ? new Date(currentYear, currentMonth + 1, 0) : new Date(currentYear, 11, 31);
+    const daysLeft = today > end ? 0 : Math.round((end - (today > start ? today : start)) / 864e5) + 1;
+    document.getElementById('targetPlan').innerHTML = !(targetVal > 0) ? '' : !gap
+      ? `<div><span>超過目標</span><b>$${(inc - targetVal).toLocaleString()}</b></div>`
+      : `<div><span>還差</span><b>$${gap.toLocaleString()}</b></div>` + (daysLeft
+        ? `<div><span>剩 ${daysLeft} 天，每天要跑</span><b>$${Math.ceil(gap / daysLeft).toLocaleString()}</b></div>`
+        : '<div><span>這段期間</span><b>已結束</b></div>');
     const tBox = document.getElementById('targetBox');
     const tBadge = document.getElementById('targetMetBadge');
     const tHint = document.getElementById('targetHint');
@@ -5793,8 +5825,8 @@
   }
 
   function setAnalysisPane(pane) {
-    analysisPane = ['weekly', 'work', 'categories'].includes(pane) ? pane : 'categories';
-    const panes = ['weekly', 'work', 'categories'];
+    analysisPane = ['weekly', 'work', 'categories', 'ledger'].includes(pane) ? pane : 'categories';
+    const panes = ['weekly', 'work', 'categories', 'ledger'];
     panes.forEach(name => {
       const active = analysisPane === name;
       document.getElementById(`analysisPane${name[0].toUpperCase()}${name.slice(1)}`).hidden = !active;
@@ -5802,6 +5834,8 @@
       tab.classList.toggle('active', active);
       tab.setAttribute('aria-selected', String(active));
     });
+    document.body.classList.toggle('ledger-on', analysisPane === 'ledger');
+    if (analysisPane === 'ledger') renderDetail();
     if (analysisPane === 'work') renderWorkStats();
     if (analysisPane === 'categories') renderChart(getFilteredTransactions());
     if (analysisPane === 'weekly') renderOperationsTrend();
@@ -5815,6 +5849,7 @@
   function renderAnalysisPane() {
     renderWorkStats();
     if (analysisPane === 'weekly') refreshWeeklyPane();
+    if (analysisPane === 'ledger') renderDetail();
     renderChart(getFilteredTransactions());
   }
 
@@ -5832,7 +5867,7 @@
 
   function switchTab(tab) {
     if (tab !== 'chart' && tab !== 'settings' && tab !== 'detail') tab = 'calendar';
-    const views = { calendar: 'calendarView', chart: 'chartView', detail: 'detailView', settings: 'settingsView' };
+    const views = { calendar: 'calendarView', chart: 'chartView', settings: 'settingsView' };
     Object.keys(views).forEach(k => {
       const el = document.getElementById(views[k]);
       if (el) el.style.display = k === tab ? 'block' : 'none';
@@ -5843,19 +5878,16 @@
     target.classList.add('fade-in');
     document.getElementById('tabCalendar').classList.toggle('active', tab === 'calendar');
     document.getElementById('tabChart').classList.toggle('active', tab === 'chart');
-    document.getElementById('tabDetail').classList.toggle('active', tab === 'detail');
     if (tab !== 'settings') lastMainTab = tab;
     const seg = document.getElementById('segmentControl');
     if (seg) {
       // 設定頁時，滑動指示器保留在原位但隱藏，兩個分頁都不亮。
       seg.classList.toggle('on-chart', lastMainTab === 'chart');
-      seg.classList.toggle('on-detail', lastMainTab === 'detail');
       seg.classList.toggle('on-settings', tab === 'settings');
     }
     const sb = document.getElementById('settingsBtn');
     if (sb) { sb.classList.toggle('active', tab === 'settings'); sb.setAttribute('aria-pressed', String(tab === 'settings')); }
     document.body.dataset.tab = tab;
-    if (tab === 'detail') renderDetail();
     if (tab === 'chart') {
       const fold = document.getElementById('catChartCard');
       if (fold && !window.anaOpened) { window.anaOpened = true; fold.classList.remove('collapsed'); }
@@ -7991,6 +8023,13 @@
   }
 
   init();
+</script>
+<script>
+  (function () {
+    const btn = document.getElementById('submitTxBtn'), title = document.getElementById('txSheetTitle');
+    new MutationObserver(() => { title.textContent = /更新|修改/.test(btn.textContent) ? '修改紀錄' : '記一筆'; })
+      .observe(btn, { childList: true, characterData: true, subtree: true });
+  })();
 </script>
 </body>
 </html>
