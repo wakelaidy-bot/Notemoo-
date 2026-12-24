@@ -46,12 +46,12 @@
       --text: #F5F5F7;
       --text-muted: #8E8E93;
       --accent: #0A84FF;
-      --income: #FF453A;
-      --expense: #30D158;
-      --deduct: #FF9F0A;
+      --income: #55D889;
+      --expense: #FF8A5B;
+      --deduct: #F6D365;
       --tip: #FFD60A;
       --avg: #BF5AF2;
-      --day-income: #64D2FF;
+      --day-income: #55D889;
       --weekend: #FF6482;
       --border: rgba(255, 255, 255, 0.08);
       --border-strong: rgba(255, 255, 255, 0.14);
@@ -1592,7 +1592,7 @@
       font-weight: 700;
       cursor: pointer;
     }
-    .type-toggle button.active-exp { background: var(--expense); color: #00210b; }
+    .type-toggle button.active-exp { background: var(--expense); color: #fff; }
     .type-toggle button.active-inc { background: var(--income); color: #fff; }
     .type-toggle.full { display: grid; grid-template-columns: 1fr 1fr; margin-bottom: 12px; }
 
@@ -1906,12 +1906,12 @@
       --text: #F8FAFC;
       --text-muted: #94A3B8;
       --accent: #2388FF;
-      --income: #22C55E;
-      --expense: #F97316;
-      --deduct: #FACC15;
+      --income: #55D889;
+      --expense: #FF8A5B;
+      --deduct: #F6D365;
       --tip: #A78BFA;
       --avg: #60A5FA;
-      --day-income: #38BDF8;
+      --day-income: #55D889;
       --border: rgba(148, 163, 184, .16);
       --border-strong: rgba(148, 163, 184, .28);
       --card-shadow: 0 12px 28px rgba(2, 8, 23, .28);
@@ -2052,12 +2052,12 @@
       --text: #F5F5F7;
       --text-muted: #8E8E93;
       --accent: #0A84FF;
-      --income: #30D158;
-      --expense: #FF6B35;
-      --deduct: #FFD60A;
+      --income: #55D889;
+      --expense: #FF8A5B;
+      --deduct: #F6D365;
       --tip: #BF5AF2;
       --avg: #64D2FF;
-      --day-income: #64D2FF;
+      --day-income: #55D889;
       --border: rgba(255,255,255,.10);
       --border-strong: rgba(255,255,255,.18);
       --card-shadow: 0 10px 26px rgba(0,0,0,.32);
@@ -2073,11 +2073,11 @@
       --text-muted: #6B7280;
       --accent: #1479E8;
       --income: #16A34A;
-      --expense: #EA580C;
-      --deduct: #CA8A04;
+      --expense: #C2410C;
+      --deduct: #A16207;
       --tip: #7C3AED;
       --avg: #0284C7;
-      --day-income: #0284C7;
+      --day-income: #16A34A;
       --border: rgba(15,23,42,.12);
       --border-strong: rgba(15,23,42,.20);
       --card-shadow: 0 8px 22px rgba(15,23,42,.08);
@@ -2138,7 +2138,7 @@
       --deduct: #F6D365;
       --tip: #B99AFF;
       --avg: #72C8FF;
-      --day-income: #72C8FF;
+      --day-income: #55D889;
       --border: rgba(255,255,255,.095);
       --border-strong: rgba(255,255,255,.19);
       --gray-btn: #20242E;
@@ -3338,7 +3338,51 @@
     #txBottomSheet .cat-grid .cat-chip { min-height: 80px; }
     #txBottomSheet .cat-grid .cat-chip > div { display: block; font-size: 24px; width: 40px; height: 40px; line-height: 40px; }
     #txBottomSheet .cat-grid .cat-chip > span, #txBottomSheet .cat-grid[data-cols] .cat-chip > span { font-size: 13px; letter-spacing: 0; }
-</style>
+
+    /* 休假天數試算：獨立、即時計算，輸入值僅留在目前頁面記憶體中 */
+    .target-box { cursor: default; }
+    .target-planner-toggle {
+      width: 100%; min-height: 48px; display: flex; align-items: center; gap: 10px;
+      margin-top: 10px; padding: 8px 11px; border: 1px solid var(--border);
+      border-radius: 12px; background: var(--card); color: var(--text); text-align: left; cursor: pointer;
+    }
+    .target-planner-toggle:hover { border-color: var(--deduct); }
+    .target-planner-icon {
+      flex: none; width: 34px; height: 34px; display: grid; place-items: center;
+      border-radius: 10px; background: color-mix(in srgb, var(--deduct) 15%, transparent);
+      color: var(--deduct); font-size: 21px; font-weight: 800;
+    }
+    .target-planner-toggle-copy { min-width: 0; flex: 1; display: grid; gap: 2px; }
+    .target-planner-toggle-copy strong { font-size: 12px; line-height: 1.3; }
+    .target-planner-toggle-copy small { color: var(--text-muted); font-size: 10px; line-height: 1.4; }
+    .target-planner-chevron { color: var(--deduct); font-size: 16px; font-weight: 700; transition: transform .18s ease; }
+    .target-planner-toggle[aria-expanded="true"] .target-planner-chevron { transform: rotate(45deg); }
+    .target-planner[hidden] { display: none; }
+    .target-planner {
+      margin-top: 9px; padding: 12px; border: 1px solid var(--border);
+      border-radius: 13px; background: var(--card); animation: targetPlannerIn .18s ease-out;
+    }
+    @keyframes targetPlannerIn { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
+    .target-planner-input-wrap { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .target-planner-input-wrap label { color: var(--text); font-size: 12px; font-weight: 700; }
+    .target-planner-input-box { display: inline-flex; align-items: center; gap: 7px; min-width: 112px; padding: 6px 10px; border: 1px solid var(--border-strong); border-radius: 10px; background: var(--card-elevated); }
+    .target-planner-input-box:focus-within { border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 18%, transparent); }
+    .target-planner-input-box input { width: 72px; min-height: 30px; border: 0; outline: 0; background: transparent; color: var(--text); text-align: right; font: inherit; font-size: 16px; font-weight: 800; font-variant-numeric: tabular-nums; }
+    .target-planner-input-box input::-webkit-inner-spin-button, .target-planner-input-box input::-webkit-outer-spin-button { margin: 0; }
+    .target-planner-input-box span { color: var(--text-muted); font-size: 12px; }
+    .target-planner-privacy, .target-planner-note { margin: 6px 0 0; color: var(--text-muted); font-size: 10px; line-height: 1.5; }
+    .target-planner-result { display: grid; grid-template-columns: .85fr 1.15fr; gap: 8px; margin-top: 10px; }
+    .target-planner-result > div { min-width: 0; display: grid; align-content: center; gap: 4px; padding: 9px 10px; border-radius: 10px; background: var(--card-elevated); }
+    .target-planner-result span { color: var(--text-muted); font-size: 10px; }
+    .target-planner-result strong { color: var(--text); font-size: 16px; font-weight: 800; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+    .target-planner-result .target-daily-result { border: 1px solid color-mix(in srgb, var(--income) 28%, var(--border)); }
+    .target-planner-result .target-daily-result strong { color: var(--income); font-size: 20px; }
+    .target-hint { width: 100%; min-height: 36px; margin-top: 4px; padding: 7px 2px 0; border: 0; background: transparent; color: var(--text-muted); text-align: right; font-size: 10.5px; cursor: pointer; }
+    .target-hint:hover { color: var(--accent); }
+    .target-planner-toggle:focus-visible, .target-hint:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+    @media (prefers-reduced-motion: reduce) { .target-planner, .target-planner-chevron { animation: none; transition: none; } }
+
+  </style>
 </head>
 <body data-tab="calendar">
 <h1 class="sr-only">運轉帳本</h1>
@@ -3451,7 +3495,7 @@
       </div>
       <div class="net-amount tabular" id="netAmount">$0</div>
 
-      <div class="target-box" id="targetBox" onclick="editTarget()" title="點擊修改目標金額">
+      <div class="target-box" id="targetBox" title="營收目標與每日試算">
         <div class="target-row">
           <span id="targetLabel" class="target-label">營收目標: $60,000</span>
           <span class="target-pct-wrap">
@@ -3461,7 +3505,24 @@
         </div>
         <div class="target-track" id="targetProgressTrack" role="progressbar" aria-label="營收目標完成比例" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div id="targetProgressBar" class="target-fill"></div></div>
         <div class="target-plan" id="targetPlan"></div>
-        <div class="target-hint" id="targetHint">點此修改目標 ✎</div>
+        <button type="button" class="target-planner-toggle" id="targetPlannerToggle" onclick="toggleTargetPlanner()" aria-expanded="false" aria-controls="targetPlanner">
+          <span class="target-planner-icon" aria-hidden="true">⌁</span>
+          <span class="target-planner-toggle-copy"><strong>休假天數試算</strong><small>輸入休假天數，查看每日建議營收</small></span>
+          <span class="target-planner-chevron" aria-hidden="true">＋</span>
+        </button>
+        <section class="target-planner" id="targetPlanner" aria-label="休假天數試算" hidden>
+          <div class="target-planner-input-wrap">
+            <label for="targetVacationDays">預計休假</label>
+            <div class="target-planner-input-box"><input type="number" id="targetVacationDays" inputmode="numeric" min="0" step="1" value="0" oninput="updateTargetPlannerEstimate()" aria-describedby="targetPlannerPrivacy"><span>天</span></div>
+          </div>
+          <p class="target-planner-privacy" id="targetPlannerPrivacy">僅供本次試算，不會儲存到帳本或雲端。</p>
+          <div class="target-planner-result" aria-live="polite" aria-atomic="true">
+            <div><span>可工作天數</span><strong id="targetWorkingDays">—</strong></div>
+            <div class="target-daily-result"><span>每日建議營收</span><strong id="targetDailyEstimate">—</strong></div>
+          </div>
+          <p class="target-planner-note" id="targetPlannerNote"></p>
+        </section>
+        <button type="button" class="target-hint" id="targetHint" onclick="editTarget()">✎ 修改營收目標</button>
       </div>
 
       <div class="kpi-mosaic">
@@ -3994,6 +4055,14 @@
   }
   function cssVar(name, fb) {
     try { return getComputedStyle(document.documentElement).getPropertyValue(name).trim() || fb; } catch (_) { return fb; }
+  }
+  function colorWithAlpha(color, alpha) {
+    const match = String(color || '').trim().match(/^#([0-9a-f]{3}|[0-9a-f]{6})$/i);
+    if (!match) return color;
+    let hex = match[1];
+    if (hex.length === 3) hex = hex.split('').map(ch => ch + ch).join('');
+    const rgb = [0, 2, 4].map(i => parseInt(hex.slice(i, i + 2), 16));
+    return `rgba(${rgb[0]},${rgb[1]},${rgb[2]},${Math.max(0, Math.min(1, Number(alpha) || 0))})`;
   }
   const _reduceMotion = !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
   function _fmtD(n) { return `$${Number(n || 0).toLocaleString()}`; }
@@ -4706,6 +4775,53 @@
       || { name: '已刪除分類', icon: '📝', color: '#8E8E93', fixedReturn: 20 };
   }
 
+  function toggleTargetPlanner() {
+    const panel = document.getElementById('targetPlanner');
+    const button = document.getElementById('targetPlannerToggle');
+    if (!panel || !button) return;
+    panel.hidden = !panel.hidden;
+    button.setAttribute('aria-expanded', String(!panel.hidden));
+    if (!panel.hidden) updateTargetPlannerEstimate();
+  }
+
+  function updateTargetPlannerEstimate() {
+    const box = document.getElementById('targetBox');
+    const input = document.getElementById('targetVacationDays');
+    const workDaysEl = document.getElementById('targetWorkingDays');
+    const amountEl = document.getElementById('targetDailyEstimate');
+    const noteEl = document.getElementById('targetPlannerNote');
+    if (!box || !input || !workDaysEl || !amountEl || !noteEl) return;
+
+    const goal = Math.max(0, Number(box.dataset.targetGoal) || 0);
+    const gap = Math.max(0, Number(box.dataset.targetGap) || 0);
+    const daysLeft = Math.max(0, Number(box.dataset.targetDaysLeft) || 0);
+    input.max = String(daysLeft);
+    const parsedDaysOff = Number(input.value);
+    const daysOff = Number.isFinite(parsedDaysOff) ? Math.max(0, Math.floor(parsedDaysOff)) : 0;
+    if (input.value !== '' && String(daysOff) !== input.value) input.value = String(daysOff);
+    if (daysOff > daysLeft) input.value = String(daysLeft);
+    const safeDaysOff = Math.min(daysLeft, daysOff);
+    const workingDays = Math.max(0, daysLeft - safeDaysOff);
+    workDaysEl.textContent = `${workingDays} 天`;
+
+    if (!goal) {
+      amountEl.textContent = '—';
+      noteEl.textContent = '請先設定本期營收目標，再進行每日試算。';
+    } else if (!gap) {
+      amountEl.textContent = '$0';
+      noteEl.textContent = '本期營收目標已達成，暫無需分攤的缺口。';
+    } else if (!daysLeft) {
+      amountEl.textContent = '—';
+      noteEl.textContent = '本期已結束，沒有剩餘天數可供試算。';
+    } else if (!workingDays) {
+      amountEl.textContent = '—';
+      noteEl.textContent = '休假天數已涵蓋本期剩餘日數；請減少休假天數後再試算。';
+    } else {
+      amountEl.textContent = `$${Math.ceil(gap / workingDays).toLocaleString()}`;
+      noteEl.textContent = `以剩餘缺口 $${gap.toLocaleString()} ÷ ${workingDays} 個可工作日計算。`;
+    }
+  }
+
   async function editTarget() {
     const typeName = viewMode === 'month' ? '月營收' : '年度營收';
     const currentVal = viewMode === 'month' ? targets.month : targets.year;
@@ -4887,7 +5003,7 @@
       periodTrendChartInstance = new Chart(canvas.getContext('2d'), {
         type: 'line',
         data: { labels, datasets: [
-          { label: isWeek ? '本週' : currentPeriodName, data: currentBins, borderColor: '#64D2FF', backgroundColor: 'rgba(100,210,255,.12)', borderWidth: 2.5, pointRadius: 0, pointHoverRadius: 4, tension: .32, fill: true, spanGaps: false },
+          { label: isWeek ? '本週' : currentPeriodName, data: currentBins, borderColor: cssVar('--income', '#55D889'), backgroundColor: colorWithAlpha(cssVar('--income', '#55D889'), .12), borderWidth: 2.5, pointRadius: 0, pointHoverRadius: 4, tension: .32, fill: true, spanGaps: false },
           { label: isWeek ? '前週同期' : `${previousPeriodName}同期`, data: previousBins, borderColor: '#A1A1AA', backgroundColor: 'transparent', borderWidth: 1.8, borderDash: [5, 4], pointRadius: 0, pointHoverRadius: 4, tension: .32, fill: false, spanGaps: false }
         ] },
         options: {
@@ -5091,7 +5207,7 @@
     const net = inc - exp;
 
     animNum(document.getElementById('netAmount'), net, v => `${v < 0 ? '-' : ''}$${Math.abs(v).toLocaleString()}`);
-    document.getElementById('netAmount').style.color = net >= 0 ? 'var(--text)' : 'var(--income)';
+    document.getElementById('netAmount').style.color = net >= 0 ? 'var(--income)' : 'var(--expense)';
     animNum(document.getElementById('totalIncome'), inc, _fmtD);
     animNum(document.getElementById('totalExpense'), opExp, _fmtD);
     animNum(document.getElementById('totalDeduction'), totalDeduction, _fmtD);
@@ -5106,6 +5222,11 @@
       ? `${viewMode === 'month' ? '本月' : '年度'}營收目標 $${targetVal.toLocaleString()}`
       : `${viewMode === 'month' ? '本月' : '年度'}營收目標 ($${targetVal.toLocaleString()})：達成率 ${targetPct}%`;
     document.getElementById('targetPct').textContent = `${targetPct}%`;
+    if (document.getElementById('targetBox')) {
+      document.getElementById('targetBox').dataset.targetGoal = String(Math.max(0, Number(targetVal) || 0));
+      document.getElementById('targetBox').dataset.targetGap = String(gap);
+      document.getElementById('targetBox').dataset.targetDaysLeft = String(daysLeft);
+    }
     document.getElementById('targetProgressBar').style.width = `${displayPct}%`;
     const gap = Math.max(0, targetVal - inc);
     const now = new Date(), today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
@@ -5115,7 +5236,7 @@
     document.getElementById('targetPlan').innerHTML = !(targetVal > 0) ? '' : !gap
       ? `<div><span>超過目標</span><b>$${(inc - targetVal).toLocaleString()}</b></div>`
       : `<div><span>還差</span><b>$${gap.toLocaleString()}</b></div>` + (daysLeft
-        ? `<div><span>剩 ${daysLeft} 天，每天要跑</span><b>$${Math.ceil(gap / daysLeft).toLocaleString()}</b></div>`
+        ? `<div><span>不扣休假 · 剩 ${daysLeft} 天，每天要跑</span><b>$${Math.ceil(gap / daysLeft).toLocaleString()}</b></div>`
         : '<div><span>這段期間</span><b>已結束</b></div>');
     const tBox = document.getElementById('targetBox');
     const tBadge = document.getElementById('targetMetBadge');
@@ -5142,6 +5263,7 @@
         ? `已超出目標 $${(inc - targetVal).toLocaleString()} · 點此修改 ✎`
         : (isMet ? '恭喜達標！點此可調整下一階段目標 ✎' : '點此修改目標 ✎');
     }
+    updateTargetPlannerEstimate();
 
     const incomeTxList = periodList.filter(t => t.type === 'income');
     const totalCount = incomeTxList.length;
@@ -5549,7 +5671,7 @@
         type: 'bar',
         data: { labels: chartLabels, datasets: [{
           label: '營收', data,
-          backgroundColor: rows.map((row, idx) => row && row.count ? (isWeek && row.key === selectedDateStr ? cssVar('--accent','#0A84FF') : 'rgba(100,210,255,.78)') : 'rgba(100,210,255,.11)'),
+          backgroundColor: rows.map((row, idx) => row && row.count ? (isWeek && row.key === selectedDateStr ? cssVar('--accent','#0A84FF') : colorWithAlpha(cssVar('--income','#55D889'),.78)) : colorWithAlpha(cssVar('--income','#55D889'),.11)),
           borderRadius: 5, maxBarThickness: isWeek ? 30 : viewMode === 'month' ? 22 : 34
         }] },
         options: {
