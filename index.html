@@ -288,10 +288,10 @@
       position: relative;
       flex: 1 1 auto;
       min-width: 0;
-      max-width: 210px;
+      max-width: 246px;
       margin: 0;
       display: grid;
-      grid-template-columns: 1fr 1fr;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
       background: rgba(0, 0, 0, 0.35);
       padding: 3px;
       border-radius: 18px;
@@ -303,13 +303,15 @@
       top: 3px;
       bottom: 3px;
       left: 3px;
-      width: calc(50% - 3px);
+      width: calc(33.333% - 2px);
       background: linear-gradient(180deg, #3A3A3F 0%, #2C2C30 100%);
       border-radius: 15px;
       box-shadow: 0 2px 10px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.12);
       transition: transform .32s var(--ease);
     }
     .segment-control.on-chart .seg-indicator { transform: translateX(100%); }
+    .segment-control.on-detail .seg-indicator { transform: translateX(100%); }
+    .segment-control.on-chart .seg-indicator { transform: translateX(200%); }
     .tabbar .segment-btn {
       position: relative;
       z-index: 1;
@@ -347,7 +349,7 @@
     .tabbar .fab {
       position: static;
       transform: none;
-      flex: 0 0 148px;
+      flex: 0 0 132px;
       justify-content: center;
       height: 48px;
       padding: 0 16px;
@@ -3271,9 +3273,13 @@
     .dt-swipe { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; overscroll-behavior-x: contain; scrollbar-width: none; }
     .dt-swipe::-webkit-scrollbar { display: none; }
     .dt-swipe + .dt-swipe { border-top: 1px solid var(--border); }
-    .dt-row { flex: 0 0 100%; box-sizing: border-box; display: flex; align-items: center; gap: 12px; min-height: 64px; padding: 12px 14px; scroll-snap-align: start; }
-    .dt-act { flex: 0 0 72px; border: 0; color: #fff; font: inherit; font-weight: 700; scroll-snap-align: end; }
+    .dt-main { flex: 0 0 100%; min-width: 0; scroll-snap-align: start; }
+    .dt-row { width: 100%; box-sizing: border-box; display: flex; align-items: center; gap: 12px; min-height: 64px; padding: 12px 14px; scroll-snap-align: start; }
+    .dt-act { flex: 0 0 78px; min-height: 64px; border: 0; color: #fff; font: inherit; font-weight: 750; letter-spacing: .2px; scroll-snap-align: end; touch-action: pan-x; }
     .dt-edit { background: #2563eb; } .dt-del { background: #dc2626; }
+    .dt-edit:active, .dt-del:active { filter: brightness(.88); }
+    .dt-row { cursor: pointer; -webkit-tap-highlight-color: transparent; }
+    .dt-row:active { background: color-mix(in srgb, var(--accent) 7%, transparent); }
     .dt-ico { border: 0; width: 42px; height: 42px; border-radius: 14px; font-size: 20px; background: color-mix(in srgb, var(--cat) 22%, transparent); }
     .dt-amt { font-size: 17px; }
     .dt-more { display: none; border: 0; background: none; color: var(--text-muted); font-size: 20px; min-width: 32px; min-height: 40px; }
@@ -3294,6 +3300,18 @@
     #chartView .category-stat-name small { font-size: 12px; }
     #chartView .category-rank-chip { font-size: 11px; }
     #chartView .analysis-subtab { min-height: 44px; font-size: 14px; }
+
+    /* 帳目詳細資訊展開區 */
+    .dt-detail-panel { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px 12px; padding:0 14px 14px 62px; border-top:1px solid var(--border); background:color-mix(in srgb,var(--card) 92%,var(--accent) 8%); }
+    .dt-detail-panel[hidden] { display:none !important; }
+    .dt-detail-cell { min-width:0; display:flex; flex-direction:column; gap:3px; padding-top:10px; }
+    .dt-detail-cell small { color:var(--text-muted); font-size:10px; }
+    .dt-detail-cell strong { color:var(--text); font-size:12px; font-weight:700; overflow-wrap:anywhere; }
+    .dt-row { cursor:pointer; }
+    .dt-row:focus-visible { outline:2px solid var(--accent); outline-offset:-2px; border-radius:12px; }
+    @media (max-width:360px) { .dt-detail-panel { padding-left:14px; } }
+    @media (max-width:380px) { .tabbar-inner { gap:5px; } .tabbar .fab { flex-basis:116px; padding:0 9px; font-size:14px; } .tabbar .segment-control { height:46px; } }
+
 </style>
 </head>
 <body data-tab="calendar">
@@ -3618,6 +3636,11 @@
         <span class="set-txt"><strong>分類管理</strong><small>新增、排序、封存收支分類</small></span>
         <span class="set-chev">›</span>
       </button>
+      <button type="button" class="set-row" onclick="configureQuickAmounts()">
+        <span class="set-ico">＄</span>
+        <span class="set-txt"><strong>常用金額</strong><small id="quickAmountSettingHint">自訂記一筆的快速加總按鈕</small></span>
+        <span class="set-chev">›</span>
+      </button>
     </div>
     <div class="set-card">
       <div class="set-sync-info" id="settingsSyncInfo">同步狀態讀取中…</div>
@@ -3747,14 +3770,7 @@
     </div>
 
     <div class="quick-amount-bar" aria-label="快速金額；向左滑動可使用退回或清除">
-      <div class="quick-amount-main" role="group" aria-label="快速加入金額">
-        <button type="button" class="quick-amt-btn" onclick="addQuickAmount(10, this)">+$10</button>
-        <button type="button" class="quick-amt-btn" onclick="addQuickAmount(50, this)">+$50</button>
-        <button type="button" class="quick-amt-btn" onclick="addQuickAmount(100, this)">+$100</button>
-        <button type="button" class="quick-amt-btn" onclick="addQuickAmount(300, this)">+$300</button>
-        <button type="button" class="quick-amt-btn" onclick="addQuickAmount(500, this)">+$500</button>
-        <button type="button" class="quick-amt-btn" onclick="addQuickAmount(1000, this)">+$1,000</button>
-      </div>
+      <div class="quick-amount-main" id="quickAmountButtons" role="group" aria-label="快速加入金額"></div>
       <div class="quick-amount-extras" role="group" aria-label="其他金額操作">
         <button type="button" class="quick-amt-btn undo" id="undoQuickAmtBtn" onclick="undoQuickAmount(this)">退回</button>
         <button type="button" class="quick-amt-btn clear" onclick="clearAmount(this)">清除</button>
@@ -4120,6 +4136,10 @@
   let localUpdatedAt = Number(safeGetRaw('driver_ledger_updated_at_v1', '0')) || 0;
   let pendingCloudPush = safeGetRaw('driver_ledger_pending_push_v1', '0') === '1';
   let deletedIds = safeGetStorage('driver_deleted_ids_v1', {});
+  // 最近一次刪除的復原快照；復原時以新 ID 建立，避免雲端已收到的刪除墓碑再次隱藏資料。
+  let lastDeletedSnapshot = null;
+  let deleteUndoTimer = null;
+  let deleteUndoToast = null;
   let lastSyncedClock = safeGetRaw('driver_ledger_last_sync_clock_v1', '');
   let lastSyncedAt = Number(safeGetRaw('driver_ledger_last_sync_at_v1', '0')) || 0;
 
@@ -4136,6 +4156,33 @@
   let lastSavedCategory = null;
   let lastSavedDate = null;
   let quickAmountHistory = [];
+  const DEFAULT_QUICK_AMOUNTS = [10, 50, 100, 300, 500, 1000];
+  function getQuickAmounts() {
+    try {
+      const saved = JSON.parse(localStorage.getItem('driver_quick_amounts_v1') || 'null');
+      if (Array.isArray(saved) && saved.length >= 2 && saved.length <= 8 && saved.every(v => Number.isSafeInteger(v) && v > 0 && v <= 1000000)) return saved;
+    } catch (_) {}
+    return DEFAULT_QUICK_AMOUNTS.slice();
+  }
+  function renderQuickAmountButtons() {
+    const host = document.getElementById('quickAmountButtons');
+    if (!host) return;
+    host.innerHTML = getQuickAmounts().map(v => `<button type="button" class="quick-amt-btn" data-amount="${v}" onclick="addQuickAmount(${v}, this)">+$${v.toLocaleString()}</button>`).join('');
+    const hint = document.getElementById('quickAmountSettingHint');
+    if (hint) hint.textContent = `目前 ${getQuickAmounts().map(v => '$'+v.toLocaleString()).join('、')}`;
+  }
+  async function configureQuickAmounts() {
+    const current = getQuickAmounts().join(', ');
+    const answer = await uiPrompt('輸入 2～8 個常用金額，以逗號分隔（例如：50, 100, 300, 500, 1000）', current, { title: '自訂常用金額', input: 'text', okText: '儲存' });
+    if (answer === null) return;
+    const values = String(answer).split(/[,，、\s]+/).filter(Boolean).map(v => Number(v.replace(/[$$]/g, '')));
+    if (values.length < 2 || values.length > 8 || values.some(v => !Number.isSafeInteger(v) || v <= 0 || v > 1000000) || new Set(values).size !== values.length) {
+      uiAlert('請輸入 2～8 個不重複的正整數金額，單筆不可超過 1,000,000。'); return;
+    }
+    if (!safeSetStorage('driver_quick_amounts_v1', values)) { uiAlert('儲存失敗，請檢查裝置儲存空間。'); return; }
+    renderQuickAmountButtons();
+    uiToast('常用金額已更新', 'ok');
+  }
   let currentCalcMode = 'opt1';
   let calcModeTouched = false; // 本次記一筆已手動選過回金方式 → 之後換分類不再被分類預設覆蓋
   let editingTxId = null;
@@ -4882,12 +4929,23 @@
     const cat = findCategoryInfo(t.type, t.category), inc = t.type === 'income';
     const note = extractCleanNote(t) || (getTxTipAmount(t) ? `小費 +$${getTxTipAmount(t)}` : '');
     const id = safeHtml(String(t.id));
-    return `<div class="dt-swipe"><div class="dt-row">
+    const expanded = detailOpen.has(String(t.id));
+    const detailRowsHtml = [
+      ['日期', t.date || '—'], ['類型', inc ? '收入' : (dtIsReturn(t) ? '回金支出' : '一般支出')],
+      ['分類', `${cat.icon || ''} ${cat.name || '未分類'}`], ['帳目金額', `${inc ? '+' : '-'}$${Number(t.amount || 0).toLocaleString()}`],
+      ...(inc && t.rawAmount != null ? [['原始總金額', `$${Number(t.rawAmount || 0).toLocaleString()}`]] : []),
+      ...(inc && Number(t.deduction) > 0 ? [['回金', `$${Number(t.deduction).toLocaleString()}`]] : []),
+      ...(inc && Number(t.tipFee) > 0 ? [['小費', `$${Number(t.tipFee).toLocaleString()}`]] : []),
+      ...(inc && t.calcMode ? [['計算方式', ({opt1:'固定回金',opt2:'固定＋百回',opt3:'其他'}[t.calcMode] || t.calcMode)]] : []),
+      ['備註', extractCleanNote(t) || '無'],
+      ...(t.updatedAt ? [['最後更新', new Date(Number(t.updatedAt)).toLocaleString('zh-TW', { hour12: false })]] : [])
+    ].map(([k,v]) => `<div class="dt-detail-cell"><small>${safeHtml(k)}</small><strong>${safeHtml(String(v))}</strong></div>`).join('');
+    return `<div class="dt-swipe ${expanded ? 'expanded' : ''}" data-txid="${id}"><div class="dt-main"><div class="dt-row" role="button" tabindex="0" aria-expanded="${expanded}" aria-label="${expanded ? '收合' : '展開'}${safeHtml(cat.name)}帳目詳細資訊">
       <span class="dt-ico" style="--cat:${safeCategoryColor(cat.color)}">${safeHtml(cat.icon)}</span>
       <span class="dt-name">${safeHtml(cat.name)}<small>${safeHtml(note)}</small></span>
       <span class="dt-amt ${inc ? 'inc-color' : 'exp-color'}">${inc ? '+' : '-'}$${Number(t.amount || 0).toLocaleString()}${inc && t.deduction > 0 ? `<small>回金 -$${Number(t.deduction).toLocaleString()}</small>` : ''}</span>
       <button type="button" class="dt-more" aria-label="顯示修改與刪除">⋯</button>
-    </div><button type="button" class="dt-act dt-edit" data-id="${id}">修改</button><button type="button" class="dt-act dt-del" data-id="${id}">刪除</button></div>`;
+    </div><div class="dt-detail-panel" ${expanded ? '' : 'hidden'}>${detailRowsHtml}</div></div><button type="button" class="dt-act dt-edit" data-id="${id}">修改</button><button type="button" class="dt-act dt-del" data-id="${id}">刪除</button></div>`;
   }
 
   function dtDays(list) {
@@ -4917,7 +4975,7 @@
     set('dtStats', trips.length ? `收入 ${trips.length} 筆，${workDays} 個收入日，平均每日淨利 ${dtMoney(Math.round((inc - exp) / workDays))}` : '這段期間還沒有收入');
     document.getElementById('dtBarExp').style.width = `${inc > 0 ? Math.min(100, Math.max(0, exp / inc * 100)) : (exp > 0 ? 100 : 0)}%`;
     const rows = detailRows();
-    set('dtCount', rows.length ? `共 ${rows.length} 筆，向左滑可修改或刪除` : '');
+    set('dtCount', rows.length ? `共 ${rows.length} 筆` : '');
     const box = document.getElementById('dtList');
     if (!rows.length) { box.innerHTML = '<p class="dt-empty">這段期間沒有符合的紀錄。可用上方箭頭換月份，或按「記一筆」新增。</p>'; return; }
     if (detailRange ? r.days <= 62 : viewMode === 'month') { box.innerHTML = dtDays(rows); return; }
@@ -4947,6 +5005,9 @@
     const keep = e.target.closest('.dt-swipe');
     document.querySelectorAll('.dt-swipe').forEach(w => { if (w !== keep && w.scrollLeft > 0) w.scrollTo({ left: 0, behavior: 'smooth' }); });
   }, { passive: true });
+  document.getElementById('dtList').addEventListener('keydown', e => {
+    if ((e.key === 'Enter' || e.key === ' ') && e.target.classList.contains('dt-row')) { e.preventDefault(); e.target.click(); }
+  });
   document.getElementById('dtSeg').addEventListener('click', e => {
     const b = e.target.closest('button'); if (!b) return;
     detailFilter = b.dataset.f;
@@ -4970,6 +5031,12 @@
   document.getElementById('dtExport').addEventListener('click', exportDetailCsv);
   document.getElementById('dtList').addEventListener('click', e => {
     const act = e.target.closest('.dt-act'), more = e.target.closest('.dt-more');
+    const row = e.target.closest('.dt-row');
+    if (!act && !more && row) {
+      const wrap = row.closest('.dt-swipe'); const txid = wrap?.dataset.txid;
+      if (txid != null) { detailOpen.has(String(txid)) ? detailOpen.delete(String(txid)) : detailOpen.add(String(txid)); renderDetail(); }
+      return;
+    }
     if (more) { const w = more.closest('.dt-swipe'); w.scrollTo({ left: w.scrollLeft > 10 ? 0 : w.scrollWidth, behavior: 'smooth' }); return; }
     if (!act) return;
     act.closest('.dt-swipe').scrollTo({ left: 0 });
@@ -5824,6 +5891,8 @@
     }
   }
 
+  renderQuickAmountButtons();
+
   function addQuickAmount(val, btnEl) {
     if (btnEl) {
       btnEl.classList.remove('pressed');
@@ -6346,10 +6415,47 @@
     saveDataToCloud();
   }
 
+  function showDeleteUndoToast() {
+    const stack = document.getElementById('toastStack');
+    if (!stack) return;
+    if (deleteUndoToast?.isConnected) deleteUndoToast.remove();
+    const el = document.createElement('div');
+    el.className = 'toast ok';
+    el.style.justifyContent = 'space-between';
+    el.innerHTML = '<span>已刪除帳目</span><button type="button" style="border:0;background:transparent;color:var(--accent);font:inherit;font-weight:800;padding:4px 2px">復原</button>';
+    el.querySelector('button').addEventListener('click', () => { undoDeletedTransaction(); el.remove(); if (deleteUndoToast === el) deleteUndoToast = null; });
+    deleteUndoToast = el;
+    stack.appendChild(el);
+    while (stack.children.length > 3) stack.firstChild.remove();
+    setTimeout(() => { if (el.isConnected) { el.classList.add('out'); setTimeout(() => el.remove(), 260); } if (deleteUndoToast === el) deleteUndoToast = null; }, 8000);
+  }
+
+  function undoDeletedTransaction() {
+    if (!lastDeletedSnapshot) return;
+    const restored = { ...lastDeletedSnapshot, id: createRecordId(), updatedAt: Date.now() };
+    const nextTransactions = [...transactions, restored];
+    if (!safeSetStorage('driver_ledger_v1', nextTransactions)) {
+      uiAlert('復原失敗：裝置儲存空間不足，請先釋出空間再試。');
+      return;
+    }
+    transactions = nextTransactions;
+    lastDeletedSnapshot = null;
+    if (deleteUndoToast?.isConnected) deleteUndoToast.remove();
+    deleteUndoToast = null;
+    if (deleteUndoTimer) clearTimeout(deleteUndoTimer);
+    deleteUndoTimer = null;
+    markLocalDirty();
+    renderAll();
+    saveDataToCloud();
+    uiToast('帳目已復原', 'ok');
+  }
+
   async function deleteTransaction(id) {
     if (id == null) return;
     if (!(await uiConfirm('確定要刪除這筆紀錄嗎？', { title: '刪除紀錄', okText: '刪除' }))) return;
     const normalizedId = String(id);
+    const target = transactions.find(t => t.id != null && String(t.id) === normalizedId);
+    if (!target) return;
     const previousTransactions = transactions;
     const previousDeletedIds = deletedIds;
     const nextTransactions = transactions.filter(t => t.id == null || String(t.id) !== normalizedId);
@@ -6362,9 +6468,13 @@
     }
     transactions = nextTransactions;
     deletedIds = nextDeletedIds;
+    lastDeletedSnapshot = { ...target };
+    if (deleteUndoTimer) clearTimeout(deleteUndoTimer);
+    deleteUndoTimer = setTimeout(() => { lastDeletedSnapshot = null; deleteUndoTimer = null; }, 8000);
     markLocalDirty();
     renderAll();
     saveDataToCloud();
+    showDeleteUndoToast();
   }
 
   function openCatModal() {
