@@ -109,11 +109,11 @@
     .cat-chip:active,
     .cal-cell:active,
     .weekly-day-pill:active,
-    .rank-card:active,
-    .target-box:active {
+    .rank-card:active {
       transform: scale(.96);
       opacity: .82;
     }
+    /* 目標外框不再整塊響應點擊；僅編輯按鈕有按壓回饋 */
 
     .header-btn, .mini-copy-btn, .cancel-sheet-btn, .shift-act.ghost, .cat-edit-btns .ghost, .btn-secondary-x, .tx-btn-action {
       background: var(--gray-btn);
@@ -888,8 +888,14 @@
       border: 0.5px solid var(--border);
       padding: 11px 12px;
       border-radius: var(--radius-md);
-      cursor: pointer;
     }
+    .target-edit-trigger {
+      display:block; width:100%; margin:0; padding:0; border:0; border-radius:10px;
+      background:transparent; color:inherit; text-align:left; font:inherit; cursor:pointer;
+      -webkit-appearance:none; appearance:none;
+    }
+    .target-edit-trigger:focus-visible { outline:2px solid var(--accent); outline-offset:4px; }
+    .target-edit-trigger:active { transform:scale(.992); opacity:.88; }
     .target-row {
       display: flex;
       justify-content: space-between;
@@ -3511,17 +3517,19 @@ body.target-rest-lock { overflow:hidden; }
       </div>
       <div class="net-amount tabular" id="netAmount">$0</div>
 
-      <div class="target-box" id="targetBox" onclick="editTarget()" title="點擊修改目標金額">
-        <div class="target-row">
-          <span id="targetLabel" class="target-label">營收目標: $60,000</span>
-          <span class="target-pct-wrap">
-            <span id="targetMetBadge" class="target-met-badge" hidden>已達標</span>
-            <span id="targetPct" class="target-pct">0%</span>
-          </span>
-        </div>
-        <div class="target-track" id="targetProgressTrack" role="progressbar" aria-label="營收目標完成比例" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div id="targetProgressBar" class="target-fill"></div></div>
+      <div class="target-box" id="targetBox" title="營收目標與每日建議">
+        <button type="button" class="target-edit-trigger" id="targetEditTrigger" onclick="editTarget()" aria-label="修改本月或年度營收目標">
+          <div class="target-row">
+            <span id="targetLabel" class="target-label">營收目標: $60,000</span>
+            <span class="target-pct-wrap">
+              <span id="targetMetBadge" class="target-met-badge" hidden>已達標</span>
+              <span id="targetPct" class="target-pct">0%</span>
+            </span>
+          </div>
+          <div class="target-track" id="targetProgressTrack" role="progressbar" aria-label="營收目標完成比例" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div id="targetProgressBar" class="target-fill"></div></div>
+          <div class="target-hint" id="targetHint">點此修改目標 ✎</div>
+        </button>
         <div class="target-plan" id="targetPlan"></div>
-        <div class="target-hint" id="targetHint">點此修改目標 ✎</div>
       </div>
 
       <div class="kpi-mosaic">
@@ -5175,7 +5183,7 @@ body.target-rest-lock { overflow:hidden; }
     document.getElementById('targetPlan').innerHTML = !(targetVal > 0) ? '' : !gap
       ? `<div class="target-plan-row target-plan-done"><span>✓ 已達成目標</span><b>$${(inc - targetVal).toLocaleString()}</b></div>`
       : `<div class="target-plan-row target-plan-gap"><span>◎ 還差金額</span><b>$${gap.toLocaleString()}</b></div>` + (daysLeft
-        ? `<button type="button" class="target-plan-row target-plan-daily" aria-label="每日建議營收，點擊試算休假天數" title="點擊試算休假天數" onclick="event.stopPropagation();openTargetRestCalculator(${daysLeft},${gap})"><span>↗ 每日建議營收</span><b>$${Math.ceil(gap / daysLeft).toLocaleString()}</b></button>`
+        ? `<button type="button" class="target-plan-row target-plan-daily" aria-label="每日建議營收，點擊試算休假天數" title="點擊試算休假天數" onclick="openTargetRestCalculator(${daysLeft},${gap})"><span>↗ 每日建議營收</span><b>$${Math.ceil(gap / daysLeft).toLocaleString()}</b></button>`
         : '<div class="target-plan-row target-plan-period-ended"><span>這段期間</span><b>已結束</b></div>');
     const tBox = document.getElementById('targetBox');
     const tBadge = document.getElementById('targetMetBadge');
