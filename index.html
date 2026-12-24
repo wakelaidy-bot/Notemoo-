@@ -3351,17 +3351,23 @@
 .inc-color, .income-color, .kpi-income .day-kpi-val, .m-inc strong { color: var(--income) !important; }
 .exp-color, .expense-color, .expense-kpi-val, .kpi-expense .day-kpi-val, .m-exp strong { color: var(--expense) !important; }
 .deduct-color, .return-color, .kpi-deduct .day-kpi-val, .m-ded strong { color: var(--deduct) !important; }
-#targetPlan { display:grid; gap:7px; margin-top:10px; }
-#targetPlan .target-plan-row { display:flex; align-items:center; justify-content:space-between; gap:10px; min-width:0; }
-#targetPlan .target-plan-row span { font-size:12px; color:var(--text-muted); }
-#targetPlan .target-plan-row b { font-size:15px; font-weight:850; font-variant-numeric:tabular-nums; white-space:nowrap; }
+/* 目標資訊：固定雙欄卡片，避免窄螢幕標籤與金額被擠成直排 */
+#targetPlan { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:9px; margin-top:11px; align-items:stretch; }
+#targetPlan .target-plan-row { min-width:0; min-height:76px; box-sizing:border-box; display:flex; flex-direction:column; align-items:flex-start; justify-content:space-between; gap:8px; padding:11px 12px; border-radius:14px; background:var(--card-elevated); border:1px solid var(--border); text-align:left; }
+#targetPlan .target-plan-row span { display:block; max-width:100%; font-size:12px; line-height:1.25; color:var(--text-muted); white-space:nowrap; }
+#targetPlan .target-plan-row b { display:block; max-width:100%; font-size:clamp(15px,4.3vw,19px); line-height:1.15; font-weight:850; font-variant-numeric:tabular-nums; letter-spacing:-.35px; white-space:nowrap; }
 #targetPlan .target-plan-gap b { color:var(--expense); }
-#targetPlan .target-plan-daily { padding:9px 11px; border-radius:12px; background:color-mix(in srgb,var(--income) 10%,var(--card-elevated)); border:1px solid color-mix(in srgb,var(--income) 25%,var(--border)); }
-#targetPlan .target-plan-daily span { color:var(--income); font-weight:700; }
-#targetPlan .target-plan-daily b { color:var(--income); font-size:18px; }
-.target-rest-open { width:100%; display:flex; align-items:center; gap:8px; min-height:39px; padding:0 11px; border:1px solid var(--border); border-radius:11px; color:var(--text); background:var(--card-elevated); font-size:12px; font-weight:750; text-align:left; cursor:pointer; }
-.target-rest-open > span:first-child { color:var(--accent); font-size:16px; }
-.target-rest-arrow { margin-left:auto; color:var(--text-muted); font-size:20px; }
+#targetPlan .target-plan-daily { width:100%; position:relative; padding-right:34px; color:var(--income); background:color-mix(in srgb,var(--income) 9%,var(--card-elevated)); border:1px solid color-mix(in srgb,var(--income) 28%,var(--border)); cursor:pointer; font:inherit; text-align:left; appearance:none; -webkit-appearance:none; transition:transform .14s,border-color .18s,background .18s; }
+#targetPlan .target-plan-daily span { color:var(--income); font-weight:750; }
+#targetPlan .target-plan-daily b { color:var(--income); font-size:clamp(15px,4.3vw,19px); }
+#targetPlan .target-plan-daily::after { content:'↗'; position:absolute; right:12px; top:12px; color:var(--income); font-size:15px; font-weight:800; }
+#targetPlan .target-plan-daily:active { transform:scale(.98); }
+#targetPlan .target-plan-daily:focus-visible { outline:2px solid var(--income); outline-offset:2px; }
+/* 回金在所有彙總／明細中固定使用同一琥珀色 */
+.deduct-color, .return-color, #totalDeduction, .ret-title b, .ret-title strong, .ret-row strong { color:var(--return) !important; }
+.ret-bar i { background:var(--return) !important; }
+#targetPlan .target-plan-done, #targetPlan > .target-plan-row:not(.target-plan-gap):not(.target-plan-daily) { grid-column:1/-1; min-height:54px; flex-direction:row; align-items:center; }
+@media (max-width:350px) { #targetPlan { gap:7px; } #targetPlan .target-plan-row { padding:10px 9px; min-height:72px; } #targetPlan .target-plan-row span { font-size:11px; } #targetPlan .target-plan-row b { font-size:14px; letter-spacing:-.5px; } }
 .target-rest-modal { position:fixed; inset:0; z-index:10050; display:none; align-items:flex-end; justify-content:center; }
 .target-rest-modal.open { display:flex; }
 .target-rest-backdrop { position:absolute; inset:0; background:rgba(0,0,0,.62); backdrop-filter:blur(5px); }
@@ -5169,8 +5175,8 @@ body.target-rest-lock { overflow:hidden; }
     document.getElementById('targetPlan').innerHTML = !(targetVal > 0) ? '' : !gap
       ? `<div class="target-plan-row target-plan-done"><span>✓ 已達成目標</span><b>$${(inc - targetVal).toLocaleString()}</b></div>`
       : `<div class="target-plan-row target-plan-gap"><span>◎ 還差金額</span><b>$${gap.toLocaleString()}</b></div>` + (daysLeft
-        ? `<div class="target-plan-row target-plan-daily"><span>↗ 每日建議營收</span><b>$${Math.ceil(gap / daysLeft).toLocaleString()}</b></div><button type="button" class="target-rest-open" onclick="openTargetRestCalculator(${daysLeft},${gap})"><span>☷</span> 休假天數試算 <span class="target-rest-arrow">›</span></button>`
-        : '<div class="target-plan-row"><span>這段期間</span><b>已結束</b></div>');
+        ? `<button type="button" class="target-plan-row target-plan-daily" aria-label="每日建議營收，點擊試算休假天數" title="點擊試算休假天數" onclick="event.stopPropagation();openTargetRestCalculator(${daysLeft},${gap})"><span>↗ 每日建議營收</span><b>$${Math.ceil(gap / daysLeft).toLocaleString()}</b></button>`
+        : '<div class="target-plan-row target-plan-period-ended"><span>這段期間</span><b>已結束</b></div>');
     const tBox = document.getElementById('targetBox');
     const tBadge = document.getElementById('targetMetBadge');
     const tHint = document.getElementById('targetHint');
