@@ -1,5 +1,5 @@
 // 運轉帳本離線快取；API 請求不經過 Service Worker。
-const CACHE = 'driver-ledger-cache-v13';
+const CACHE = 'driver-ledger-cache-v11';
 const CACHE_PREFIX = 'driver-ledger-cache-';
 const LEGACY_CACHE = 'ledger-v1';
 
