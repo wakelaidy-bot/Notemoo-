@@ -3210,7 +3210,66 @@
     .set-sync-actions { padding: 10px 14px 14px; }
     .set-sync-actions .btn-primary-x { width: 100%; }
     #settingsView #backupCard { margin-bottom: 12px; }
-  </style>
+  
+    /* 明細分頁 */
+    .tabbar .segment-control { grid-template-columns: repeat(3, 1fr); flex: 0 1 216px; max-width: 216px; }
+    .tabbar .seg-indicator { width: calc((100% - 6px) / 3); }
+    .segment-control.on-detail .seg-indicator { transform: translateX(100%); }
+    .segment-control.on-chart .seg-indicator { transform: translateX(200%); }
+    .tabbar .fab { white-space: nowrap; min-width: 0; }
+    .tabbar .segment-control { flex-basis: 204px; }
+    .dt-sum { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 16px; font-variant-numeric: tabular-nums; }
+    .dt-net span, .dt-cells span, .dt-count { font-size: 13px; color: var(--text-muted); }
+    .dt-net strong { display: block; font-size: 34px; line-height: 1.2; }
+    .dt-cells { display: grid; grid-template-columns: repeat(3, 1fr); border-top: 1px solid var(--border); margin-top: 12px; padding-top: 10px; }
+    .dt-cells b { display: block; font-size: 17px; }
+    .dt-seg { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; padding: 4px; margin: 12px 0 8px; background: var(--card-elevated); border-radius: var(--radius-md); }
+    .dt-seg button { min-height: 40px; border: 0; border-radius: var(--radius-sm); background: none; color: var(--text-muted); font: inherit; font-weight: 600; }
+    .dt-seg button.on { background: var(--accent); color: #fff; }
+    .dt-tools { display: flex; gap: 8px; margin-bottom: 8px; }
+    .dt-tools input, .dt-tools button { min-height: 44px; border: 1px solid var(--border-strong); border-radius: var(--radius-sm); background: var(--card); color: var(--text); font: inherit; font-size: 16px; padding: 0 12px; }
+    .dt-tools input { flex: 1; min-width: 0; }
+    .dt-day h3 { display: flex; justify-content: space-between; font-size: 13px; color: var(--text-muted); margin: 14px 4px 6px; }
+    .dt-row { display: flex; align-items: center; gap: 12px; width: 100%; padding: 10px 12px; background: var(--card); color: var(--text); border: 0; border-bottom: 1px solid var(--border); font: inherit; text-align: left; }
+    .dt-row:first-of-type { border-radius: var(--radius-md) var(--radius-md) 0 0; }
+    .dt-row:last-of-type { border-radius: 0 0 var(--radius-md) var(--radius-md); border-bottom: 0; }
+    .dt-row:only-of-type { border-radius: var(--radius-md); }
+    .dt-ico { display: grid; place-items: center; width: 36px; height: 36px; flex: none; border-radius: 50%; border: 2px solid var(--cat); }
+    .dt-name { flex: 1; min-width: 0; font-weight: 600; }
+    .dt-name small, .dt-amt small { display: block; font-size: 12px; font-weight: 400; color: var(--text-muted); overflow-wrap: anywhere; }
+    .dt-amt { text-align: right; font-weight: 700; font-variant-numeric: tabular-nums; }
+    .dt-month { margin-top: 8px; }
+    .dt-month summary { display: grid; grid-template-columns: 44px 1fr auto auto; gap: 10px; align-items: center; padding: 14px 12px; background: var(--card-elevated); border-radius: var(--radius-md); cursor: pointer; }
+    .dt-month summary span { font-size: 12px; color: var(--text-muted); }
+    .dt-empty { color: var(--text-muted); text-align: center; padding: 36px 16px; }
+
+    /* 自訂區間與全站質感 */
+    body.dt-custom[data-tab="detail"] .month-selector { visibility: hidden; }
+    .dt-mode { display: grid; grid-template-columns: 1fr 1fr; margin-bottom: 10px; border-bottom: 1px solid var(--border-strong); }
+    .dt-mode button { min-height: 44px; border: 0; border-bottom: 3px solid transparent; background: none; color: var(--text-muted); font: inherit; font-weight: 700; }
+    .dt-mode button.on { color: var(--text); border-bottom-color: var(--accent); }
+    .dt-range { margin-bottom: 10px; }
+    .dt-chips { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 8px; }
+    .dt-chips button { flex: 1 0 auto; min-height: 38px; padding: 0 10px; border: 1px solid var(--border-strong); border-radius: 99px; background: var(--card); color: var(--text); font: inherit; font-size: 14px; }
+    .dt-chips button.on { border-color: var(--accent); background: var(--accent); color: #fff; }
+    .dt-dates { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .dt-dates label { font-size: 12px; color: var(--text-muted); min-width: 0; }
+    .dt-dates input { display: block; box-sizing: border-box; width: 100%; min-height: 44px; margin-top: 4px; padding: 0 10px; border: 1px solid var(--border-strong); border-radius: var(--radius-sm); background: var(--card); color: var(--text); font: inherit; font-size: 16px; }
+    html[data-theme="dark"] .dt-dates input { color-scheme: dark; }
+    .dt-sum { border-top: 3px solid var(--accent); box-shadow: var(--card-shadow); }
+    .dt-bar { height: 8px; margin: 10px 0 6px; border-radius: 99px; overflow: hidden; background: var(--income); }
+    .dt-bar i { display: block; float: right; height: 100%; background: var(--expense); }
+    #dtStats { display: block; color: var(--text-muted); }
+    .dt-day h3 { position: sticky; top: 58px; z-index: 2; background: var(--bg); padding: 6px 0; }
+    button { -webkit-tap-highlight-color: transparent; touch-action: manipulation; transition: transform .12s, filter .12s; }
+    button:not(.fab):active { transform: scale(.96); filter: brightness(1.12); }
+    button:focus-visible, .dt-tools input:focus-visible, .dt-dates input:focus-visible, summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+    .container { font-variant-numeric: tabular-nums; }
+    #calendarView button, #chartView button, #settingsView button { min-height: 36px; }
+    .backup-tile, .set-row { min-height: 56px; }
+    .quick-amt-btn, .shift-btn, .submit-btn, .cancel-sheet-btn { min-height: 46px; }
+    @media (prefers-reduced-motion: reduce) { button { transition: none; } button:active { transform: none; } }
+</style>
 </head>
 <body data-tab="calendar">
 <h1 class="sr-only">運轉帳本</h1>
@@ -3489,6 +3548,38 @@
     </div>
   </div>
 
+  <!-- 明細分頁 -->
+  <div id="detailView" class="tab-view" style="display:none;">
+    <div class="dt-mode" id="dtMode">
+      <button type="button" class="on" data-m="period">月／年</button><button type="button" id="dtModeRange" data-m="range">自訂區間</button>
+    </div>
+    <div class="dt-range" id="dtRange" hidden>
+      <div class="dt-chips" id="dtChips">
+        <button type="button" data-q="week">本週</button><button type="button" data-q="lastweek">上週</button><button type="button" data-q="half1">上半月</button><button type="button" data-q="half2">下半月</button><button type="button" data-q="d30">近 30 天</button>
+      </div>
+      <div class="dt-dates"><label>開始<input type="date" id="dtFrom"></label><label>結束<input type="date" id="dtTo"></label></div>
+    </div>
+    <div class="dt-sum">
+      <div class="dt-net"><span id="dtTitle">本期淨利</span><strong id="dtNet">$0</strong></div>
+      <div class="dt-bar" aria-hidden="true"><i id="dtBarExp"></i></div>
+      <small id="dtStats"></small>
+      <div class="dt-cells">
+        <div><span>收入</span><b class="inc-color" id="dtInc">$0</b></div>
+        <div><span>支出</span><b class="exp-color" id="dtExp">$0</b></div>
+        <div><span>回金</span><b id="dtRet" style="color:var(--deduct)">$0</b></div>
+      </div>
+    </div>
+    <div class="dt-seg" id="dtSeg">
+      <button type="button" data-f="all" class="on">全部</button><button type="button" data-f="income">收入</button><button type="button" data-f="expense">支出</button><button type="button" data-f="return">回金</button>
+    </div>
+    <div class="dt-tools">
+      <input type="search" id="dtSearch" placeholder="搜尋分類、備註、金額" aria-label="搜尋明細">
+      <button type="button" id="dtExport">匯出 CSV</button>
+    </div>
+    <div class="dt-count" id="dtCount" aria-live="polite"></div>
+    <div id="dtList"></div>
+  </div>
+
   <!-- 設定分頁 -->
   <div id="settingsView" class="tab-view" style="display:none;">
     <div class="set-card">
@@ -3551,6 +3642,7 @@
     <div class="segment-control" id="segmentControl">
       <span class="seg-indicator"></span>
       <button class="segment-btn active" id="tabCalendar" onclick="switchTab('calendar')"><span class="seg-ico">📅</span><span>日曆</span></button>
+      <button class="segment-btn" id="tabDetail" onclick="switchTab('detail')"><span class="seg-ico">🧾</span><span>明細</span></button>
       <button class="segment-btn" id="tabChart" onclick="switchTab('chart')"><span class="seg-ico">📊</span><span>分析</span></button>
     </div>
     <button class="fab" onclick="openModal()" aria-label="記一筆"><span class="fab-plus"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></span><span class="fab-txt">記一筆</span></button>
@@ -4714,7 +4806,142 @@
     }
   }
 
+  var detailFilter = 'all';
+  var detailOpen = new Set();
+  const dtMoney = v => `${v < 0 ? '-' : ''}$${Math.abs(v).toLocaleString()}`;
+  const dtIsReturn = t => t.type === 'expense' && (isFixedDeductExpense(t) || isOtherDeductExpense(t));
+
+  var detailRange = false;
+  function dtBase() {
+    if (!detailRange) return getFilteredTransactions();
+    let a = document.getElementById('dtFrom').value, b = document.getElementById('dtTo').value;
+    if (!a || !b) return [];
+    if (a > b) [a, b] = [b, a];
+    return transactions.filter(t => t.date && t.date >= a && t.date <= b)
+      .sort((x, y) => String(y.date).localeCompare(String(x.date)) || y.id - x.id);
+  }
+
+  function dtRangeInfo() {
+    const v = [document.getElementById('dtFrom').value, document.getElementById('dtTo').value].sort();
+    const days = v[0] ? Math.round((Date.parse(v[1]) - Date.parse(v[0])) / 864e5) + 1 : 0;
+    return { from: v[0], to: v[1], days };
+  }
+
+  function dtQuick(q) {
+    const n = new Date(), y = n.getFullYear(), m = n.getMonth(), d = n.getDate();
+    const mon = d - (n.getDay() + 6) % 7;
+    const [a, b] = {
+      week: [new Date(y, m, mon), new Date(y, m, mon + 6)],
+      lastweek: [new Date(y, m, mon - 7), new Date(y, m, mon - 1)],
+      half1: [new Date(y, m, 1), new Date(y, m, 15)],
+      half2: [new Date(y, m, 16), new Date(y, m + 1, 0)],
+      d30: [new Date(y, m, d - 29), n]
+    }[q];
+    document.getElementById('dtFrom').value = formatDateYMD(a);
+    document.getElementById('dtTo').value = formatDateYMD(b);
+    document.querySelectorAll('#dtChips button').forEach(x => x.classList.toggle('on', x.dataset.q === q));
+    renderDetail();
+  }
+
+  function detailRows() {
+    const q = document.getElementById('dtSearch').value.trim().toLowerCase();
+    return dtBase().filter(t => {
+      if (detailFilter === 'income' && t.type !== 'income') return false;
+      if (detailFilter === 'expense' && (t.type !== 'expense' || dtIsReturn(t))) return false;
+      if (detailFilter === 'return' && !(dtIsReturn(t) || Number(t.deduction) > 0)) return false;
+      return !q || `${findCategoryInfo(t.type, t.category).name} ${extractCleanNote(t)} ${t.amount} ${t.date}`.toLowerCase().includes(q);
+    });
+  }
+
+  function dtRow(t) {
+    const cat = findCategoryInfo(t.type, t.category), inc = t.type === 'income';
+    const note = extractCleanNote(t) || (getTxTipAmount(t) ? `小費 +$${getTxTipAmount(t)}` : '');
+    return `<button type="button" class="dt-row" data-id="${safeHtml(String(t.id))}">
+      <span class="dt-ico" style="--cat:${safeCategoryColor(cat.color)}">${safeHtml(cat.icon)}</span>
+      <span class="dt-name">${safeHtml(cat.name)}<small>${safeHtml(note)}</small></span>
+      <span class="dt-amt ${inc ? 'inc-color' : 'exp-color'}">${inc ? '+' : '-'}$${Number(t.amount || 0).toLocaleString()}${inc && t.deduction > 0 ? `<small>回金 -$${Number(t.deduction).toLocaleString()}</small>` : ''}</span>
+    </button>`;
+  }
+
+  function dtDays(list) {
+    const days = new Map();
+    list.forEach(t => { if (!days.has(t.date)) days.set(t.date, []); days.get(t.date).push(t); });
+    return [...days].map(([date, items]) => {
+      const net = items.reduce((a, t) => a + (t.type === 'income' ? 1 : -1) * t.amount, 0);
+      const wd = '日一二三四五六'[new Date(date + 'T00:00').getDay()];
+      return `<section class="dt-day"><h3><span>${Number(date.slice(5, 7))}/${Number(date.slice(8, 10))}（${wd}）</span><span>小計 ${dtMoney(net)}</span></h3>${items.map(dtRow).join('')}</section>`;
+    }).join('');
+  }
+
+  function renderDetail() {
+    let inc = 0, exp = 0, op = 0, ret = 0;
+    dtBase().forEach(t => {
+      if (t.type === 'income') { inc += t.amount; ret += (t.deduction || 0); }
+      else { exp += t.amount; if (dtIsReturn(t)) ret += t.amount; else op += t.amount; }
+    });
+    const set = (id, v) => { document.getElementById(id).textContent = v; };
+    const md = d => d ? d.replace(/-/g, '/') : '';
+    const r = dtRangeInfo();
+    set('dtTitle', detailRange ? (r.days ? `${md(r.from)}–${md(r.to)} 淨利（${r.days} 天）` : '請選擇開始與結束日期') : viewMode === 'month' ? `${currentYear} 年 ${currentMonth + 1} 月淨利` : `${currentYear} 年淨利`);
+    set('dtNet', dtMoney(inc - exp)); set('dtInc', dtMoney(inc)); set('dtExp', dtMoney(op)); set('dtRet', dtMoney(ret));
+
+    const trips = dtBase().filter(t => t.type === 'income');
+    const workDays = new Set(trips.map(t => t.date)).size;
+    set('dtStats', trips.length ? `收入 ${trips.length} 筆，${workDays} 個收入日，平均每日淨利 ${dtMoney(Math.round((inc - exp) / workDays))}` : '這段期間還沒有收入');
+    document.getElementById('dtBarExp').style.width = `${inc > 0 ? Math.min(100, Math.max(0, exp / inc * 100)) : (exp > 0 ? 100 : 0)}%`;
+    const rows = detailRows();
+    set('dtCount', rows.length ? `共 ${rows.length} 筆，點一筆可修改` : '');
+    const box = document.getElementById('dtList');
+    if (!rows.length) { box.innerHTML = '<p class="dt-empty">這段期間沒有符合的紀錄。可用上方箭頭換月份，或按「記一筆」新增。</p>'; return; }
+    if (detailRange ? r.days <= 62 : viewMode === 'month') { box.innerHTML = dtDays(rows); return; }
+    const months = new Map();
+    rows.forEach(t => { const k = t.date.slice(0, 7); if (!months.has(k)) months.set(k, []); months.get(k).push(t); });
+    box.innerHTML = [...months].map(([k, items]) => {
+      const sum = type => items.filter(t => t.type === type).reduce((a, t) => a + t.amount, 0);
+      const open = detailOpen.has(k);
+      return `<details class="dt-month" data-m="${k}" ${open ? 'open' : ''}><summary><strong>${detailRange ? k.replace('-', '/') : Number(k.slice(5)) + ' 月'}</strong><span>${items.length} 筆</span><b class="inc-color">+${dtMoney(sum('income'))}</b><b class="exp-color">-${dtMoney(sum('expense'))}</b></summary>${dtDays(items)}</details>`;
+    }).join('');
+    box.querySelectorAll('details').forEach(d => d.addEventListener('toggle', () => { d.open ? detailOpen.add(d.dataset.m) : detailOpen.delete(d.dataset.m); }));
+  }
+
+  function exportDetailCsv() {
+    const cell = v => { let x = String(v ?? ''); if (/^[=+\-@]/.test(x)) x = "'" + x; return `"${x.replace(/"/g, '""')}"`; };
+    const lines = [['日期', '類型', '分類', '金額', '回金', '備註']].concat(detailRows().map(t =>
+      [t.date, t.type === 'income' ? '收入' : '支出', findCategoryInfo(t.type, t.category).name, t.amount, t.deduction || 0, extractCleanNote(t)]));
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob(['\ufeff' + lines.map(l => l.map(cell).join(',')).join('\r\n')], { type: 'text/csv;charset=utf-8' }));
+    a.download = detailRange ? `明細_${dtRangeInfo().from}_${dtRangeInfo().to}.csv` : `明細_${currentYear}${viewMode === 'month' ? '-' + String(currentMonth + 1).padStart(2, '0') : ''}.csv`;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  }
+
+  document.getElementById('dtSeg').addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return;
+    detailFilter = b.dataset.f;
+    document.querySelectorAll('#dtSeg button').forEach(x => x.classList.toggle('on', x === b));
+    renderDetail();
+  });
+  document.getElementById('dtMode').addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return;
+    detailRange = b.dataset.m === 'range';
+    document.querySelectorAll('#dtMode button').forEach(x => x.classList.toggle('on', x === b));
+    document.getElementById('dtRange').hidden = !detailRange;
+    document.body.classList.toggle('dt-custom', detailRange);
+    if (detailRange && !document.getElementById('dtFrom').value) dtQuick('week'); else renderDetail();
+  });
+  document.getElementById('dtChips').addEventListener('click', e => { const b = e.target.closest('button'); if (b) dtQuick(b.dataset.q); });
+  ['dtFrom', 'dtTo'].forEach(id => document.getElementById(id).addEventListener('change', () => {
+    document.querySelectorAll('#dtChips button').forEach(x => x.classList.remove('on'));
+    renderDetail();
+  }));
+  document.getElementById('dtSearch').addEventListener('input', () => renderDetail());
+  document.getElementById('dtExport').addEventListener('click', exportDetailCsv);
+  document.getElementById('dtList').addEventListener('click', e => {
+    const row = e.target.closest('.dt-row'); if (row) editTransaction(row.dataset.id);
+  });
+
   function renderAll() {
+    if (document.body.dataset.tab === 'detail') renderDetail();
     try { syncViewModePill(); } catch (_) {}
     renderCalendar();
     renderSelectedDayView();
@@ -5501,8 +5728,8 @@
   }
 
   function switchTab(tab) {
-    if (tab !== 'chart' && tab !== 'settings') tab = 'calendar';
-    const views = { calendar: 'calendarView', chart: 'chartView', settings: 'settingsView' };
+    if (tab !== 'chart' && tab !== 'settings' && tab !== 'detail') tab = 'calendar';
+    const views = { calendar: 'calendarView', chart: 'chartView', detail: 'detailView', settings: 'settingsView' };
     Object.keys(views).forEach(k => {
       const el = document.getElementById(views[k]);
       if (el) el.style.display = k === tab ? 'block' : 'none';
@@ -5513,16 +5740,19 @@
     target.classList.add('fade-in');
     document.getElementById('tabCalendar').classList.toggle('active', tab === 'calendar');
     document.getElementById('tabChart').classList.toggle('active', tab === 'chart');
+    document.getElementById('tabDetail').classList.toggle('active', tab === 'detail');
     if (tab !== 'settings') lastMainTab = tab;
     const seg = document.getElementById('segmentControl');
     if (seg) {
       // 設定頁時，滑動指示器保留在原位但隱藏，兩個分頁都不亮。
       seg.classList.toggle('on-chart', lastMainTab === 'chart');
+      seg.classList.toggle('on-detail', lastMainTab === 'detail');
       seg.classList.toggle('on-settings', tab === 'settings');
     }
     const sb = document.getElementById('settingsBtn');
     if (sb) { sb.classList.toggle('active', tab === 'settings'); sb.setAttribute('aria-pressed', String(tab === 'settings')); }
     document.body.dataset.tab = tab;
+    if (tab === 'detail') renderDetail();
     if (tab === 'chart') {
       renderAnalysisPane();
       ensureChartReady();
