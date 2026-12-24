@@ -3073,7 +3073,11 @@
 
     /* 日期／備註：同一列，變矮 */
     #txBottomSheet .meta-inputs { grid-template-columns: 1fr 1.25fr; gap: 6px; margin-bottom: 8px; }
-    #txBottomSheet .meta-inputs input { min-height: 40px; height: 40px; padding: 0 10px; border-radius: 12px; font-size: 15px; }
+    #txBottomSheet .meta-inputs { min-width: 0; width: 100%; }
+    #txBottomSheet .meta-inputs > * { min-width: 0; }
+    #txBottomSheet .meta-inputs input { box-sizing: border-box; width: 100%; min-width: 0; max-width: 100%; min-height: 40px; height: 40px; padding: 0 10px; border-radius: 12px; font-size: 15px; }
+    #txBottomSheet.note-editing { overflow-x: hidden; overscroll-behavior-x: none; }
+    #txBottomSheet.note-editing .meta-inputs { grid-template-columns: minmax(0,1fr) minmax(0,1.25fr); }
 
     /* 底部按鈕 */
     #txBottomSheet .sheet-footer-actions { grid-template-columns: 76px 1fr; gap: 8px; padding-top: 4px; background: linear-gradient(to top, var(--card) 75%, transparent); }
@@ -3092,7 +3096,9 @@
        全站細節美化
        ===================================================================== */
     /* 首頁明細卡：原本左右內距為 0，上線卡與四格 KPI 貼著外框邊緣 */
-    .day-summary-bar { padding: 12px 9px 13px; gap: 10px; }
+    .day-summary-bar { padding: 9px 9px 10px; gap: 8px; }
+    .day-summary-bar .day-kpi-item { min-height: 58px; padding-top: 7px; padding-bottom: 7px; }
+    .day-summary-bar .day-kpi-label { line-height: 1.15; }
     .day-summary-bar .shift-card { padding: 9px 10px; }
     .day-summary-bar .shift-row { gap: 8px; }
     .day-summary-bar .shift-metrics-pair { flex: 0 1 136px; min-width: 118px; padding: 4px 8px; }
@@ -3975,7 +3981,7 @@ body.target-rest-lock { overflow:hidden; }
         <button type="button" onclick="addOtherReturn(50, this)">+50</button>
         <button type="button" onclick="addOtherReturn(100, this)">+100</button>
         <button type="button" class="orc-undo" id="undoOtherReturnBtn" onclick="undoOtherReturn(this)">退回</button>
-        <small>儲存時會自動另記一筆「其他回金」支出</small>
+        <small>其他回金會從總金額扣除，並獨立列入回金統計</small>
       </div>
       <div class="calc-preview">
         <span id="calcFormulaText">公式：(總金額 - 固定回金) + 小費</span>
@@ -4711,7 +4717,9 @@ body.target-rest-lock { overflow:hidden; }
     const amtInput = document.getElementById('inputAmount');
     const noteInput = document.getElementById('inputNote');
     if (amtInput) amtInput.addEventListener('focus', scrollSheetToSubmit);
-    if (noteInput) noteInput.addEventListener('focus', scrollSheetToSubmit);
+    // 備註欄聚焦時不再強制捲動整個底部面板，避免 iOS 鍵盤出現時版面跳動。
+    if (noteInput) noteInput.addEventListener('focus', () => { document.getElementById('txBottomSheet')?.classList.add('note-editing'); });
+    if (noteInput) noteInput.addEventListener('blur', () => { document.getElementById('txBottomSheet')?.classList.remove('note-editing'); });
 
     window.addEventListener('online', () => {
       if (pendingCloudPush) saveDataToCloud();
@@ -5157,7 +5165,7 @@ body.target-rest-lock { overflow:hidden; }
     return dtBase().filter(t => {
       if (detailFilter === 'income' && t.type !== 'income') return false;
       if (detailFilter === 'expense' && (t.type !== 'expense' || dtIsReturn(t))) return false;
-      if (detailFilter === 'return' && !(dtIsReturn(t) || Number(t.deduction) > 0)) return false;
+      if (detailFilter === 'return' && !(dtIsReturn(t) || getTxReturnTotal(t) > 0)) return false;
       return !q || `${findCategoryInfo(t.type, t.category).name} ${extractCleanNote(t)} ${t.amount} ${t.date}`.toLowerCase().includes(q);
     });
   }
@@ -5171,7 +5179,8 @@ body.target-rest-lock { overflow:hidden; }
       ['日期', t.date || '—'], ['類型', inc ? '收入' : (dtIsReturn(t) ? '回金支出' : '一般支出')],
       ['分類', `${cat.icon || ''} ${cat.name || '未分類'}`], ['帳目金額', `${inc ? '+' : '-'}$${Number(t.amount || 0).toLocaleString()}`],
       ...(inc && t.rawAmount != null ? [['原始總金額', `$${Number(t.rawAmount || 0).toLocaleString()}`]] : []),
-      ...(inc && Number(t.deduction) > 0 ? [['回金', `$${Number(t.deduction).toLocaleString()}`]] : []),
+      ...(inc && Number(t.deduction) > 0 ? [['自動回金', `$${Number(t.deduction).toLocaleString()}`]] : []),
+      ...(inc && Number(t.otherReturnAmount) > 0 ? [['其他回金', `$${Number(t.otherReturnAmount).toLocaleString()}`]] : []),
       ...(inc && Number(t.tipFee) > 0 ? [['小費', `$${Number(t.tipFee).toLocaleString()}`]] : []),
       ...(inc && t.calcMode ? [['計算方式', ({opt1:'固定回金',opt2:'固定＋百回',opt3:'其他'}[t.calcMode] || t.calcMode)]] : []),
       ['備註', extractCleanNote(t) || '無'],
@@ -5180,7 +5189,7 @@ body.target-rest-lock { overflow:hidden; }
     return `<div class="dt-swipe ${expanded ? 'expanded' : ''}" data-txid="${id}"><div class="dt-main"><div class="dt-row" role="button" tabindex="0" aria-expanded="${expanded}" aria-label="${expanded ? '收合' : '展開'}${safeHtml(cat.name)}帳目詳細資訊">
       <span class="dt-ico" style="--cat:${safeCategoryColor(cat.color)}">${safeHtml(cat.icon)}</span>
       <span class="dt-name">${safeHtml(cat.name)}<small>${safeHtml(note)}</small></span>
-      <span class="dt-amt ${inc ? 'inc-color' : 'exp-color'}">${inc ? '+' : '-'}$${Number(t.amount || 0).toLocaleString()}${inc && t.deduction > 0 ? `<small>回金 -$${Number(t.deduction).toLocaleString()}</small>` : ''}</span>
+      <span class="dt-amt ${inc ? 'inc-color' : 'exp-color'}">${inc ? '+' : '-'}$${Number(t.amount || 0).toLocaleString()}${inc && getTxReturnTotal(t) > 0 ? `<small>回金 -$${getTxReturnTotal(t).toLocaleString()}</small>` : ''}</span>
       <button type="button" class="dt-more" aria-label="顯示修改與刪除">⋯</button>
     </div><div class="dt-detail-panel" ${expanded ? '' : 'hidden'}>${detailRowsHtml}</div></div><button type="button" class="dt-act dt-edit" data-id="${id}">修改</button><button type="button" class="dt-act dt-del" data-id="${id}">刪除</button></div>`;
   }
@@ -5199,7 +5208,7 @@ body.target-rest-lock { overflow:hidden; }
     document.querySelectorAll('#dtMode button').forEach(x => x.classList.toggle('on', x.dataset.m === (detailRange ? 'range' : viewMode)));
     let inc = 0, exp = 0, op = 0, ret = 0;
     dtBase().forEach(t => {
-      if (t.type === 'income') { inc += t.amount; ret += (t.deduction || 0); }
+      if (t.type === 'income') { inc += t.amount; ret += getTxReturnTotal(t); }
       else { exp += t.amount; if (dtIsReturn(t)) ret += t.amount; else op += t.amount; }
     });
     const set = (id, v) => { document.getElementById(id).textContent = v; };
@@ -5226,7 +5235,7 @@ body.target-rest-lock { overflow:hidden; }
   function exportDetailCsv() {
     const cell = v => { let x = String(v ?? ''); if (/^[=+\-@]/.test(x)) x = "'" + x; return `"${x.replace(/"/g, '""')}"`; };
     const lines = [['日期', '類型', '分類', '金額', '回金', '備註']].concat(detailRows().map(t =>
-      [t.date, t.type === 'income' ? '收入' : '支出', findCategoryInfo(t.type, t.category).name, t.amount, t.deduction || 0, extractCleanNote(t)]));
+      [t.date, t.type === 'income' ? '收入' : '支出', findCategoryInfo(t.type, t.category).name, t.amount, getTxReturnTotal(t), extractCleanNote(t)]));
     const a = document.createElement('a');
     a.href = URL.createObjectURL(new Blob(['\ufeff' + lines.map(l => l.map(cell).join(',')).join('\r\n')], { type: 'text/csv;charset=utf-8' }));
     a.download = detailRange ? `明細_${dtRangeInfo().from}_${dtRangeInfo().to}.csv` : `明細_${currentYear}${viewMode === 'month' ? '-' + String(currentMonth + 1).padStart(2, '0') : ''}.csv`;
@@ -5290,7 +5299,7 @@ body.target-rest-lock { overflow:hidden; }
     periodList.forEach(t => {
       if (t.type === 'income') {
         inc += t.amount;
-        totalDeduction += (t.deduction || 0);
+        totalDeduction += getTxReturnTotal(t);
       } else {
         exp += t.amount;
         if (isFixedDeductExpense(t) || isOtherDeductExpense(t)) {
@@ -5472,7 +5481,7 @@ body.target-rest-lock { overflow:hidden; }
     dayList.forEach(t => {
       if (t.type === 'income') {
         dayInc += Number(t.amount) || 0;
-        dayDeduct += Number(t.deduction) || 0;
+        dayDeduct += getTxReturnTotal(t);
         dayTip += getTxTipAmount(t);
         dayOrderCount += 1;
       } else {
@@ -5522,8 +5531,8 @@ body.target-rest-lock { overflow:hidden; }
     visibleList.forEach(t => {
       const cat = findCategoryInfo(t.type, t.category);
       const isInc = t.type === 'income';
-      const deductBadge = (isInc && t.deduction > 0)
-        ? `<span class="tx-deduct-sub">回金 -$${Number(t.deduction || 0).toLocaleString()}</span>`
+      const deductBadge = (isInc && getTxReturnTotal(t) > 0)
+        ? `<span class="tx-deduct-sub">回金 -$${getTxReturnTotal(t).toLocaleString()}</span>`
         : '';
       const cleanSubtitle = formatTxSubtitle(t);
       const swipe = document.createElement('div');
@@ -5573,7 +5582,7 @@ body.target-rest-lock { overflow:hidden; }
       const noteSuffix = noteText ? ` (${noteText})` : '';
       if (t.type === 'income') {
         dayInc += t.amount;
-        dayDeduct += (t.deduction || 0);
+        dayDeduct += getTxReturnTotal(t);
         dayTip += getTxTipAmount(t);
         dayOrderCount += 1;
         itemLines.push(`• [收入] ${cat.name} +$${t.amount.toLocaleString()}${noteSuffix}`);
@@ -5710,7 +5719,7 @@ body.target-rest-lock { overflow:hidden; }
         const row = buckets.get(key);
         row.count += 1;
         row.revenue += Number(tx.amount) || 0;
-        row.returns += Number(tx.deduction) || 0;
+        row.returns += getTxReturnTotal(tx);
         if (date > row.latestDate) row.latestDate = date;
       });
     }
@@ -5722,7 +5731,7 @@ body.target-rest-lock { overflow:hidden; }
         const row = buckets.get(String(tx.date));
         row.count += 1;
         row.revenue += Number(tx.amount) || 0;
-        row.returns += Number(tx.deduction) || 0;
+        row.returns += getTxReturnTotal(tx);
         incomes.push(tx);
       });
     }
@@ -5930,7 +5939,7 @@ body.target-rest-lock { overflow:hidden; }
       const amount = Number(tx.amount) || 0;
       totals.set(id, (totals.get(id) || 0) + amount);
       counts.set(id, (counts.get(id) || 0) + 1);
-      if (isIncome) deductions.set(id, (deductions.get(id) || 0) + (Number(tx.deduction) || 0));
+      if (isIncome) deductions.set(id, (deductions.get(id) || 0) + getTxReturnTotal(tx));
       totalAmount += amount;
     });
     if (centerValueEl) centerValueEl.textContent = `$${totalAmount.toLocaleString()}`;
@@ -5946,6 +5955,7 @@ body.target-rest-lock { overflow:hidden; }
       };
       periodList.forEach(tx => {
         if (tx.type === 'income' && (tx.deduction || 0) > 0) addReturn('auto_deduct', '自動扣回金', '↩️', tx.deduction);
+        if (tx.type === 'income' && (tx.otherReturnAmount || 0) > 0) addReturn('other_deduct_fee', '其他回金', '🔁', tx.otherReturnAmount);
         else if (tx.type === 'expense' && isFixedDeductExpense(tx)) addReturn('deduct_fee', '回金', '🔄', tx.amount);
         else if (tx.type === 'expense' && isOtherDeductExpense(tx)) addReturn('other_deduct_fee', '其他回金', '🔁', tx.amount);
       });
@@ -6332,6 +6342,10 @@ body.target-rest-lock { overflow:hidden; }
       } else {
         setCalcMode(tx.deduction > 0 ? 'opt1' : 'opt3');
       }
+      const otherEl = document.getElementById('inputOtherReturn');
+      if (otherEl) otherEl.value = String(Number(tx.otherReturnAmount) || 0) === '0' ? '' : String(Number(tx.otherReturnAmount) || 0);
+      syncReturnInputs();
+      updateCalcPreview();
     }
     setModalOpen('modalBackdrop', true, '#inputAmount');
   }
@@ -6428,7 +6442,7 @@ body.target-rest-lock { overflow:hidden; }
   // 「其他」回金：只在新增收入時出現，輸入金額後儲存會自動另記一筆「其他回金」支出
   function syncReturnInputs() {
     const isOther = currentCalcMode === 'opt3';
-    const canOther = isOther && !editingTxId;
+    const canOther = currentTxType === 'income' && isOther;
     const fixedBox = document.getElementById('fixedReturnBox');
     const otherBox = document.getElementById('otherReturnBox');
     const chips = document.getElementById('otherReturnChips');
@@ -6437,8 +6451,12 @@ body.target-rest-lock { overflow:hidden; }
     if (chips) chips.style.display = canOther ? '' : 'none';
   }
 
+  function getTxReturnTotal(tx) {
+    return (Number(tx && tx.deduction) || 0) + (Number(tx && tx.otherReturnAmount) || 0);
+  }
+
   function getOtherReturnValue() {
-    if (currentTxType !== 'income' || currentCalcMode !== 'opt3' || editingTxId) return 0;
+    if (currentTxType !== 'income' || currentCalcMode !== 'opt3') return 0;
     const el = document.getElementById('inputOtherReturn');
     return Math.max(0, parseInt(el && el.value, 10) || 0);
   }
@@ -6529,8 +6547,8 @@ body.target-rest-lock { overflow:hidden; }
     } else {
       const otherRet = getOtherReturnValue();
       formulaEl.textContent = otherRet > 0
-        ? `全額 + 小費$${tipFee} − 其他回金$${otherRet}（另記支出）`
-        : `公式：全額實拿 + 小費$${tipFee}`;
+        ? `總金額$${raw} + 小費$${tipFee} − 其他回金$${otherRet}`
+        : `公式：總金額 + 小費$${tipFee} − 其他回金`;
     }
 
     const { finalAmount, deduction } = calculateIncomeValues(raw, currentCalcMode, fixedFee, tipFee);
@@ -6583,6 +6601,9 @@ body.target-rest-lock { overflow:hidden; }
       uiAlert('其他回金不能大於總金額。');
       return;
     }
+    if (currentTxType === 'income' && calcModeToSave === 'opt3') {
+      finalAmount = Math.max(0, rawAmount + tipFeeToSave - otherReturnAmount);
+    }
 
     if (editingTxId !== null) {
       const idx = nextTransactions.findIndex(t => t.id != null && String(t.id) === String(editingTxId));
@@ -6594,6 +6615,7 @@ body.target-rest-lock { overflow:hidden; }
           amount: finalAmount,
           rawAmount: rawAmount,
           deduction: deduction,
+          otherReturnAmount: otherReturnAmount,
           tipFee: tipFeeToSave,
           calcMode: calcModeToSave,
           fixedReturn: fixedReturnToSave,
@@ -6610,6 +6632,7 @@ body.target-rest-lock { overflow:hidden; }
         amount: finalAmount,
         rawAmount: rawAmount,
         deduction: deduction,
+        otherReturnAmount: otherReturnAmount,
         tipFee: tipFeeToSave,
         calcMode: calcModeToSave,
         fixedReturn: fixedReturnToSave,
@@ -6617,23 +6640,6 @@ body.target-rest-lock { overflow:hidden; }
         note: finalNote,
         updatedAt: Date.now()
       });
-      if (otherReturnAmount > 0) {
-        const incomeCatName = (findCategoryInfo('income', selectedCategory) || {}).name || '收入';
-        nextTransactions.push({
-          id: createRecordId(),
-          type: 'expense',
-          category: 'other_deduct_fee',
-          amount: otherReturnAmount,
-          rawAmount: otherReturnAmount,
-          deduction: 0,
-          tipFee: 0,
-          calcMode: null,
-          fixedReturn: 0,
-          date: date,
-          note: `其他回金（${incomeCatName} 原$${rawAmount}）`,
-          updatedAt: Date.now() + 1
-        });
-      }
     }
 
     lastSavedType = currentTxType;
@@ -7112,7 +7118,7 @@ body.target-rest-lock { overflow:hidden; }
         const typeStr = t.type === 'income' ? '收入' : '支出';
         const rawAmt = t.rawAmount !== undefined ? t.rawAmount : t.amount;
         const tipAmt = getTxTipAmount(t);
-        return [t.date, typeStr, cat.name, rawAmt, t.amount, t.deduction || 0, tipAmt, t.note || ''].map(csvCell).join(',');
+        return [t.date, typeStr, cat.name, rawAmt, t.amount, getTxReturnTotal(t), tipAmt, t.note || ''].map(csvCell).join(',');
       });
       const csvContent = '\uFEFF' + [headers.map(csvCell).join(','), ...rows].join('\r\n');
       const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
