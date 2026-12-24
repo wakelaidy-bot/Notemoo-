@@ -2828,12 +2828,13 @@
     .cat-empty-state { padding:28px 14px; border:1px dashed rgba(255,255,255,.12); border-radius:15px; text-align:center; color:var(--text-muted); }
     .cat-empty-state strong { display:block; margin-bottom:5px; color:var(--text); font-size:13px; }
     .cat-empty-state span { font-size:11px; line-height:1.45; }
-    .add-cat-card { margin-top:2px; border-radius:15px; background:rgba(255,255,255,.035); }
-    .add-cat-card.is-opening { border-color:rgba(10,132,255,.48); box-shadow:0 0 0 2px rgba(10,132,255,.09); }
-    .add-cat-card[open] { background:color-mix(in srgb, var(--accent) 7%, var(--card-elevated)); border-color:color-mix(in srgb, var(--accent) 35%, var(--border)); }
-    .add-cat-card > summary { min-height:43px; font-size:13px; }
-    .add-cat-card[open] > summary { min-height:36px; color:var(--text); font-weight:700; }
-    .add-cat-card .add-cat-btn { min-height:44px; border-radius:12px; }
+    .add-cat-card { margin-top:2px; border-radius:15px; background:color-mix(in srgb, var(--accent) 7%, var(--card-elevated)); border:1px solid color-mix(in srgb, var(--accent) 35%, var(--border)); padding:12px; }
+    .add-cat-card[hidden] { display:none !important; }
+    .add-cat-card.is-opening { box-shadow:0 0 0 2px rgba(10,132,255,.09); }
+    .add-cat-panel-head { display:flex; align-items:center; justify-content:space-between; gap:10px; margin:0 0 10px; color:var(--text); font-size:13px; font-weight:800; }
+    .add-cat-cancel { min-height:30px; padding:0 10px; border:1px solid var(--border); border-radius:9px; background:var(--card); color:var(--text-muted); font-size:11px; font-weight:700; }
+    .cat-add-quick.is-active { background:var(--brand-grad); color:#fff; border-color:transparent; }
+    .add-cat-card .add-cat-btn { width:100%; min-height:44px; margin:2px 0 0; border-radius:12px; }
     @media (max-width:380px) {
       .manage-cat-actions { grid-template-columns:minmax(66px,1fr) auto minmax(66px,1fr); gap:4px; }
       .cat-action { padding:0 6px; font-size:10.5px; }
@@ -3924,11 +3925,14 @@ body.target-rest-lock { overflow:hidden; }
         <strong>整理你的分類</strong>
         <span id="manageHint">封存後不會出現在新增帳目中，舊帳仍保留。</span>
       </div>
-      <button type="button" class="cat-add-quick" onclick="openAddCategoryForm()"><span>＋</span>新增</button>
+      <button type="button" class="cat-add-quick" id="openAddCategoryBtn" aria-expanded="false" aria-controls="addCatRowContainer" onclick="window.openAddCategoryForm()"><span>＋</span>新增</button>
     </div>
 
-    <details class="add-cat-card" id="addCatRowContainer">
-      <summary class="add-cat-card-title">＋ 新增分類</summary>
+    <section class="add-cat-card add-cat-panel" id="addCatRowContainer" hidden aria-label="新增分類表單">
+      <div class="add-cat-panel-head">
+        <strong>新增分類</strong>
+        <button type="button" class="add-cat-cancel" onclick="closeAddCategoryForm()">取消</button>
+      </div>
       <div class="add-cat-row">
         <input type="text" id="newCatIcon" aria-label="分類圖示" placeholder="圖示" value="📌" maxlength="4" />
         <input type="text" id="newCatName" aria-label="分類名稱" placeholder="分類名稱（例如：夜間加成）" />
@@ -3954,7 +3958,7 @@ body.target-rest-lock { overflow:hidden; }
         </select>
       </div>
       <button type="button" class="add-cat-btn" onclick="addNewCategory()">新增此分類</button>
-    </details>
+    </section>
     <div class="type-toggle full cat-type-toggle">
       <button id="catManageInc" class="active-inc" onclick="setManageCatType('income')">收入</button>
       <button id="catManageExp" onclick="setManageCatType('expense')">支出</button>
@@ -6615,25 +6619,31 @@ body.target-rest-lock { overflow:hidden; }
     renderManageCatList();
   }
 
-  function openAddCategoryForm() {
-    const card = document.getElementById('addCatRowContainer');
-    const sheet = document.querySelector('#catModalBackdrop .cat-sheet');
-    if (!card || !sheet) return;
-
-    // 只展開分類管理面板內的表單，不使用 scrollIntoView，避免整個頁面跟著跳動。
-    card.open = true;
-    card.classList.add('is-opening');
+  // 分類新增表單採明確 hidden 切換，不依賴原生 details/summary 展開行為。
+  window.openAddCategoryForm = function () {
+    const panel = document.getElementById('addCatRowContainer');
+    const trigger = document.getElementById('openAddCategoryBtn');
+    if (!panel) return;
+    panel.hidden = false;
+    panel.classList.add('is-opening');
+    if (trigger) {
+      trigger.setAttribute('aria-expanded', 'true');
+      trigger.classList.add('is-active');
+    }
+    // 不自動聚焦輸入框，避免 iPhone 立即叫出鍵盤並推動整個底部面板。
     requestAnimationFrame(() => {
-      const name = document.getElementById('newCatName');
-      if (name) name.focus({ preventScroll: true });
-      // 僅在表單超出面板可視範圍時，捲動面板本身。
-      const cardRect = card.getBoundingClientRect();
-      const sheetRect = sheet.getBoundingClientRect();
-      if (cardRect.bottom > sheetRect.bottom - 12) {
-        sheet.scrollTo({ top: sheet.scrollTop + cardRect.bottom - sheetRect.bottom + 24, behavior: 'smooth' });
-      }
-      setTimeout(() => card.classList.remove('is-opening'), 260);
+      panel.classList.remove('is-opening');
     });
+  };
+
+  function closeAddCategoryForm() {
+    const panel = document.getElementById('addCatRowContainer');
+    const trigger = document.getElementById('openAddCategoryBtn');
+    if (panel) panel.hidden = true;
+    if (trigger) {
+      trigger.setAttribute('aria-expanded', 'false');
+      trigger.classList.remove('is-active');
+    }
   }
 
   function isSystemManagedCategory(type, cat) {
@@ -6895,8 +6905,7 @@ body.target-rest-lock { overflow:hidden; }
     assignUniqueColorsToCategories();
 
     document.getElementById('newCatName').value = '';
-    const card = document.getElementById('addCatRowContainer');
-    if (card) card.open = false;
+    closeAddCategoryForm();
     categoryStatusFilter = 'active';
     saveCategoriesAndSync();
     renderManageCatList();
