@@ -1122,7 +1122,7 @@
     .work-hero-val {
       font-size: 36px;
       font-weight: 800;
-      color: #30D158;
+      color: var(--income);
       font-variant-numeric: tabular-nums;
       letter-spacing: -1px;
     }
@@ -3544,6 +3544,165 @@ body.target-rest-lock { overflow:hidden; }
       .day-kpi-grid .kpi-pair-label { font-size: 9.5px; }
       .day-kpi-grid .kpi-pair-value { font-size: clamp(10px, 3.1vw, 12px); }
     }
+
+
+/* v18｜分析頁視覺整理：延續日曆深藍灰主題，資訊分層而不堆疊 */
+#catChartCard .analysis-subtabs {
+  position:sticky; top:0; z-index:5; padding:5px; margin:0 0 14px;
+  border:1px solid var(--border); border-radius:14px;
+  background:color-mix(in srgb,var(--card) 94%,transparent);
+  box-shadow:0 5px 16px rgba(0,0,0,.12); backdrop-filter:blur(12px);
+}
+#catChartCard .analysis-subtab { min-height:38px; border-radius:10px; letter-spacing:0; }
+#catChartCard .analysis-subtab.active {
+  background:linear-gradient(135deg,color-mix(in srgb,var(--accent) 24%,var(--card-elevated)),var(--card-elevated));
+  box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--accent) 42%,transparent);
+}
+#catChartCard .weekly-panel,
+#catChartCard .analysis-work-panel {
+  border:1px solid var(--border); border-radius:18px;
+  background:linear-gradient(155deg,color-mix(in srgb,var(--accent) 5%,var(--card-elevated)),var(--card) 72%);
+  box-shadow:var(--card-shadow); padding:14px;
+}
+/* 分頁標籤已說明目前區塊，內層標題改成輔助資訊，避免標題重複 */
+#analysisPaneWeekly .ops-panel-title strong,
+#analysisPaneWork .work-panel-head strong,
+#analysisPaneCategories .order-category-bridge strong { display:none; }
+#analysisPaneWeekly .ops-panel-title small,
+#analysisPaneCategories .order-category-bridge small {
+  display:block; color:var(--text-muted); font-size:11px; line-height:1.5;
+}
+#analysisPaneWeekly .ops-panel-head,
+#analysisPaneWork .work-panel-head { margin-bottom:12px; }
+#analysisPaneWeekly .weekly-hero-row {
+  align-items:end; gap:10px; margin:12px 0 10px; padding:13px 14px;
+  border:1px solid color-mix(in srgb,var(--accent) 20%,var(--border));
+  border-radius:14px; background:color-mix(in srgb,var(--accent) 7%,var(--card));
+}
+#analysisPaneWeekly .weekly-total-amount { font-size:clamp(25px,7vw,32px); letter-spacing:-.7px; }
+#analysisPaneWeekly .weekly-peak-note { color:var(--text-muted); font-size:11px; }
+#analysisPaneWeekly .order-chart-head { margin:14px 2px 7px; }
+#analysisPaneWeekly .weekly-chart-wrap { height:190px; }
+#analysisPaneWork .work-hero {
+  border:1px solid color-mix(in srgb,var(--accent) 18%,var(--border));
+  border-radius:15px; background:color-mix(in srgb,var(--accent) 7%,var(--card));
+  padding:14px; gap:10px;
+}
+#analysisPaneWork .work-hero-val { font-size:clamp(27px,7vw,34px); letter-spacing:-.6px; }
+#analysisPaneWork .work-hero-side { gap:8px; }
+#analysisPaneWork .work-hero-side > div { padding:8px 9px; border-radius:10px; background:color-mix(in srgb,var(--card-elevated) 88%,transparent); }
+#analysisPaneWork .work-best-banner { margin-top:12px; border-radius:13px; }
+#analysisPaneWork .weekday-eff-box { margin-top:12px; border-radius:14px; }
+#analysisPaneCategories .order-category-bridge { margin:0 2px 8px; }
+#analysisPaneCategories .chart-type-seg { margin:10px 0 12px; }
+#analysisPaneCategories .chart-wrapper { min-height:220px; max-height:260px; }
+#analysisPaneCategories .chart-tip { margin:5px 2px 10px; color:var(--text-muted); font-size:10.5px; line-height:1.5; }
+#analysisPaneCategories .category-toolbar { margin:10px 0 9px; }
+#analysisPaneCategories .category-stat-card {
+  border-radius:14px; background:linear-gradient(110deg,color-mix(in srgb,var(--cat-color,var(--accent)) 5%,var(--card-elevated)),var(--card-elevated) 52%);
+  padding:11px 10px 13px;
+}
+#analysisPaneCategories .category-stat-card.active {
+  border-color:color-mix(in srgb,var(--cat-color,var(--accent)) 68%,var(--border));
+  box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--cat-color,var(--accent)) 40%,transparent);
+}
+#analysisPaneLedger .dt-sum { border-radius:15px; padding:13px 14px; }
+#analysisPaneLedger .dt-net strong { font-size:clamp(26px,7vw,31px); }
+#analysisPaneLedger .dt-tools { gap:8px; }
+#analysisPaneLedger #dtList { margin-top:8px; }
+#analysisPaneLedger .dt-count { padding:4px 2px; }
+@media (max-width:390px) {
+  #catChartCard .analysis-subtab { min-height:36px; padding-inline:5px; font-size:11px; }
+  #analysisPaneCategories .category-stat-card { grid-template-columns:minmax(0,1.1fr) repeat(3,minmax(0,.85fr)); gap:5px; padding-inline:7px; }
+  #analysisPaneCategories .category-stat-name strong { font-size:10.5px; }
+  #analysisPaneCategories .category-stat-metric strong { font-size:11px; }
+  #analysisPaneWork .work-hero-side { grid-template-columns:repeat(2,minmax(0,1fr)); }
+}
+
+/* v18.1｜資訊層級與手機閱讀細節 */
+#analysisPaneWeekly .weekly-hero-row { align-items:center; }
+#analysisPaneWeekly .weekly-hero-label { color:var(--text-muted); font-size:11px; letter-spacing:.04em; }
+#analysisPaneWeekly .weekly-total-amount { font-variant-numeric:tabular-nums; }
+#analysisPaneWeekly .weekly-peak-note { max-width:48%; text-align:right; line-height:1.55; }
+#analysisPaneWeekly .order-detail-head { margin-top:15px; }
+#analysisPaneWork .work-note { margin-top:11px; color:var(--text-muted); font-size:10.5px; line-height:1.55; }
+#analysisPaneCategories .chart-type-seg { padding:4px; border-radius:13px; background:var(--card-elevated); }
+#analysisPaneCategories .chart-type-seg button { min-height:36px; border-radius:10px; }
+#analysisPaneCategories .chart-tip { padding:0 2px; }
+#analysisPaneLedger .dt-mode { margin-bottom:10px; }
+#analysisPaneLedger .dt-sum { background:linear-gradient(145deg,color-mix(in srgb,var(--accent) 7%,var(--card-elevated)),var(--card)); border:1px solid var(--border); }
+#analysisPaneLedger .dt-cells > div { min-width:0; }
+#analysisPaneLedger .dt-cells b { font-variant-numeric:tabular-nums; }
+@media (max-width:390px) {
+  #analysisPaneWeekly .weekly-hero-row { padding:11px 12px; }
+  #analysisPaneWeekly .weekly-total-amount { font-size:25px; }
+  #analysisPaneWeekly .weekly-peak-note { max-width:52%; font-size:10px; }
+  #analysisPaneLedger .dt-tools { display:grid; grid-template-columns:minmax(0,1fr) auto; }
+  #analysisPaneLedger #dtSearch { min-width:0; }
+}
+
+
+/* ===== v18.1 分析頁資訊密度與色彩一致性修正 ===== */
+#analysisPaneWeekly .weekly-panel,
+#analysisPaneWork .analysis-work-panel,
+#analysisPaneWeekly .period-compare-card {
+  background: var(--card) !important;
+  border-color: var(--border) !important;
+  box-shadow: var(--card-shadow);
+}
+#analysisPaneWeekly .period-compare-card { border-radius: var(--radius-lg); }
+#analysisPaneWeekly .ops-panel-title strong,
+#analysisPaneWork .work-panel-head strong { color: var(--text); }
+#analysisPaneWork .analysis-work-panel { border-radius: var(--radius-lg); }
+#analysisPaneCategories .order-category-bridge {
+  background: var(--card-elevated); border-color: var(--border);
+}
+#analysisPaneCategories .chart-wrapper {
+  background: var(--card-elevated); border: 1px solid var(--border);
+}
+#analysisPaneCategories .category-stat-card {
+  background: var(--card-elevated); border-color: var(--border);
+}
+#analysisPaneCategories .category-stat-meta:empty { display:none; }
+#analysisPaneLedger .dt-sum { background: var(--card); border-color: var(--border); }
+#chartView .day-inc-color { color: var(--income) !important; }
+#chartView:not([data-analysis-pane="weekly"]) #targetBox { display:none !important; }
+#analysisPaneCategories .category-count-color { color:var(--accent) !important; }
+#analysisPaneCategories .doughnut-center-label { letter-spacing:.04em; }
+#analysisPaneWork .work-hero-val.is-empty { color:var(--text-muted) !important; }
+#analysisPaneWeekly .weekly-hourly-row {
+  display:grid; grid-template-columns:minmax(0,1fr) auto auto; gap:10px;
+  align-items:center; background:var(--card-elevated); border:1px solid var(--border);
+}
+#analysisPaneWeekly .weekly-hourly-row.best-day {
+  background:color-mix(in srgb,var(--accent) 9%,var(--card-elevated));
+  border-color:color-mix(in srgb,var(--accent) 34%,var(--border));
+}
+#analysisPaneWeekly .weekly-hourly-row.best-day .weekly-hr-tag {
+  background:color-mix(in srgb,var(--accent) 15%,var(--card)); color:var(--accent);
+}
+#analysisPaneWeekly .weekly-hourly-row > span:nth-child(2) { color:var(--text-muted); font-variant-numeric:tabular-nums; }
+#analysisPaneWeekly .ops-panel-title small { color: var(--text-muted); }
+#analysisPaneCategories .order-category-bridge { margin-bottom: 8px; }
+#analysisPaneCategories .order-category-bridge strong { font-size: 13px; letter-spacing: .2px; }
+#analysisPaneCategories .order-category-bridge small { line-height: 1.45; }
+#analysisPaneCategories .category-stat-list { gap: 7px; }
+#analysisPaneCategories .category-stat-card { min-height: 58px; }
+#analysisPaneCategories .category-stat-name strong { font-size: 11px; }
+#analysisPaneCategories .category-stat-metric small { font-size: 9px; }
+#analysisPaneCategories .category-stat-metric strong { font-size: 11px; }
+#analysisPaneCategories .category-stat-card::after { height: 2px; opacity: .55; }
+#analysisPaneCategories .category-stat-card.active { box-shadow: inset 0 0 0 1px var(--cat-color); }
+#analysisPaneCategories .ret-wrap { margin-top: 12px; }
+#analysisPaneCategories .chart-tip { margin: 8px 2px 10px; line-height: 1.45; }
+#analysisPaneLedger .dt-sum { margin-bottom: 10px; }
+#analysisPaneLedger .dt-tools { gap: 8px; }
+@media (max-width: 390px) {
+  #analysisPaneCategories .category-stat-card { grid-template-columns: minmax(0,1.05fr) repeat(3,minmax(0,.8fr)); gap: 3px; padding-inline: 6px; }
+  #analysisPaneCategories .category-stat-name { gap: 3px; }
+  #analysisPaneCategories .category-stat-name strong { font-size: 10px; }
+  #analysisPaneCategories .category-stat-metric strong { font-size: 10px; }
+}
 </style>
 </head>
 <body data-tab="calendar">
@@ -3640,7 +3799,7 @@ body.target-rest-lock { overflow:hidden; }
   </div>
 
   <!-- 營運分析分頁 -->
-  <div id="chartView" class="tab-view" style="display:none;">
+  <div id="chartView" class="tab-view" data-analysis-pane="categories" style="display:none;">
 
     <!-- ① 總覽：一眼看懂本期成績 -->
     <div class="summary-card">
@@ -3711,7 +3870,7 @@ body.target-rest-lock { overflow:hidden; }
         <section class="analysis-pane weekly-pane" id="analysisPaneWeekly" role="tabpanel" aria-labelledby="analysisTabWeekly" hidden>
           <div class="weekly-panel ops-unified-panel">
             <div class="ops-panel-head">
-              <div class="ops-panel-title"><strong>營運趨勢</strong><small>整合每週營運與接單紀錄</small></div>
+              <div class="ops-panel-title"><strong>每日營運</strong><small>依週或月檢視</small></div>
               <div class="ops-range-switch" role="group" aria-label="營運趨勢週或月">
                 <button type="button" id="opsWeekModeBtn" class="on" aria-pressed="true" onclick="setOperationsRangeMode('week')">週</button>
                 <button type="button" id="opsMonthModeBtn" aria-pressed="false" onclick="setOperationsRangeMode('month')">月</button>
@@ -3738,7 +3897,7 @@ body.target-rest-lock { overflow:hidden; }
               </div>
             </div>
             <div class="weekly-hero-row">
-              <div><div class="weekly-hero-label" id="opsRevenueLabel">本週營收</div><div class="weekly-total-amount" id="weeklyTotalAmount">$0</div></div>
+              <div><div class="weekly-hero-label" id="opsRevenueLabel">本週接單</div><div class="weekly-total-amount" id="weeklyTotalAmount">0 趟</div></div>
               <div class="weekly-peak-note" id="weeklyPeakNote">本週單日最高：—</div>
             </div>
             <div class="order-chart-head"><strong id="orderChartHeading">每日營收</strong><small>點選圖表可開啟帳務日期</small></div>
@@ -3762,14 +3921,14 @@ body.target-rest-lock { overflow:hidden; }
           <span>較上期</span><strong id="compareDeltaValue">$0</strong><small id="comparePercentValue">—</small>
         </div>
       </div>
-      <div class="compare-trend-head"><strong>營收趨勢</strong><div class="compare-legend"><span><i class="legend-current"></i><b id="compareCurrentLegend">本期</b></span><span><i class="legend-previous"></i><b id="comparePreviousLegend">上期同期</b></span></div></div>
+      <div class="compare-trend-head"><strong>每日營收對照</strong><div class="compare-legend"><span><i class="legend-current"></i><b id="compareCurrentLegend">本期</b></span><span><i class="legend-previous"></i><b id="comparePreviousLegend">上期同期</b></span></div></div>
       <div class="compare-chart-wrap"><canvas id="periodTrendChart" aria-label="本期與上期營收趨勢線圖"></canvas></div>
       <div class="compare-footnote" id="compareFootnote">依收入原始金額比較，未扣回金。</div>
     </section>
         </section>
         <section class="analysis-pane" id="analysisPaneWork" role="tabpanel" aria-labelledby="analysisTabWork" hidden>
           <div class="work-card analysis-work-panel" id="workCard">
-            <div class="work-panel-head"><strong>⏱️ 工時效率</strong><span id="workMonthLabel">--</span></div>
+            <div class="work-panel-head"><strong>效率概覽</strong><span id="workMonthLabel">--</span></div>
             <div class="work-hero">
               <div>
                 <div class="work-hero-label">平均時薪</div>
@@ -3783,12 +3942,12 @@ body.target-rest-lock { overflow:hidden; }
             </div>
             <div id="workBestDayBox"></div>
             <div id="weekdayEffContainer"></div>
-            <div class="work-note" id="workNote">平均時薪 = 有上線日的實收 ÷ 上線時數；星期排行可比較各日效率。</div>
+            <div class="work-note" id="workNote">以有上線時段的實收與工時計算；星期排行用來比較各日效率。</div>
           </div>
         </section>
         <section class="analysis-pane" id="analysisPaneCategories" role="tabpanel" aria-labelledby="analysisTabCategories">
         <div class="order-category-bridge">
-          <strong id="orderCategoryHeading">分類收支</strong>
+          <strong id="orderCategoryHeading">分類明細</strong>
           <small id="orderCategoryHint">點選分類卡片可查看明細；回金另列於下方。</small>
         </div>
         <div class="chart-type-seg">
@@ -4547,18 +4706,23 @@ body.target-rest-lock { overflow:hidden; }
     return type === 'expense' ? EXPENSE_PALETTE : INCOME_PALETTE;
   }
 
-  function getDistinctColor(type, index, usedColors) {
+  function getDistinctColor(type, stableKey, usedColors) {
     const palette = getPaletteForType(type);
+    // 以分類 ID 產生固定起點，不依賴目前排序或篩選結果。
+    const key = String(stableKey ?? 'uncategorized');
+    let hash = 2166261;
+    for (let i = 0; i < key.length; i++) hash = Math.imul(hash ^ key.charCodeAt(i), 16777619);
+    const start = (hash >>> 0) % palette.length;
     for (let i = 0; i < palette.length; i++) {
-      const candidate = palette[(index + i) % palette.length];
+      const candidate = String(palette[(start + i) % palette.length]).toLowerCase();
       if (!usedColors.has(candidate)) {
         usedColors.add(candidate);
-        return candidate;
+        return palette[(start + i) % palette.length];
       }
     }
-    const hue = ((index * 137.508) % 360).toFixed(0);
-    const fallback = `hsl(${hue}, 82%, 60%)`;
-    usedColors.add(fallback);
+    const hue = ((hash >>> 0) % 360).toFixed(0);
+    const fallback = `hsl(${hue}, 58%, 62%)`;
+    usedColors.add(fallback.toLowerCase());
     return fallback;
   }
 
@@ -4566,13 +4730,11 @@ body.target-rest-lock { overflow:hidden; }
     ['income', 'expense'].forEach(type => {
       if (!Array.isArray(categories[type])) categories[type] = [];
       const used = new Set(categories[type].map(c => String(c.color || '').trim().toLowerCase()).filter(Boolean));
-      categories[type].forEach((cat, idx) => {
-        if (!cat.color || typeof cat.color !== 'string') {
-          const newlyUsed = new Set(used);
-          cat.color = getDistinctColor(type, idx, newlyUsed);
-          used.add(cat.color.toLowerCase());
-        }
-      });
+      // 缺色分類依 ID 排序後配置，避免陣列順序變動造成顏色跳動；既有自訂色完全保留。
+      [...categories[type]]
+        .filter(cat => !cat.color || typeof cat.color !== 'string')
+        .sort((a, b) => String(a.id).localeCompare(String(b.id), 'en'))
+        .forEach(cat => { cat.color = getDistinctColor(type, cat.id, used); });
     });
   }
 
@@ -5748,9 +5910,11 @@ body.target-rest-lock { overflow:hidden; }
     const totalCount = rows.reduce((sum, row) => sum + (row ? row.count : 0), 0);
     const totalReturns = rows.reduce((sum, row) => sum + (row ? row.returns : 0), 0);
     const hero = document.getElementById('weeklyTotalAmount');
-    if (hero) hero.textContent = `$${totalRevenue.toLocaleString()}`;
+    if (hero) hero.textContent = `${totalCount.toLocaleString()} 趟`;
+    const heroLabel = document.getElementById('opsRevenueLabel');
+    if (heroLabel) heroLabel.textContent = isWeek ? '本週接單' : (viewMode === 'month' ? '本月接單' : '本年接單');
     const foldSummary = document.getElementById('orderFoldSummary');
-    if (foldSummary) foldSummary.textContent = `$${totalRevenue.toLocaleString()} · ${totalCount} 趟`;
+    if (foldSummary) foldSummary.textContent = `$${totalRevenue.toLocaleString()} 營收`;
 
     const rowsWithData = rows.filter(row => row && row.count > 0);
     const peak = rowsWithData.reduce((best, row) => !best || row.revenue > best.revenue ? row : best, null);
@@ -5829,10 +5993,10 @@ body.target-rest-lock { overflow:hidden; }
       else {
         const weekRows = rows.filter(row => row && row.workMs > 0 || row && row.count > 0);
         const maxRate = Math.max(0, ...weekRows.map(row => row.workMs > 0 ? Math.round(row.revenue / (row.workMs / 3600000)) : 0));
-        hourlyEl.innerHTML = weekRows.length ? `<div class="weekly-hourly-head">⏱️ 每日上線與收入效率</div>${weekRows.map(row => {
+        hourlyEl.innerHTML = weekRows.length ? `<div class="weekly-hourly-head">⏱️ 每日上線時數與時薪</div>${weekRows.map(row => {
           const rate = row.workMs > 0 ? Math.round(row.revenue / (row.workMs / 3600000)) : 0;
           const isBest = rate > 0 && rate === maxRate;
-          return `<button type="button" class="weekly-hourly-row${isBest ? ' best-day' : ''}"><span>${row.day.getMonth()+1}/${row.day.getDate()} ${weekdayNames[row.day.getDay()]}</span><span class="inc-color">$${Number(row.revenue || 0).toLocaleString()}</span><span>${row.workMs ? formatDuration(row.workMs) : '未打卡'}</span><strong class="weekly-hr-tag">${row.workMs ? `$${rate.toLocaleString()}/h` : '—'}</strong></button>`;
+          return `<button type="button" class="weekly-hourly-row${isBest ? ' best-day' : ''}"><span>${row.day.getMonth()+1}/${row.day.getDate()} ${weekdayNames[row.day.getDay()]}</span><span>${row.workMs ? formatDuration(row.workMs) : '未打卡'}</span><strong class="weekly-hr-tag">${row.workMs ? `$${rate.toLocaleString()}/h` : '—'}</strong></button>`;
         }).join('')}` : '<div class="weekly-hourly-head">本週尚無上線紀錄</div>';
         hourlyEl.querySelectorAll('.weekly-hourly-row').forEach((button, index) => button.addEventListener('click', () => selectDate(weekRows[index].key)));
       }
@@ -5890,7 +6054,9 @@ body.target-rest-lock { overflow:hidden; }
 
   function safeCategoryColor(value) {
     const color = String(value || '').trim();
-    return /^#[0-9a-f]{3}(?:[0-9a-f]{1}|[0-9a-f]{3}|[0-9a-f]{5})?$/i.test(color) ? color : '#8E8E93';
+    const isHex = /^#[0-9a-f]{3}(?:[0-9a-f]{1}|[0-9a-f]{3}|[0-9a-f]{5})?$/i.test(color);
+    const isGeneratedHsl = /^hsl\(\s*(?:[0-9]{1,2}|[12][0-9]{2}|3[0-5][0-9]|360)(?:\.[0-9]+)?\s*,\s*58%\s*,\s*62%\s*\)$/i.test(color);
+    return isHex || isGeneratedHsl ? color : '#8E8E93';
   }
 
   function createRecordId() {
@@ -5917,7 +6083,13 @@ body.target-rest-lock { overflow:hidden; }
 
   function getCategoryColor(type, catId, idx=0) {
     const cat = (categories[type] || []).find(c => String(c.id) === String(catId));
-    return safeCategoryColor(cat && cat.color ? cat.color : getPaletteForType(type)[idx % getPaletteForType(type).length]);
+    if (cat && cat.color) return safeCategoryColor(cat.color);
+    // 後備顏色以分類 ID 決定，不受排序、篩選或圖表索引影響。
+    const palette = getPaletteForType(type);
+    const key = String(catId || 'uncategorized');
+    let hash = 2166136261;
+    for (let i = 0; i < key.length; i++) hash = Math.imul(hash ^ key.charCodeAt(i), 16777619);
+    return safeCategoryColor(palette[(hash >>> 0) % palette.length]);
   }
 
   function renderChart(periodList) {
@@ -5933,9 +6105,9 @@ body.target-rest-lock { overflow:hidden; }
     if (segInc) segInc.classList.toggle('on', chartMode === 'income');
     if (segExp) segExp.classList.toggle('on', chartMode === 'expense');
     const isIncome = chartMode === 'income';
-    centerLabelEl.textContent = isIncome ? '總營收' : '營運支出';
-    centerValueEl.className = 'doughnut-center-value ' + (isIncome ? 'inc-color' : 'exp-color');
-    if (headingEl) headingEl.textContent = isIncome ? '分類收支' : '分類支出與回金';
+    centerLabelEl.textContent = '分類數';
+    centerValueEl.className = 'doughnut-center-value category-count-color';
+    if (headingEl) headingEl.textContent = isIncome ? '收入分類明細' : '支出分類明細';
     if (hintEl) hintEl.textContent = isIncome ? '點選分類卡片可查看明細；回金另列於下方。' : '營運支出不含回金；下方另列回金來源。';
     const totals = new Map();
     const counts = new Map();
@@ -5977,7 +6149,7 @@ body.target-rest-lock { overflow:hidden; }
     const includeEmpty = !!document.getElementById('includeEmptyCategories')?.checked;
     const sortBy = document.getElementById('categorySort')?.value || 'amount';
     let items = [...categoryById.entries()].map(([id, cat]) => ({
-      catId: id, name: cat.name || '未命名分類', icon: cat.icon || '📝', color: cat.color || '#8E8E93', archived: !!cat.archived,
+      catId: id, name: cat.name || '未命名分類', icon: cat.icon || '📝', color: getCategoryColor(chartMode, id), archived: !!cat.archived,
       amount: totals.get(id) || 0, count: counts.get(id) || 0, deduction: deductions.get(id) || 0
     })).filter(item => includeEmpty || item.count > 0);
     items.sort((a,b) => {
@@ -5990,8 +6162,9 @@ body.target-rest-lock { overflow:hidden; }
     if (countNote) countNote.textContent = `${items.length} 個分類${includeEmpty ? '（含無紀錄）' : ''}`;
     const chartItems = items.filter(item => item.amount > 0);
     const selectedPieItem = chartItems.find(item => item.catId === selectedDrillCategoryId);
-    centerLabelEl.textContent = isIncome ? '總營收' : '營運支出';
-    centerValueEl.textContent = `$${totalAmount.toLocaleString()}`;
+    centerLabelEl.textContent = '分類數';
+    centerValueEl.className = 'doughnut-center-value category-count-color';
+    centerValueEl.textContent = String(chartItems.length);
     centerValueEl.classList.remove('is-selected');
     const selectionNoticeEl = document.getElementById('categorySelectionNotice');
     if (selectionNoticeEl) {
@@ -6016,15 +6189,13 @@ body.target-rest-lock { overflow:hidden; }
         }
       });
     }
-    const rankByCategory = new Map(items.filter(item => item.amount > 0).sort((a,b) => b.amount-a.amount).slice(0,3).map((item,idx) => [item.catId, { rank:idx+1, pct:totalAmount ? item.amount/totalAmount*100 : 0 }]));
     const label1 = isIncome ? '趟數' : '筆數';
     const label2 = isIncome ? '營收' : '金額';
     let cards = items.map((item, itemIndex) => {
       const pct = totalAmount && item.amount ? (item.amount / totalAmount * 100).toFixed(1) : '0.0';
       const active = selectedDrillCategoryId === item.catId;
-      const rank = rankByCategory.get(item.catId);
       return `<button type="button" class="category-stat-card${active?' active':''}" style="--cat-color:${safeCategoryColor(item.color)};--share:${pct}%" data-category-index="${itemIndex}" ${item.count ? '' : 'disabled'}>
-        <span class="category-stat-name"><i class="legend-dot"></i><span><strong>${safeHtml(item.icon)} ${safeHtml(item.name)}</strong><span class="category-stat-meta">${rank?`<b class="category-rank-chip">TOP ${rank.rank} · ${rank.pct.toFixed(1)}%</b>`:''}${item.archived?'<small>已封存</small>':''}</span></span></span>
+        <span class="category-stat-name"><i class="legend-dot"></i><span><strong>${safeHtml(item.icon)} ${safeHtml(item.name)}</strong><span class="category-stat-meta">${item.archived?'<small>已封存</small>':''}</span></span></span>
         <span class="category-stat-metric"><small>${label1}</small><strong>${item.count.toLocaleString()}</strong></span>
         <span class="category-stat-metric"><small>${label2}</small><strong class="${isIncome?'inc-color':'exp-color'}">$${item.amount.toLocaleString()}</strong></span>
         <span class="category-stat-metric"><small>${isIncome?'回金':'佔比'}</small><strong class="${isIncome?'deduct-color':''}">${isIncome?`$${item.deduction.toLocaleString()}`:`${pct}%`}</strong></span>
@@ -6035,7 +6206,7 @@ body.target-rest-lock { overflow:hidden; }
       const returns = [...returnBuckets.values()].sort((a,b)=>b.amount-a.amount);
       return `<div class="ret-wrap" id="returnSummary"><div class="ret-title"><b>↩️ 回金合計</b><strong>$${returnTotal.toLocaleString()}</strong></div><div class="ret-sub">回金獨立統計，不列入營運支出。</div>${returns.length ? returns.map(r=>`<div class="ret-item"><div class="ret-row"><span>${safeHtml(r.icon)} ${safeHtml(r.name)} <small>${r.count}筆 · ${returnTotal ? Math.round(r.amount/returnTotal*100) : 0}%</small></span><strong>$${r.amount.toLocaleString()}</strong></div></div>`).join('') : '<div class="ret-sub">本期間無回金紀錄</div>'}</div>`;
     })() : '';
-    breakdownEl.innerHTML = `<div class="breakdown-title">分類明細 <span id="categoryCountNote" class="category-count-note"></span></div><div class="category-stat-list">${cards}</div><div class="breakdown-foot">${isIncome?'總營收':'營運支出'}：$${totalAmount.toLocaleString()}</div>${returnRows}`;
+    breakdownEl.innerHTML = `<div class="breakdown-title">分類明細 <span id="categoryCountNote" class="category-count-note"></span></div><div class="category-stat-list">${cards}</div>${returnRows}`;
     breakdownEl.querySelectorAll('.category-stat-card').forEach(card => {
       const item = items[Number(card.dataset.categoryIndex)];
       if (item && item.count) card.addEventListener('click', () => toggleDrillCategory(item.catId));
@@ -6054,6 +6225,8 @@ body.target-rest-lock { overflow:hidden; }
 
   function setAnalysisPane(pane) {
     analysisPane = ['weekly', 'work', 'categories', 'ledger'].includes(pane) ? pane : 'categories';
+    const chartViewEl = document.getElementById('chartView');
+    if (chartViewEl) chartViewEl.dataset.analysisPane = analysisPane;
     const panes = ['weekly', 'work', 'categories', 'ledger'];
     panes.forEach(name => {
       const active = analysisPane === name;
@@ -8203,7 +8376,9 @@ body.target-rest-lock { overflow:hidden; }
       ? Math.round(pairedInc / (totalMs / 3600000))
       : 0;
     const rateStr = rate > 0 ? `$${rate.toLocaleString()}/h` : '--';
-    document.getElementById('workMonthRate').innerHTML = rate > 0
+    const workRateEl = document.getElementById('workMonthRate');
+    workRateEl.classList.toggle('is-empty', rate <= 0);
+    workRateEl.innerHTML = rate > 0
       ? `$${rate.toLocaleString()}<small>/時</small>`
       : '--';
     const fr = document.getElementById('workFoldRate');

@@ -1,5 +1,6 @@
 // 運轉帳本離線快取；API 請求不經過 Service Worker。
-const CACHE = 'driver-ledger-cache-v17';
+// v18.1：更新快取版本，讓 iPhone 取得新版 index.html。
+const CACHE = 'driver-ledger-cache-v18-1';
 const CACHE_PREFIX = 'driver-ledger-cache-';
 const LEGACY_CACHE = 'ledger-v1';
 
@@ -26,7 +27,6 @@ self.addEventListener('fetch', event => {
   if (request.method !== 'GET') return;
   const url = new URL(request.url);
   if (url.origin !== location.origin) return;
-
   event.respondWith((async () => {
     const cache = await caches.open(CACHE);
     const cached = await cache.match(request, { ignoreSearch: true });
@@ -47,7 +47,6 @@ self.addEventListener('fetch', event => {
       }
       return response;
     }).catch(() => null);
-
     event.waitUntil(update);
     if (cached) return cached;
     const network = await update;
