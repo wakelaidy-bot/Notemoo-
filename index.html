@@ -3884,7 +3884,7 @@ body.target-rest-lock { overflow:hidden; }
           <button type="button" class="vmp-btn on" id="viewModeMonthBtn" onclick="if(viewMode!=='month')toggleViewMode()">月</button>
             <button type="button" class="vmp-btn" id="viewModeYearBtn" onclick="if(viewMode!=='year')toggleViewMode()">年</button>
           </div>
-          <button type="button" class="summary-collapse-btn" id="summaryCollapseBtn" aria-expanded="true" aria-controls="summaryDetails" onclick="toggleSummaryDetails()"><span id="summaryCollapseText">收合</span><span class="summary-collapse-icon" aria-hidden="true">⌃</span></button>
+          <button type="button" class="summary-collapse-btn" id="summaryCollapseBtn" aria-label="收合本月淨利結餘詳細資訊" aria-expanded="true" aria-controls="summaryDetails" onclick="toggleSummaryDetails()"><span class="summary-collapse-icon" aria-hidden="true">⌃</span></button>
         </div>
       </div>
       <div class="net-amount tabular" id="netAmount">$0</div>
@@ -8674,12 +8674,11 @@ body.target-rest-lock { overflow:hidden; }
   function toggleSummaryDetails(forceExpanded) {
     const card = document.getElementById('summaryDetails');
     const button = document.getElementById('summaryCollapseBtn');
-    const text = document.getElementById('summaryCollapseText');
     if (!card || !button) return;
     const expanded = typeof forceExpanded === 'boolean' ? forceExpanded : card.hidden;
     card.hidden = !expanded;
     button.setAttribute('aria-expanded', String(expanded));
-    if (text) text.textContent = expanded ? '收合' : '展開';
+    button.setAttribute('aria-label', expanded ? '收合本月淨利結餘詳細資訊' : '展開本月淨利結餘詳細資訊');
     button.classList.toggle('is-collapsed', !expanded);
   }
 
