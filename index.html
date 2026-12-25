@@ -4379,10 +4379,12 @@ body.target-rest-lock { overflow:hidden; }
   let localUpdatedAt = Number(safeGetRaw('driver_ledger_updated_at_v1', '0')) || 0;
   let pendingCloudPush = safeGetRaw('driver_ledger_pending_push_v1', '0') === '1';
   let deletedIds = safeGetStorage('driver_deleted_ids_v1', {});
-  // 最近一次刪除的復原快照；復原時以新 ID 建立，避免雲端已收到的刪除墓碑再次隱藏資料。
-  let lastDeletedSnapshot = null;
-  let deleteUndoTimer = null;
-  let deleteUndoToast = null;
+  // 刪除暫存佇列：5 秒內只在本機暫時隱藏，逾時才送出雲端永久刪除墓碑。
+  // 每筆資料獨立計時，重新開啟頁面仍可依 deadline 完成或還原。
+  let pendingDeletes = safeGetStorage('driver_pending_deletes_v1', {});
+  if (!pendingDeletes || typeof pendingDeletes !== 'object' || Array.isArray(pendingDeletes)) pendingDeletes = {};
+  const pendingDeleteTimers = new Map();
+  const pendingDeleteToasts = new Map();
   let lastSyncedClock = safeGetRaw('driver_ledger_last_sync_clock_v1', '');
   let lastSyncedAt = Number(safeGetRaw('driver_ledger_last_sync_at_v1', '0')) || 0;
 
@@ -4508,6 +4510,9 @@ body.target-rest-lock { overflow:hidden; }
     statusEl.dataset.state = isBusy ? 'busy' : stateText === '已同步' ? 'ok' : stateText === '待補傳' ? 'warn' : 'idle';
     updateSyncBtn(stateText, isBusy);
     if (stateText === '已同步') {
+      safeSetStorage('driver_pending_warn_dismissed_v1', '0');
+      const pendingBar = document.getElementById('pendingWarnBar');
+      if (pendingBar) pendingBar.remove();
       lastSyncedClock = formatShortClock();
       lastSyncedAt = Date.now();
       safeSetStorage('driver_ledger_last_sync_clock_v1', lastSyncedClock);
@@ -4710,6 +4715,7 @@ body.target-rest-lock { overflow:hidden; }
       console.error('Init render error:', e);
     }
 
+    resumePendingDeletes();
     syncWithCloud();
     // 首頁顯示後再於閒置時預載圖表函式庫，點「分析」時通常已經就緒。
     setTimeout(() => { if (window.loadChartJs) loadChartJs().catch(() => {}); }, 1800);
@@ -4746,30 +4752,32 @@ body.target-rest-lock { overflow:hidden; }
 
   function checkPendingWarning() {
     let since = Number(safeGetRaw('driver_pending_since_v1', '0')) || 0;
-    if (pendingCloudPush && !since) {
-      since = Date.now();
-      safeSetStorage('driver_pending_since_v1', String(since));
-    }
+    if (pendingCloudPush && !since) { since = Date.now(); safeSetStorage('driver_pending_since_v1', String(since)); }
     if (!pendingCloudPush && since) {
-      since = 0;
-      safeSetStorage('driver_pending_since_v1', '0');
+      since = 0; safeSetStorage('driver_pending_since_v1', '0');
+      safeSetStorage('driver_pending_warn_dismissed_v1', '0');
     }
+    const dismissed = safeGetRaw('driver_pending_warn_dismissed_v1', '0') === '1';
+    const show = pendingCloudPush && since && (Date.now() - since > 3 * 60 * 1000) && !dismissed;
     let bar = document.getElementById('pendingWarnBar');
-    const show = pendingCloudPush && since && (Date.now() - since > 3 * 60 * 1000);
-    if (!show) {
-      if (bar) bar.style.display = 'none';
-      return;
-    }
+    if (!show) { if (bar) bar.remove(); return; }
     if (!bar) {
       bar = document.createElement('div');
       bar.id = 'pendingWarnBar';
-      bar.style.cssText = 'position:fixed;left:12px;right:12px;top:calc(env(safe-area-inset-top,0px) + 8px);z-index:9999;background:#d93025;color:#fff;padding:12px 14px;border-radius:14px;font-size:14px;font-weight:600;box-shadow:0 6px 20px rgba(0,0,0,.45);text-align:center;';
-      bar.onclick = () => syncWithCloud();
+      bar.setAttribute('role', 'status');
+      bar.style.cssText = 'position:fixed;left:12px;top:calc(env(safe-area-inset-top,0px) + 8px);z-index:9999;max-width:calc(100vw - 24px);display:flex;align-items:center;gap:8px;background:var(--card-elevated,#29292d);color:var(--text,#fff);border:1px solid rgba(245,158,11,.45);padding:8px 10px;border-radius:12px;font-size:12px;font-weight:650;box-shadow:0 4px 16px rgba(0,0,0,.22);text-align:left;';
+      const msg = document.createElement('span'); msg.className = 'pending-warn-message'; msg.style.cssText = 'flex:1;min-width:0;';
+      const retry = document.createElement('button'); retry.type = 'button'; retry.textContent = '重試'; retry.style.cssText = 'border:0;border-radius:8px;padding:6px 9px;background:var(--accent,#0a84ff);color:#fff;font:inherit;white-space:nowrap;';
+      retry.addEventListener('click', e => { e.stopPropagation(); syncWithCloud(true); });
+      const close = document.createElement('button'); close.type = 'button'; close.setAttribute('aria-label','關閉同步提醒'); close.textContent = '×'; close.style.cssText = 'border:0;background:transparent;color:var(--text-muted,#aaa);font-size:20px;line-height:1;padding:0 2px;';
+      close.addEventListener('click', e => { e.stopPropagation(); safeSetStorage('driver_pending_warn_dismissed_v1','1'); bar.remove(); });
+      bar.append(msg,retry,close);
+      bar.addEventListener('click', () => syncWithCloud(true));
       document.body.appendChild(bar);
     }
     const mins = Math.floor((Date.now() - since) / 60000);
-    bar.textContent = `⚠️ 已有 ${mins} 分鐘資料未上傳雲端，請確認網路後點此重試`;
-    bar.style.display = 'block';
+    const msg = bar.querySelector('.pending-warn-message');
+    if (msg) msg.textContent = `雲端同步待處理 ${mins} 分鐘`;
   }
 
   function handleAmountKeydown(e) {
@@ -6664,66 +6672,13 @@ body.target-rest-lock { overflow:hidden; }
     saveDataToCloud();
   }
 
-  function showDeleteUndoToast() {
-    const stack = document.getElementById('toastStack');
-    if (!stack) return;
-    if (deleteUndoToast?.isConnected) deleteUndoToast.remove();
-    const el = document.createElement('div');
-    el.className = 'toast ok';
-    el.style.justifyContent = 'space-between';
-    el.innerHTML = '<span>已刪除帳目</span><button type="button" style="border:0;background:transparent;color:var(--accent);font:inherit;font-weight:800;padding:4px 2px">復原</button>';
-    el.querySelector('button').addEventListener('click', () => { undoDeletedTransaction(); el.remove(); if (deleteUndoToast === el) deleteUndoToast = null; });
-    deleteUndoToast = el;
-    stack.appendChild(el);
-    while (stack.children.length > 3) stack.firstChild.remove();
-    setTimeout(() => { if (el.isConnected) { el.classList.add('out'); setTimeout(() => el.remove(), 260); } if (deleteUndoToast === el) deleteUndoToast = null; }, 8000);
-  }
-
-  function undoDeletedTransaction() {
-    if (!lastDeletedSnapshot) return;
-    const restored = { ...lastDeletedSnapshot, id: createRecordId(), updatedAt: Date.now() };
-    const nextTransactions = [...transactions, restored];
-    if (!safeSetStorage('driver_ledger_v1', nextTransactions)) {
-      uiAlert('復原失敗：裝置儲存空間不足，請先釋出空間再試。');
-      return;
-    }
-    transactions = nextTransactions;
-    lastDeletedSnapshot = null;
-    if (deleteUndoToast?.isConnected) deleteUndoToast.remove();
-    deleteUndoToast = null;
-    if (deleteUndoTimer) clearTimeout(deleteUndoTimer);
-    deleteUndoTimer = null;
-    markLocalDirty();
-    renderAll();
-    saveDataToCloud();
-    uiToast('帳目已復原', 'ok');
-  }
-
   async function deleteTransaction(id) {
     if (id == null) return;
     if (!(await uiConfirm('確定要刪除這筆紀錄嗎？', { title: '刪除紀錄', okText: '刪除' }))) return;
     const normalizedId = String(id);
     const target = transactions.find(t => t.id != null && String(t.id) === normalizedId);
     if (!target) return;
-    const previousTransactions = transactions;
-    const previousDeletedIds = deletedIds;
-    const nextTransactions = transactions.filter(t => t.id == null || String(t.id) !== normalizedId);
-    const nextDeletedIds = { ...deletedIds, [normalizedId]: Date.now() };
-    if (!safeSetStorage('driver_ledger_v1', nextTransactions) || !safeSetStorage('driver_deleted_ids_v1', nextDeletedIds)) {
-      safeSetStorage('driver_ledger_v1', previousTransactions);
-      safeSetStorage('driver_deleted_ids_v1', previousDeletedIds);
-      uiAlert('刪除尚未儲存到此裝置；請檢查儲存空間後重試。');
-      return;
-    }
-    transactions = nextTransactions;
-    deletedIds = nextDeletedIds;
-    lastDeletedSnapshot = { ...target };
-    if (deleteUndoTimer) clearTimeout(deleteUndoTimer);
-    deleteUndoTimer = setTimeout(() => { lastDeletedSnapshot = null; deleteUndoTimer = null; }, 8000);
-    markLocalDirty();
-    renderAll();
-    saveDataToCloud();
-    showDeleteUndoToast();
+    beginPendingDelete('transaction', target);
   }
 
   function openCatModal() {
@@ -7154,6 +7109,7 @@ body.target-rest-lock { overflow:hidden; }
     return {
       id, type: t.type, category: String(t.category ?? '未分類').trim().slice(0, 100) || '未分類',
       amount, rawAmount, deduction: Math.min(rawAmount, numeric(t.deduction)), tipFee: numeric(t.tipFee),
+      otherReturnAmount: Math.min(100000000, numeric(t.otherReturnAmount)),
       calcMode, fixedReturn: t.fixedReturn == null ? null : Math.min(1000000, numeric(t.fixedReturn)),
       date: t.date, note: String(t.note ?? '').slice(0, 1000),
       updatedAt: Number.isFinite(updatedAt) && updatedAt > 0 ? Math.min(updatedAt, Date.now() + 300000) : Date.now()
@@ -7298,7 +7254,7 @@ body.target-rest-lock { overflow:hidden; }
     if (cloudAt < expectedAt) return false;
     const textFields = ['type', 'category', 'date', 'note', 'calcMode'];
     if (textFields.some(k => String(expected[k] || '') !== String(cloud[k] || ''))) return false;
-    const numberFields = ['amount', 'deduction', 'tipFee'];
+    const numberFields = ['amount', 'deduction', 'tipFee', 'otherReturnAmount'];
     if (numberFields.some(k => (Number(expected[k]) || 0) !== (Number(cloud[k]) || 0))) return false;
     const expectedRaw = expected.rawAmount == null ? expected.amount : expected.rawAmount;
     const cloudRaw = cloud.rawAmount == null ? cloud.amount : cloud.rawAmount;
@@ -7381,12 +7337,228 @@ body.target-rest-lock { overflow:hidden; }
     return { verified: false, sent: true };
   }
 
+  function pendingDeleteKey(kind, id) { return `${kind}:${String(id)}`; }
+  function isPendingDeleteId(id) {
+    const key = String(id);
+    return Object.values(pendingDeletes || {}).some(item => item && String(item.id) === key);
+  }
+  function persistPendingDeletes() {
+    return safeSetStorage('driver_pending_deletes_v1', pendingDeletes);
+  }
+  function removePendingDeleteToast(key) {
+    const el = pendingDeleteToasts.get(key);
+    if (el && el.isConnected) el.remove();
+    pendingDeleteToasts.delete(key);
+    const stack = document.getElementById('pendingDeleteUndoStack');
+    if (stack && !stack.children.length) stack.remove();
+  }
+  function finalizePendingDelete(key) {
+    const item = pendingDeletes[key];
+    if (!item) return;
+    // 正常倒數尚未結束時，只重新排程；finalizing 狀態則代表上次可能在寫入中斷，必須續做。
+    const remaining = Number(item.deadline) - Date.now();
+    if (item.state !== 'finalizing' && remaining > 0) { schedulePendingDelete(key); return; }
+
+    // 先保存 finalizing 狀態。若 Safari/iPhone 在後續步驟中斷，啟動時可安全續做。
+    const previousState = item.state;
+    item.state = 'finalizing';
+    if (!persistPendingDeletes()) {
+      item.state = previousState || 'pending';
+      item.deadline = Date.now() + 3000;
+      uiAlert('刪除暫存無法更新，資料尚未正式送出刪除。請檢查 iPhone 儲存空間。');
+      schedulePendingDelete(key);
+      return;
+    }
+
+    const previousDeletedIds = deletedIds;
+    deletedIds = { ...(deletedIds || {}), [String(item.id)]: deletedIds && deletedIds[String(item.id)] || Date.now() };
+    if (!safeSetStorage('driver_deleted_ids_v1', deletedIds)) {
+      deletedIds = previousDeletedIds;
+      item.state = 'pending';
+      item.deadline = Date.now() + 3000;
+      persistPendingDeletes();
+      uiAlert('刪除標記無法保存；資料仍保留在還原佇列，請檢查儲存空間後重試。');
+      showDeleteUndoToast(key); schedulePendingDelete(key);
+      return;
+    }
+
+    // 墓碑已保存後才移除佇列。若這一步失敗，保留 finalizing 讓下次啟動重試。
+    delete pendingDeletes[key];
+    if (!persistPendingDeletes()) {
+      pendingDeletes[key] = item;
+      item.state = 'finalizing';
+      item.deadline = Date.now() + 3000;
+      persistPendingDeletes();
+      uiAlert('刪除標記已保存，正在等待完成同步；請勿清除 Safari 網站資料。');
+      schedulePendingDelete(key);
+      return;
+    }
+    removePendingDeleteToast(key);
+    markLocalDirty();
+    saveDataToCloud();
+  }
+  function schedulePendingDelete(key) {
+    const old = pendingDeleteTimers.get(key);
+    if (old) clearTimeout(old);
+    const item = pendingDeletes[key];
+    if (!item) return;
+    const delay = Math.max(0, Number(item.deadline) - Date.now());
+    pendingDeleteTimers.set(key, setTimeout(() => {
+      pendingDeleteTimers.delete(key);
+      finalizePendingDelete(key);
+    }, delay));
+  }
+  function showDeleteUndoToast(key) {
+    const item = pendingDeletes[key];
+    if (!item) return;
+    removePendingDeleteToast(key);
+    let stack = document.getElementById('pendingDeleteUndoStack');
+    if (!stack) {
+      stack = document.createElement('div');
+      stack.id = 'pendingDeleteUndoStack';
+      stack.style.cssText = 'position:fixed;left:12px;right:12px;bottom:calc(env(safe-area-inset-bottom,0px) + 14px);z-index:9998;display:flex;flex-direction:column;gap:7px;max-height:32vh;overflow:auto;pointer-events:none;';
+      document.body.appendChild(stack);
+    }
+    const el = document.createElement('div');
+    el.className = 'toast ok';
+    el.style.cssText = 'display:flex;align-items:center;justify-content:space-between;gap:12px;pointer-events:auto;box-shadow:0 5px 18px rgba(0,0,0,.24);';
+    const label = document.createElement('span');
+    label.textContent = item.kind === 'shift' ? '已刪除上線時段' : `已刪除：${item.data.category || '帳目'}`;
+    const action = document.createElement('button');
+    action.type = 'button'; action.textContent = '還原 5 秒';
+    action.style.cssText = 'border:0;background:transparent;color:var(--accent);font:inherit;font-weight:800;padding:4px 2px;white-space:nowrap;';
+    action.addEventListener('click', () => undoPendingDelete(key));
+    el.append(label, action);
+    pendingDeleteToasts.set(key, el);
+    stack.appendChild(el);
+    const tick = () => {
+      const current = pendingDeletes[key];
+      if (!current || !el.isConnected) return;
+      const seconds = Math.max(0, Math.ceil((Number(current.deadline) - Date.now()) / 1000));
+      action.textContent = `還原 ${seconds} 秒`;
+      if (seconds > 0) setTimeout(tick, 200);
+    };
+    tick();
+  }
+
+  function undoPendingDelete(key) {
+    const item = pendingDeletes[key];
+    if (!item) return;
+    if (item.state !== 'restoring' && Date.now() > Number(item.deadline)) {
+      finalizePendingDelete(key);
+      return;
+    }
+    if (deletedIds && deletedIds[String(item.id)]) {
+      uiAlert('這筆資料已在另一支手機或先前同步時完成刪除，無法直接還原。');
+      return;
+    }
+    // 先把佇列標成 restoring；若 iPhone 在寫入中途關閉，下次啟動會續做還原。
+    item.state = 'restoring';
+    if (!persistPendingDeletes()) {
+      item.state = 'pending';
+      uiAlert('還原失敗：無法安全更新還原佇列。'); return;
+    }
+    const previousTransactions = transactions;
+    const previousShifts = shifts;
+    if (item.kind === 'shift') {
+      const restoredShifts = shifts.some(x => String(x.id) === String(item.id)) ? shifts : [...shifts, item.data];
+      if (!safeSetStorage('driver_shifts_v1', restoredShifts)) {
+        item.state = 'pending'; persistPendingDeletes();
+        uiAlert('還原失敗：無法保存上線紀錄，請稍後重試。'); return;
+      }
+      shifts = restoredShifts;
+    } else {
+      const restoredTransactions = transactions.some(x => String(x.id) === String(item.id)) ? transactions : [...transactions, item.data];
+      if (!safeSetStorage('driver_ledger_v1', restoredTransactions)) {
+        item.state = 'pending'; persistPendingDeletes();
+        uiAlert('還原失敗：裝置儲存空間不足。'); return;
+      }
+      transactions = restoredTransactions;
+    }
+    delete pendingDeletes[key];
+    if (!persistPendingDeletes()) {
+      pendingDeletes[key] = item; // state=restoring，啟動時會自動完成還原，不會再永久刪除。
+      transactions = previousTransactions;
+      shifts = previousShifts;
+      safeSetStorage('driver_ledger_v1', transactions);
+      safeSetStorage('driver_shifts_v1', shifts);
+      uiAlert('還原正在安全等待重試；請勿清除 Safari 網站資料。');
+      return;
+    }
+    const timer = pendingDeleteTimers.get(key);
+    if (timer) clearTimeout(timer);
+    pendingDeleteTimers.delete(key);
+    removePendingDeleteToast(key);
+    updateShiftBackupHint();
+    renderAll();
+    if (item.kind === 'shift') renderShiftList();
+    uiToast(item.kind === 'shift' ? '上線時段已還原' : '帳目已還原', 'ok');
+  }
+
+  function beginPendingDelete(kind, data) {
+    const id = String(data.id);
+    const key = pendingDeleteKey(kind, id);
+    if (pendingDeletes[key]) return;
+    const item = { kind, id, data: { ...data }, deletedAt: Date.now(), deadline: Date.now() + 5000 };
+    pendingDeletes[key] = item;
+    if (!persistPendingDeletes()) { delete pendingDeletes[key]; uiAlert('刪除失敗：無法將還原資料存入此裝置。'); return false; }
+    if (kind === 'shift') {
+      autoBackupShifts('pre-delete');
+      const previousShifts = shifts;
+      const nextShifts = shifts.filter(x => String(x.id) !== id);
+      if (!safeSetStorage('driver_shifts_v1', nextShifts)) {
+        shifts = previousShifts; delete pendingDeletes[key]; persistPendingDeletes();
+        uiAlert('刪除失敗：無法保存上線紀錄變更。'); return false;
+      }
+      shifts = nextShifts;
+      renderShiftList(); updateShiftBackupHint();
+    } else {
+      const previousTransactions = transactions;
+      const nextTransactions = transactions.filter(x => String(x.id) !== id);
+      if (!safeSetStorage('driver_ledger_v1', nextTransactions)) {
+        transactions = previousTransactions; delete pendingDeletes[key]; persistPendingDeletes();
+        uiAlert('刪除失敗：裝置儲存空間不足。'); return false;
+      }
+      transactions = nextTransactions;
+    }
+    renderAll();
+    showDeleteUndoToast(key);
+    schedulePendingDelete(key);
+    return true;
+  }
+  function resumePendingDeletes() {
+    Object.keys(pendingDeletes).forEach(key => {
+      const item = pendingDeletes[key];
+      if (!item || !item.id || !item.data || !['transaction','shift'].includes(item.kind)) { delete pendingDeletes[key]; return; }
+      if (item.state === 'finalizing') { finalizePendingDelete(key); return; }
+      if (item.state === 'restoring') {
+        if (item.kind === 'shift') {
+          if (!shifts.some(x => String(x.id) === String(item.id))) shifts = [...shifts, item.data];
+          if (!safeSetStorage('driver_shifts_v1', shifts)) return;
+        } else {
+          if (!transactions.some(x => String(x.id) === String(item.id))) transactions = [...transactions, item.data];
+          if (!safeSetStorage('driver_ledger_v1', transactions)) return;
+        }
+        delete pendingDeletes[key];
+        persistPendingDeletes();
+        return;
+      }
+      if (item.kind === 'shift') shifts = shifts.filter(x => String(x.id) !== String(item.id));
+      else transactions = transactions.filter(x => String(x.id) !== String(item.id));
+      if (Number(item.deadline) <= Date.now()) finalizePendingDelete(key);
+      else { showDeleteUndoToast(key); schedulePendingDelete(key); }
+    });
+    safeSetStorage('driver_ledger_v1', transactions);
+    safeSetStorage('driver_shifts_v1', shifts);
+    persistPendingDeletes();
+  }
+
   function normalizeList(list) {
     const map = new Map();
     (Array.isArray(list) ? list : []).forEach(t => {
       if (!t || t.id == null) return;
       const key = String(t.id);
-      if (deletedIds[key]) return;
+      if (deletedIds[key] || isPendingDeleteId(key)) return;
       const prev = map.get(key);
       if (!prev || (Number(t.updatedAt) || 0) >= (Number(prev.updatedAt) || 0)) map.set(key, t);
     });
@@ -7412,7 +7584,7 @@ body.target-rest-lock { overflow:hidden; }
     const put = (t) => {
       if (!t || t.id == null) return;
       const key = String(t.id);
-      if (deletedIds[key]) return;
+      if (deletedIds[key] || isPendingDeleteId(key)) return;
       const prev = byId.get(key);
       if (!prev || (Number(t.updatedAt) || 0) >= (Number(prev.updatedAt) || 0)) byId.set(key, t);
     };
@@ -7818,7 +7990,7 @@ body.target-rest-lock { overflow:hidden; }
     (Array.isArray(list) ? list : []).forEach(s => {
       if (!s || s.id == null) return;
       const key = String(s.id);
-      if (deletedIds[key]) return;
+      if (deletedIds[key] || isPendingDeleteId(key)) return;
       const prev = map.get(key);
       if (!prev || (s.updatedAt || 0) >= (prev.updatedAt || 0)) map.set(key, s);
     });
@@ -7832,7 +8004,7 @@ body.target-rest-lock { overflow:hidden; }
     [...(Array.isArray(a) ? a : []), ...(Array.isArray(b) ? b : [])].forEach(x => {
       if (!x || x.id == null) return;
       const k = String(x.id);
-      if (deletedIds[k]) return;
+      if (deletedIds[k] || isPendingDeleteId(k)) return;
       const prev = byId.get(k);
       if (!prev) { byId.set(k, x); return; }
       if (!!prev.end !== !!x.end) {
@@ -8190,13 +8362,9 @@ body.target-rest-lock { overflow:hidden; }
 
   async function deleteShift(id) {
     if (!(await uiConfirm('確定刪除此段上線紀錄？', { title: '刪除時段', okText: '刪除' }))) return;
-    shifts = shifts.filter(s => s.id !== id);
-    deletedIds[String(id)] = Date.now();
-    safeSetStorage('driver_deleted_ids_v1', deletedIds);
-    saveShiftsLocal();
-    renderShiftList();
-    renderAll();
-    saveDataToCloud();
+    const target = shifts.find(s => String(s.id) === String(id));
+    if (!target) return;
+    beginPendingDelete('shift', target);
   }
 
   setInterval(() => {
