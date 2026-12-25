@@ -1,6 +1,6 @@
 // 運轉帳本離線快取；API 請求不經過 Service Worker。
-// v18.1：更新快取版本，讓 iPhone 取得新版 index.html。
-const CACHE = 'driver-ledger-cache-v18-1';
+// v18.2：分析頁切換與圓餅圖互動優化。
+const CACHE = 'driver-ledger-cache-v18-2';
 const CACHE_PREFIX = 'driver-ledger-cache-';
 const LEGACY_CACHE = 'ledger-v1';
 

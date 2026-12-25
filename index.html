@@ -1397,8 +1397,9 @@
       pointer-events: none;
       text-align: center;
     }
-    .doughnut-center-label { max-width:min(118px,34vw); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:12px; color:var(--text-muted); margin-bottom:2px; }
-    .doughnut-center-value { max-width:100%; font-size:23px; font-weight:800; font-variant-numeric:tabular-nums; }
+    .doughnut-center-label { max-width:min(138px,38vw); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:12px; color:var(--text-muted); margin-bottom:3px; font-weight:750; }
+    .doughnut-center-value { max-width:100%; font-size:clamp(19px,5.5vw,25px); font-weight:850; font-variant-numeric:tabular-nums; line-height:1.15; }
+    .doughnut-center-meta { max-width:min(138px,38vw); margin-top:4px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; color:var(--text-muted); font-size:10px; font-weight:650; }
     .category-selection-note {
       display:flex;
       align-items:center;
@@ -3389,7 +3390,7 @@
 
     /* 流水帳併入分析 */
     #analysisPaneLedger .dt-dates input { padding: 0 6px; font-size: 14px; }
-    body.ledger-on[data-tab="chart"] #chartView > .summary-card { display: none; }
+    /* 分析四個子頁共用同一份總覽，避免切換時淨利卡片上下跳動。 */
     .tabbar .segment-control { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .tabbar .seg-indicator { width: calc((100% - 6px) / 2); }
     .segment-control.on-chart .seg-indicator { transform: translateX(100%); }
@@ -3666,7 +3667,7 @@ body.target-rest-lock { overflow:hidden; }
 #analysisPaneCategories .category-stat-meta:empty { display:none; }
 #analysisPaneLedger .dt-sum { background: var(--card); border-color: var(--border); }
 #chartView .day-inc-color { color: var(--income) !important; }
-#chartView:not([data-analysis-pane="weekly"]) #targetBox { display:none !important; }
+/* 營收目標區固定保留，避免子頁切換造成總覽卡片高度變化。 */
 #analysisPaneCategories .category-count-color { color:var(--accent) !important; }
 #analysisPaneCategories .doughnut-center-label { letter-spacing:.04em; }
 #analysisPaneWork .work-hero-val.is-empty { color:var(--text-muted) !important; }
@@ -3703,6 +3704,28 @@ body.target-rest-lock { overflow:hidden; }
   #analysisPaneCategories .category-stat-name strong { font-size: 10px; }
   #analysisPaneCategories .category-stat-metric strong { font-size: 10px; }
 }
+
+    /* v18.2：分析頁切換穩定化與四區塊一致性 */
+    #chartView { overflow-anchor:none; }
+    #chartView > .summary-card { min-height:0; }
+    #chartView .summary-card #targetBox { display:block !important; }
+    #chartView .analysis-pane { min-width:0; margin-top:4px; }
+    #chartView .analysis-pane[hidden] { display:none !important; }
+    #chartView .analysis-subtabs { scroll-behavior:smooth; }
+    #chartView .analysis-subtab { min-height:44px; }
+    #analysisPaneWeekly .weekly-panel,
+    #analysisPaneWork .analysis-work-panel,
+    #analysisPaneWeekly .period-compare-card,
+    #analysisPaneCategories .chart-wrapper,
+    #analysisPaneLedger .dt-sum { border-radius:18px; }
+    #analysisPaneCategories .category-selection-note { margin:10px 2px 8px; }
+    #analysisPaneCategories .chart-wrapper { margin-top:6px; }
+    #analysisPaneCategories .doughnut-center-overlay { padding:0 12px; }
+    #analysisPaneCategories .doughnut-center-label { letter-spacing:0; }
+    #analysisPaneCategories .doughnut-center-value.is-selected { text-shadow:0 0 18px color-mix(in srgb,currentColor 16%,transparent); }
+    @media (prefers-reduced-motion: reduce) {
+      #chartView .analysis-subtabs { scroll-behavior:auto; }
+    }
 </style>
 </head>
 <body data-tab="calendar">
@@ -3799,7 +3822,7 @@ body.target-rest-lock { overflow:hidden; }
   </div>
 
   <!-- 營運分析分頁 -->
-  <div id="chartView" class="tab-view" data-analysis-pane="categories" style="display:none;">
+  <div id="chartView" class="tab-view" data-analysis-pane="weekly" style="display:none;">
 
     <!-- ① 總覽：一眼看懂本期成績 -->
     <div class="summary-card">
@@ -3862,12 +3885,12 @@ body.target-rest-lock { overflow:hidden; }
       </div>
       <div class="fold-body"><div class="fold-inner">
         <div class="analysis-subtabs" role="tablist" aria-label="營運數據分類">
-          <button type="button" class="analysis-subtab" id="analysisTabWeekly" role="tab" aria-selected="false" aria-controls="analysisPaneWeekly" onclick="setAnalysisPane('weekly')">營運趨勢</button>
+          <button type="button" class="analysis-subtab active" id="analysisTabWeekly" role="tab" aria-selected="true" aria-controls="analysisPaneWeekly" onclick="setAnalysisPane('weekly')">營運趨勢</button>
           <button type="button" class="analysis-subtab" id="analysisTabWork" role="tab" aria-selected="false" aria-controls="analysisPaneWork" onclick="setAnalysisPane('work')">工時效率</button>
-          <button type="button" class="analysis-subtab active" id="analysisTabCategories" role="tab" aria-selected="true" aria-controls="analysisPaneCategories" onclick="setAnalysisPane('categories')">分類收支</button>
+          <button type="button" class="analysis-subtab" id="analysisTabCategories" role="tab" aria-selected="false" aria-controls="analysisPaneCategories" onclick="setAnalysisPane('categories')">分類收支</button>
           <button type="button" class="analysis-subtab" id="analysisTabLedger" role="tab" aria-selected="false" aria-controls="analysisPaneLedger" onclick="setAnalysisPane('ledger')">流水帳</button>
         </div>
-        <section class="analysis-pane weekly-pane" id="analysisPaneWeekly" role="tabpanel" aria-labelledby="analysisTabWeekly" hidden>
+        <section class="analysis-pane weekly-pane" id="analysisPaneWeekly" role="tabpanel" aria-labelledby="analysisTabWeekly">
           <div class="weekly-panel ops-unified-panel">
             <div class="ops-panel-head">
               <div class="ops-panel-title"><strong>每日營運</strong><small>依週或月檢視</small></div>
@@ -3945,7 +3968,7 @@ body.target-rest-lock { overflow:hidden; }
             <div class="work-note" id="workNote">以有上線時段的實收與工時計算；星期排行用來比較各日效率。</div>
           </div>
         </section>
-        <section class="analysis-pane" id="analysisPaneCategories" role="tabpanel" aria-labelledby="analysisTabCategories">
+        <section class="analysis-pane" id="analysisPaneCategories" role="tabpanel" aria-labelledby="analysisTabCategories" hidden>
         <div class="order-category-bridge">
           <strong id="orderCategoryHeading">分類明細</strong>
           <small id="orderCategoryHint">點選分類卡片可查看明細；回金另列於下方。</small>
@@ -3957,17 +3980,18 @@ body.target-rest-lock { overflow:hidden; }
         <span id="chartToggleBtn" hidden></span>
         <div id="expenseChartSubToggle" style="display:none;"></div>
 
-        <div class="chart-wrapper">
-          <canvas id="categoryChart"></canvas>
-          <div class="doughnut-center-overlay">
-            <span class="doughnut-center-label" id="doughnutCenterLabel">總實收</span>
-            <strong class="doughnut-center-value inc-color" id="doughnutCenterValue">$0</strong>
-          </div>
-        </div>
         <div class="category-selection-note" id="categorySelectionNotice" aria-live="polite" hidden>
           <span class="selection-note-marker" aria-hidden="true">✓</span>
           <span class="selection-note-copy"><strong id="selectedCategoryLabel"></strong><small id="selectedCategoryMeta"></small></span>
           <button type="button" class="selection-note-clear" onclick="clearDrillCategorySelection()">取消</button>
+        </div>
+        <div class="chart-wrapper">
+          <canvas id="categoryChart"></canvas>
+          <div class="doughnut-center-overlay">
+            <span class="doughnut-center-label" id="doughnutCenterLabel">本期營收</span>
+            <strong class="doughnut-center-value inc-color" id="doughnutCenterValue">$0</strong>
+            <small class="doughnut-center-meta" id="doughnutCenterMeta">點選圓環查看分類</small>
+          </div>
         </div>
         <div class="chart-tip">點選圓環切片或分類卡片；選取後分類會外凸並在圖下顯示摘要，再點一次可取消</div>
 
@@ -4600,7 +4624,7 @@ body.target-rest-lock { overflow:hidden; }
   let orderChartInstance = null;
   let periodTrendChartInstance = null;
   let dayTransactionFilter = 'all';
-  let analysisPane = 'categories';
+  let analysisPane = 'weekly';
   let operationsRangeMode = 'week';
 
   function formatShortClock(dateObj = new Date()) {
@@ -6105,8 +6129,11 @@ body.target-rest-lock { overflow:hidden; }
     if (segInc) segInc.classList.toggle('on', chartMode === 'income');
     if (segExp) segExp.classList.toggle('on', chartMode === 'expense');
     const isIncome = chartMode === 'income';
-    centerLabelEl.textContent = '分類數';
-    centerValueEl.className = 'doughnut-center-value category-count-color';
+    const centerMetaEl = document.getElementById('doughnutCenterMeta');
+    centerLabelEl.textContent = isIncome ? '本期營收' : '本期支出';
+    centerValueEl.className = `doughnut-center-value ${isIncome ? 'inc-color' : 'exp-color'}`;
+    centerValueEl.style.color = '';
+    if (centerMetaEl) centerMetaEl.textContent = '點選圓環查看分類';
     if (headingEl) headingEl.textContent = isIncome ? '收入分類明細' : '支出分類明細';
     if (hintEl) hintEl.textContent = isIncome ? '點選分類卡片可查看明細；回金另列於下方。' : '營運支出不含回金；下方另列回金來源。';
     const totals = new Map();
@@ -6162,10 +6189,12 @@ body.target-rest-lock { overflow:hidden; }
     if (countNote) countNote.textContent = `${items.length} 個分類${includeEmpty ? '（含無紀錄）' : ''}`;
     const chartItems = items.filter(item => item.amount > 0);
     const selectedPieItem = chartItems.find(item => item.catId === selectedDrillCategoryId);
-    centerLabelEl.textContent = '分類數';
-    centerValueEl.className = 'doughnut-center-value category-count-color';
-    centerValueEl.textContent = String(chartItems.length);
+    centerLabelEl.textContent = isIncome ? '本期營收' : '本期支出';
+    centerValueEl.className = `doughnut-center-value ${isIncome ? 'inc-color' : 'exp-color'}`;
+    centerValueEl.style.color = '';
+    centerValueEl.textContent = `$${totalAmount.toLocaleString()}`;
     centerValueEl.classList.remove('is-selected');
+    if (centerMetaEl) centerMetaEl.textContent = selectedPieItem ? '' : '點選圓環查看分類';
     const selectionNoticeEl = document.getElementById('categorySelectionNotice');
     if (selectionNoticeEl) {
       selectionNoticeEl.hidden = !selectedPieItem;
@@ -6173,8 +6202,13 @@ body.target-rest-lock { overflow:hidden; }
         const selectedPct = totalAmount ? (selectedPieItem.amount / totalAmount * 100).toFixed(1) : '0.0';
         const selectedCount = isIncome ? `${selectedPieItem.count.toLocaleString()} 趟` : `${selectedPieItem.count.toLocaleString()} 筆`;
         selectionNoticeEl.style.setProperty('--selected-color', safeCategoryColor(selectedPieItem.color));
-        document.getElementById('selectedCategoryLabel').textContent = `已選取 ${selectedPieItem.icon} ${selectedPieItem.name}`;
-        document.getElementById('selectedCategoryMeta').textContent = `$${selectedPieItem.amount.toLocaleString()} · ${selectedPct}% · ${selectedCount}`;
+        document.getElementById('selectedCategoryLabel').textContent = `目前選取：${selectedPieItem.icon} ${selectedPieItem.name}`;
+        document.getElementById('selectedCategoryMeta').textContent = `佔本期 ${selectedPct}% · ${selectedCount}`;
+        centerLabelEl.textContent = `${selectedPieItem.icon} ${selectedPieItem.name}`;
+        centerValueEl.textContent = `$${selectedPieItem.amount.toLocaleString()}`;
+        centerValueEl.style.color = safeCategoryColor(selectedPieItem.color);
+        centerValueEl.classList.add('is-selected');
+        if (centerMetaEl) centerMetaEl.textContent = `佔本期 ${selectedPct}%`;
       }
     }
     const ctxNode = document.getElementById('categoryChart');
@@ -6224,7 +6258,8 @@ body.target-rest-lock { overflow:hidden; }
   }
 
   function setAnalysisPane(pane) {
-    analysisPane = ['weekly', 'work', 'categories', 'ledger'].includes(pane) ? pane : 'categories';
+    const preservedScrollY = window.scrollY || window.pageYOffset || 0;
+    analysisPane = ['weekly', 'work', 'categories', 'ledger'].includes(pane) ? pane : 'weekly';
     const chartViewEl = document.getElementById('chartView');
     if (chartViewEl) chartViewEl.dataset.analysisPane = analysisPane;
     const panes = ['weekly', 'work', 'categories', 'ledger'];
@@ -6240,6 +6275,11 @@ body.target-rest-lock { overflow:hidden; }
     if (analysisPane === 'work') renderWorkStats();
     if (analysisPane === 'categories') renderChart(getFilteredTransactions());
     if (analysisPane === 'weekly') renderOperationsTrend();
+    requestAnimationFrame(() => {
+      if (Math.abs((window.scrollY || window.pageYOffset || 0) - preservedScrollY) > 2) {
+        window.scrollTo(0, preservedScrollY);
+      }
+    });
   }
 
   function isChartTabVisible() {
