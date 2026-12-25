@@ -1,6 +1,6 @@
 // 運轉帳本離線快取；API 請求不經過 Service Worker。
-// v18.3：淨利總覽收合、總趟數 KPI 與營運趨勢雙軸圖表優化。
-const CACHE = 'driver-ledger-cache-v18-3';
+// v18.4：淨利總覽收合、總趟數 KPI 與營運趨勢雙軸圖表優化。
+const CACHE = 'driver-ledger-cache-v18-4';
 const CACHE_PREFIX = 'driver-ledger-cache-';
 const LEGACY_CACHE = 'ledger-v1';
 
