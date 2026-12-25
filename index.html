@@ -3727,6 +3727,31 @@ body.target-rest-lock { overflow:hidden; }
       #chartView .analysis-subtabs { scroll-behavior:auto; }
     }
 </style>
+
+<style id="v18-3-operations-polish">
+.summary-top-actions{display:flex;align-items:center;gap:8px;flex-shrink:0}
+.summary-collapse-btn{display:inline-flex;align-items:center;gap:5px;min-height:32px;padding:0 10px;border:1px solid var(--border);border-radius:10px;background:var(--card-elevated);color:var(--text-muted);font-size:11px;font-weight:750;cursor:pointer;white-space:nowrap}
+.summary-collapse-btn:active{transform:scale(.97)}
+.summary-collapse-icon{display:inline-block;font-size:15px;line-height:1;transition:transform .2s ease}
+.summary-collapse-btn.is-collapsed .summary-collapse-icon{transform:rotate(180deg)}
+.summary-details{overflow:hidden;animation:summaryOpen .22s ease both}
+.summary-details[hidden]{display:none!important}
+@keyframes summaryOpen{from{opacity:.45;transform:translateY(-4px)}to{opacity:1;transform:translateY(0)}}
+.kpi-cell.m-avg,.kpi-cell.m-rev,.kpi-cell.m-trips{grid-column:span 2;display:flex;flex-direction:row;align-items:center;justify-content:space-between;text-align:left;padding:10px 12px;border-color:rgba(52,211,153,.24);background:linear-gradient(100deg,rgba(52,211,153,.08),var(--card-elevated) 70%)}
+.kpi-cell.m-trips span{margin:0;color:#34D399}
+.kpi-cell.m-trips strong{color:#34D399}
+.trip-color{color:#34D399}
+.ops-chart-legend{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;margin:0 2px 8px;color:var(--text-muted);font-size:10.5px;font-weight:700}
+.ops-chart-legend span{display:inline-flex;align-items:center;gap:6px}
+.ops-chart-legend i{display:inline-block;width:9px;height:9px;border-radius:3px}
+.ops-legend-revenue{background:#38BDF8;box-shadow:0 0 0 2px rgba(56,189,248,.12)}
+.ops-legend-return{background:#F59E0B;box-shadow:0 0 0 2px rgba(245,158,11,.12)}
+.ops-legend-trips{width:15px!important;height:3px!important;border-radius:3px!important;background:#34D399;position:relative}
+.ops-legend-trips:after{content:"";position:absolute;width:5px;height:5px;border-radius:50%;background:#34D399;left:5px;top:-1px}
+#analysisPaneWeekly .weekly-chart-wrap{background:linear-gradient(180deg,rgba(56,189,248,.035),rgba(52,211,153,.025));border:1px solid var(--border);border-radius:14px;padding:8px 6px 4px}
+@media(max-width:390px){.summary-top-actions{gap:5px}.summary-collapse-btn{padding:0 7px;font-size:10px}.kpi-cell.m-trips{padding:9px 11px}}
+@media(prefers-reduced-motion:reduce){.summary-details,.summary-collapse-icon{animation:none;transition:none}}
+</style>
 </head>
 <body data-tab="calendar">
 <h1 class="sr-only">運轉帳本</h1>
@@ -3828,13 +3853,16 @@ body.target-rest-lock { overflow:hidden; }
     <div class="summary-card">
       <div class="summary-top">
         <div class="net-label" id="netProfitLabel">本月淨利結餘</div>
-        <div class="view-mode-pill" role="group" aria-label="檢視模式">
+        <div class="summary-top-actions">
+          <div class="view-mode-pill" role="group" aria-label="檢視模式">
           <button type="button" class="vmp-btn on" id="viewModeMonthBtn" onclick="if(viewMode!=='month')toggleViewMode()">月</button>
-          <button type="button" class="vmp-btn" id="viewModeYearBtn" onclick="if(viewMode!=='year')toggleViewMode()">年</button>
+            <button type="button" class="vmp-btn" id="viewModeYearBtn" onclick="if(viewMode!=='year')toggleViewMode()">年</button>
+          </div>
+          <button type="button" class="summary-collapse-btn" id="summaryCollapseBtn" aria-expanded="true" aria-controls="summaryDetails" onclick="toggleSummaryDetails()"><span id="summaryCollapseText">收合</span><span class="summary-collapse-icon" aria-hidden="true">⌃</span></button>
         </div>
       </div>
       <div class="net-amount tabular" id="netAmount">$0</div>
-
+      <div id="summaryDetails" class="summary-details">
       <div class="target-box" id="targetBox" title="營收目標與每日建議">
         <button type="button" class="target-edit-trigger" id="targetEditTrigger" onclick="editTarget()" aria-label="修改本月或年度營收目標">
           <div class="target-row">
@@ -3873,6 +3901,11 @@ body.target-rest-lock { overflow:hidden; }
           <span>日均營收</span>
           <strong class="day-inc-color tabular" id="statDailyAvgRevenue">$0</strong>
         </div>
+        <div class="kpi-cell m-trips">
+          <span>總趟數</span>
+          <strong class="trip-color tabular" id="statTotalTrips">0 趟</strong>
+        </div>
+      </div>
       </div>
     </div>
 
@@ -3923,7 +3956,12 @@ body.target-rest-lock { overflow:hidden; }
               <div><div class="weekly-hero-label" id="opsRevenueLabel">本週接單</div><div class="weekly-total-amount" id="weeklyTotalAmount">0 趟</div></div>
               <div class="weekly-peak-note" id="weeklyPeakNote">本週單日最高：—</div>
             </div>
-            <div class="order-chart-head"><strong id="orderChartHeading">每日營收</strong><small>點選圖表可開啟帳務日期</small></div>
+            <div class="order-chart-head"><strong id="orderChartHeading">每日營運表現</strong><small>點選圖表可開啟帳務日期</small></div>
+            <div class="ops-chart-legend" aria-label="圖表顏色說明">
+              <span><i class="ops-legend-revenue"></i>營收</span>
+              <span><i class="ops-legend-return"></i>回金</span>
+              <span><i class="ops-legend-trips"></i>趟數</span>
+            </div>
             <div class="chart-wrapper weekly-chart-wrap order-chart-wrap"><canvas id="orderDailyChart"></canvas></div>
             <div class="order-detail-head"><strong id="orderDetailHeading">每日接單明細</strong><small>點選日期查看日曆帳目</small></div>
             <div class="order-daily-list" id="orderDailyList"></div>
@@ -5307,7 +5345,7 @@ body.target-rest-lock { overflow:hidden; }
         options: {
           responsive: true, maintainAspectRatio: false,
           interaction: { mode: 'index', intersect: false },
-          plugins: { legend: { display: false }, tooltip: { displayColors: false, callbacks: { label: ctx => `${ctx.dataset.label}：$${Number(ctx.raw || 0).toLocaleString()}` } } },
+          plugins: { legend: { display: false }, tooltip: { displayColors: true, callbacks: { label: ctx => `${ctx.dataset.label}：$${Number(ctx.raw || 0).toLocaleString()}` } } },
           scales: {
             x: { grid: { display: false }, ticks: { color: cssVar('--text-muted', '#8E8E93'), maxTicksLimit: isWeek ? 7 : (viewMode === 'month' ? 7 : 6), maxRotation: 0 } },
             y: { beginAtZero: true, grid: { color: 'rgba(128,128,128,.14)' }, ticks: { color: cssVar('--text-muted', '#8E8E93'), maxTicksLimit: 4, callback: value => `$${Number(value).toLocaleString()}` } }
@@ -5569,6 +5607,8 @@ body.target-rest-lock { overflow:hidden; }
 
     animNum(document.getElementById('statDailyAvgPrice'), dailyAvgPrice, _fmtD);
     animNum(document.getElementById('statDailyAvgRevenue'), dailyAvgRevenue, _fmtD);
+    const tripsEl = document.getElementById('statTotalTrips');
+    if (tripsEl) tripsEl.textContent = `${totalCount.toLocaleString()} 趟`;
 
     // 營運分析分頁沒開啟時不重畫（切過去時 switchTab 會畫），記帳與同步後更快。
     if (isChartTabVisible()) {
@@ -5962,11 +6002,23 @@ body.target-rest-lock { overflow:hidden; }
       });
       orderChartInstance = new Chart(chartCanvas.getContext('2d'), {
         type: 'bar',
-        data: { labels: chartLabels, datasets: [{
-          label: '營收', data,
-          backgroundColor: rows.map((row, idx) => row && row.count ? (isWeek && row.key === selectedDateStr ? cssVar('--accent','#0A84FF') : 'rgba(100,210,255,.78)') : 'rgba(100,210,255,.11)'),
-          borderRadius: 5, maxBarThickness: isWeek ? 30 : viewMode === 'month' ? 22 : 34
-        }] },
+        data: { labels: chartLabels, datasets: [
+          {
+            type: 'bar', label: '營收', data,
+            backgroundColor: rows.map(row => row && row.count ? (isWeek && row.key === selectedDateStr ? '#2388FF' : 'rgba(56,189,248,.82)') : 'rgba(56,189,248,.10)'),
+            borderColor: 'rgba(56,189,248,.95)', borderWidth: 1, borderRadius: 5, maxBarThickness: isWeek ? 25 : viewMode === 'month' ? 18 : 28, yAxisID: 'y'
+          },
+          {
+            type: 'bar', label: '回金', data: rows.map(row => row ? row.returns : 0),
+            backgroundColor: 'rgba(245,158,11,.78)', borderColor: 'rgba(245,158,11,.95)', borderWidth: 1,
+            borderRadius: 5, maxBarThickness: isWeek ? 25 : viewMode === 'month' ? 18 : 28, yAxisID: 'y'
+          },
+          {
+            type: 'line', label: '趟數', data: rows.map(row => row ? row.count : 0), yAxisID: 'yTrips',
+            borderColor: '#34D399', backgroundColor: 'rgba(52,211,153,.14)', pointBackgroundColor: '#34D399', pointBorderColor: '#10251E',
+            pointRadius: isWeek ? 3 : 2, pointHoverRadius: 5, borderWidth: 2, tension: .32, fill: false
+          }
+        ] },
         options: {
           responsive: true, maintainAspectRatio: false,
           interaction: { mode: 'index', intersect: false },
@@ -5979,14 +6031,17 @@ body.target-rest-lock { overflow:hidden; }
             label: context => {
               const row = rows[context.dataIndex];
               if (!row) return '尚無接單';
-              const parts = [`營收：$${row.revenue.toLocaleString()}`, `收入筆數：${row.count}`, `回金：$${row.returns.toLocaleString()}`];
+              if (context.dataset.label === '營收') return `營收：$${row.revenue.toLocaleString()}`;
+              if (context.dataset.label === '回金') return `回金：$${row.returns.toLocaleString()}`;
+              const parts = [`趟數：${row.count} 趟`];
               if (isWeek && row.workMs > 0) parts.push(`上線 ${formatDuration(row.workMs)} · 時薪 $${Math.round(row.revenue / (row.workMs / 3600000)).toLocaleString()}/h`);
               return parts;
             }
           } } },
           scales: {
             x: { grid: { display: false }, ticks: { color: cssVar('--text-muted','#8E8E93'), maxRotation: 0, autoSkip: true, maxTicksLimit: isWeek ? 7 : viewMode === 'month' ? 10 : 12 } },
-            y: { beginAtZero: true, grid: { color: 'rgba(128,128,128,.15)' }, ticks: { color: cssVar('--text-muted','#8E8E93'), maxTicksLimit: 5, callback: value => `$${Number(value).toLocaleString()}` } }
+            y: { type: 'linear', position: 'left', beginAtZero: true, grid: { color: 'rgba(128,128,128,.15)' }, ticks: { color: cssVar('--text-muted','#8E8E93'), maxTicksLimit: 5, callback: value => `$${Number(value).toLocaleString()}` } },
+            yTrips: { type: 'linear', position: 'right', beginAtZero: true, display: true, grid: { drawOnChartArea: false }, ticks: { color: '#34D399', precision: 0, maxTicksLimit: 4, callback: value => `${value}趟` } }
           }
         }
       });
@@ -8598,6 +8653,18 @@ body.target-rest-lock { overflow:hidden; }
     surface.classList.add('chart-active');
     clearTimeout(surface._activeTimer);
     surface._activeTimer = setTimeout(() => surface.classList.remove('chart-active'), 520);
+  }
+
+  function toggleSummaryDetails(forceExpanded) {
+    const card = document.getElementById('summaryDetails');
+    const button = document.getElementById('summaryCollapseBtn');
+    const text = document.getElementById('summaryCollapseText');
+    if (!card || !button) return;
+    const expanded = typeof forceExpanded === 'boolean' ? forceExpanded : card.hidden;
+    card.hidden = !expanded;
+    button.setAttribute('aria-expanded', String(expanded));
+    if (text) text.textContent = expanded ? '收合' : '展開';
+    button.classList.toggle('is-collapsed', !expanded);
   }
 
   function toggleFold(id) {
