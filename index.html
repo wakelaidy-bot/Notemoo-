@@ -3748,8 +3748,34 @@ body.target-rest-lock { overflow:hidden; }
 .ops-legend-return{background:#F59E0B;box-shadow:0 0 0 2px rgba(245,158,11,.12)}
 .ops-legend-trips{width:15px!important;height:3px!important;border-radius:3px!important;background:#34D399;position:relative}
 .ops-legend-trips:after{content:"";position:absolute;width:5px;height:5px;border-radius:50%;background:#34D399;left:5px;top:-1px}
+#analysisPaneWeekly #orderDailyChart{cursor:default}
 #analysisPaneWeekly .weekly-chart-wrap{background:linear-gradient(180deg,rgba(56,189,248,.035),rgba(52,211,153,.025));border:1px solid var(--border);border-radius:14px;padding:8px 6px 4px}
-@media(max-width:390px){.summary-top-actions{gap:5px}.summary-collapse-btn{padding:0 7px;font-size:10px}.kpi-cell.m-trips{padding:9px 11px}}
+/* 三項營運 KPI 在所有手機寬度固定同一排：各佔六欄網格中的兩欄 */
+.kpi-mosaic .kpi-cell.m-avg,
+.kpi-mosaic .kpi-cell.m-rev,
+.kpi-mosaic .kpi-cell.m-trips{
+  grid-column:span 2 !important;
+  display:flex !important;
+  flex-direction:column !important;
+  align-items:center !important;
+  justify-content:center !important;
+  gap:5px !important;
+  min-width:0 !important;
+  padding:10px 4px !important;
+  text-align:center !important;
+}
+.kpi-mosaic .kpi-cell.m-avg span,
+.kpi-mosaic .kpi-cell.m-rev span,
+.kpi-mosaic .kpi-cell.m-trips span{margin:0 !important;font-size:10px;white-space:nowrap}
+.kpi-mosaic .kpi-cell.m-avg strong,
+.kpi-mosaic .kpi-cell.m-rev strong,
+.kpi-mosaic .kpi-cell.m-trips strong{font-size:clamp(11px,3.3vw,14px);max-width:100%}
+@media(max-width:390px){
+  .summary-top-actions{gap:5px}
+  .summary-collapse-btn{padding:0 7px;font-size:10px}
+  .kpi-mosaic{grid-template-columns:repeat(6,minmax(0,1fr)) !important}
+  .kpi-mosaic .kpi-cell.m-avg,.kpi-mosaic .kpi-cell.m-rev,.kpi-mosaic .kpi-cell.m-trips{grid-column:span 2 !important;padding:9px 2px !important}
+}
 @media(prefers-reduced-motion:reduce){.summary-details,.summary-collapse-icon{animation:none;transition:none}}
 </style>
 </head>
@@ -5995,11 +6021,6 @@ body.target-rest-lock { overflow:hidden; }
       if (orderChartInstance) { orderChartInstance.destroy(); orderChartInstance = null; }
       const chartLabels = isWeek ? labels : labels;
       const data = rows.map(row => row ? row.revenue : 0);
-      const chartRowDates = rows.map((row, idx) => {
-        if (!row) return null;
-        if (isWeek || viewMode === 'month') return row.latestDate;
-        return row.latestDate;
-      });
       orderChartInstance = new Chart(chartCanvas.getContext('2d'), {
         type: 'bar',
         data: { labels: chartLabels, datasets: [
@@ -6022,11 +6043,6 @@ body.target-rest-lock { overflow:hidden; }
         options: {
           responsive: true, maintainAspectRatio: false,
           interaction: { mode: 'index', intersect: false },
-          onClick: (event, elements) => {
-            if (!elements || !elements.length) return;
-            const date = chartRowDates[elements[0].index];
-            if (date) openOrderDate(date);
-          },
           plugins: { legend: { display: false }, tooltip: { displayColors: false, callbacks: {
             label: context => {
               const row = rows[context.dataIndex];
