@@ -1,6 +1,6 @@
 // 運轉帳本離線快取；API 請求不經過 Service Worker。
-// v18.5：分析頁淨利總覽收合按鈕改為純圖示。
-const CACHE = 'driver-ledger-cache-v18-5';
+// v18.6：夜間美化、明細分頁、記一筆下拉＋手動填。
+const CACHE = 'driver-ledger-cache-v18-6';
 const CACHE_PREFIX = 'driver-ledger-cache-';
 const LEGACY_CACHE = 'ledger-v1';
 

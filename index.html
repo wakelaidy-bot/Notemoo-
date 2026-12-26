@@ -6,7 +6,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="運轉帳本" />
-  <meta name="theme-color" content="#0F172A" />
+  <meta name="theme-color" content="#05070B" />
   <script>
     (function () {
       try {
@@ -3778,6 +3778,133 @@ body.target-rest-lock { overflow:hidden; }
 }
 @media(prefers-reduced-motion:reduce){.summary-details,.summary-collapse-icon{animation:none;transition:none}}
 </style>
+<style id="v18-6-night">
+/* ===== v18.6 夜間美化（iPhone XS Max 414×896、OLED 低眩光）===== */
+:root,[data-theme="dark"]{
+  --bg:#05070B;--card:#0E1219;--card-elevated:#151B26;--text:#E8ECF3;--text-muted:#9AA6B8;
+  --accent:#5B8CFF;--income:#3ED598;--expense:#FF8A65;--deduct:#F2C14E;--return:#F2C14E;
+  --tip:#FF9ECB;--avg:#B99AFF;--day-income:#72C8FF;--online:#3ED598;
+  --border:rgba(154,166,184,.14);--border-strong:rgba(154,166,184,.26);
+  --gray-btn:#151B26;--gray-btn-2:#202838;
+  --brand-grad:linear-gradient(135deg,#4F7DF2,#6D5DF0);--brand-glow:0 8px 20px rgba(91,100,240,.25);
+  --card-shadow:0 10px 26px rgba(0,0,0,.28);
+}
+[data-theme="light"]{--tip:#D63384;--avg:#7C3AED;--day-income:#0284C7}
+html,body{background:var(--bg)}
+body{background:radial-gradient(120% 420px at 50% 0%,rgba(91,140,255,.08),transparent 68%),var(--bg);font-variant-numeric:tabular-nums}
+[data-theme="light"] body{background:var(--bg)}
+.calendar-card,.day-summary-bar,.summary-card,.chart-card,.shift-card,.work-card,.period-compare-card,.set-card{background:linear-gradient(180deg,rgba(255,255,255,.02),transparent),var(--card);border:1px solid var(--border);border-radius:20px;box-shadow:var(--card-shadow)}
+[data-theme="light"] .calendar-card,[data-theme="light"] .day-summary-bar,[data-theme="light"] .summary-card,[data-theme="light"] .chart-card,[data-theme="light"] .shift-card,[data-theme="light"] .set-card{background:var(--card)}
+.header-btn,.month-btn{min-height:44px;min-width:44px}
+.sync-btn{background:var(--card-elevated);color:var(--text-muted);border:1px solid var(--border);box-shadow:none}
+.sync-btn.done{background:rgba(62,213,152,.14);color:var(--income);box-shadow:none}
+/* 月曆 5 位數純數字 */
+.cal-badge-inc{font-size:11px;font-weight:850;letter-spacing:-.45px;padding:2px 0;line-height:1.12;color:#63E6AE;background:rgba(62,213,152,.13)}
+[data-theme="light"] .cal-badge-inc{color:#15803D;background:rgba(22,163,74,.12)}
+.legend-badge{width:auto;padding:2px 5px}
+.cal-cell{min-height:52px}
+/* 日曆中段：日期＋全部/收入/支出/複製同一行 */
+.day-summary-bar{padding:10px;gap:10px}
+.day-count-meta{padding:0}
+.day-count-heading{display:grid;grid-template-columns:76px 1fr auto;gap:6px;align-items:stretch;width:100%}
+.day-date-label{border:1px solid rgba(91,140,255,.35);background:rgba(91,140,255,.13);border-radius:15px;align-items:center;justify-content:center;text-align:center;min-height:52px;padding:4px 2px}
+.day-date-label .ddl-main{font-size:15px;justify-content:center}
+.day-date-label .ddl-sub{font-size:11px}
+.day-filter-group{display:grid;grid-template-columns:1.12fr 1.12fr .92fr;gap:3px;background:var(--card-elevated);border:1px solid var(--border);border-radius:15px;padding:4px;margin:0}
+.day-filter-btn{min-height:44px;border:0;border-radius:11px;background:transparent;color:var(--text-muted);font-weight:850;font-size:13.5px;white-space:nowrap;padding:0 2px;cursor:pointer}
+.day-filter-btn.on{background:#202838;color:var(--text)}
+[data-theme="light"] .day-filter-btn.on{background:#E2E8F0}
+.mini-copy-btn{min-height:52px;border-radius:15px;padding:0 10px;font-weight:850;color:var(--day-income);background:var(--card-elevated);border:1px solid var(--border);white-space:nowrap}
+/* 上線中：原結構只美化 */
+.shift-card{padding:11px 12px}
+.shift-status{min-height:48px}
+.shift-metrics-pair{flex:0 1 118px;min-width:104px;border-left:1px solid var(--border);border-right:1px solid var(--border);border-top:0;border-bottom:0;border-radius:0;background:transparent;padding:2px 11px}
+.shift-card .shift-btn{min-height:48px;min-width:82px;border-radius:15px}
+.shift-card.online{border-color:rgba(62,213,152,.32);animation:none}
+/* 當日 KPI 原三格 */
+.day-kpi-grid{grid-template-columns:1fr 1fr 1.15fr;gap:6px}
+.day-kpi-grid>.day-kpi-item{min-height:68px;border-radius:15px;padding:8px 6px;background:var(--card-elevated)}
+.kpi-income .day-kpi-val{color:var(--day-income)!important}
+.kpi-deduct .day-kpi-val{color:var(--deduct)!important}
+.avg-color,#dayAvgPrice{color:var(--avg)!important}
+.tip-color,#dayTotalTip{color:var(--tip)!important}
+/* 分析 KPI 顏色 */
+.kpi-mosaic .m-avg strong{color:#B99AFF!important}
+.kpi-mosaic .m-rev strong{color:#4FD8C4!important}
+.kpi-mosaic .m-trips strong{color:#72C8FF!important}
+[data-theme="light"] .kpi-mosaic .m-avg strong{color:#7C3AED!important}
+[data-theme="light"] .kpi-mosaic .m-rev strong{color:#0F766E!important}
+[data-theme="light"] .kpi-mosaic .m-trips strong{color:#0284C7!important}
+.analysis-subtab{min-height:44px}
+/* 明細 */
+.detail-head{display:flex;align-items:baseline;gap:10px;margin:2px 2px 10px}
+.detail-head h2{margin:0;font-size:20px}
+.detail-head span{color:var(--text-muted);font-size:12.5px}
+#detailView .dt-mode button,#detailView .dt-seg button{min-height:44px}
+#detailView #dtSearch{min-height:44px}
+/* 底欄：42pt 圖示＋小字，記一筆 >55% */
+.tabbar{padding:0 10px calc(8px + env(safe-area-inset-bottom))}
+.tabbar-inner{display:grid;grid-template-columns:42px 42px 42px 1fr;gap:6px;align-items:center;max-width:430px;margin:0 auto;background:color-mix(in srgb,var(--card) 97%,transparent);border:1px solid var(--border);border-radius:22px;padding:6px;box-shadow:0 10px 30px rgba(0,0,0,.35)}
+.tab-nav-btn{min-height:54px;border:0;border-radius:16px;background:transparent;color:#8B96A8;font-weight:800;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:0;font:inherit}
+.tab-nav-btn svg{width:21px;height:21px}
+.tab-nav-btn span{font-size:10px;line-height:1}
+.tab-nav-btn.active{background:var(--card-elevated);color:var(--text)}
+.tabbar .fab{min-height:56px;min-width:0;width:100%;border-radius:17px;background:var(--brand-grad);color:#fff;font-weight:850;font-size:16.5px;box-shadow:var(--brand-glow);display:flex;align-items:center;justify-content:center;gap:7px;border:0;cursor:pointer}
+/* 記一筆：≤60dvh、緊湊 */
+#txBottomSheet{max-height:60dvh;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:6px 11px calc(10px + env(safe-area-inset-bottom));border-radius:24px 24px 0 0;background:linear-gradient(180deg,rgba(255,255,255,.03),transparent),var(--card)}
+[data-theme="light"] #txBottomSheet{background:var(--card)}
+#txBottomSheet .sheet-grabber{margin:0 auto 5px}
+#txBottomSheet .tx-titlebar{min-height:34px}
+#txBottomSheet .sheet-header{margin-bottom:6px}
+#txBottomSheet .type-toggle button{min-height:38px}
+#txBottomSheet .meta-inputs{grid-template-columns:1fr 1.3fr;gap:6px;margin-bottom:6px}
+#txBottomSheet .meta-inputs input{min-height:44px;height:44px;border-radius:12px;background:var(--card-elevated);border:1px solid var(--border);color:var(--text);font-size:15px}
+#txBottomSheet .calc-mode-box{padding:7px;border-radius:16px;margin-bottom:6px;background:var(--card-elevated)}
+#txBottomSheet .calc-btn{min-height:36px}
+#txBottomSheet .calc-preview{margin-top:4px;font-size:11px}
+#txBottomSheet .fixed-return-row{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+#txBottomSheet .fixed-return-adjust{min-height:48px;border-radius:12px;padding:4px 7px 4px 10px;background:var(--card);display:flex;flex-direction:column;align-items:stretch;justify-content:center;gap:1px}
+#txBottomSheet .fixed-return-adjust>span{font-size:11px;color:var(--text-muted);font-weight:700}
+#txBottomSheet .tip-label{color:var(--tip)!important}
+.combo-wrap{display:flex;align-items:center;gap:2px;min-width:0}
+.combo-cur{font-weight:850;color:var(--text-muted)}
+.combo-wrap input{flex:1;min-width:0;width:100%;background:transparent;border:0;color:var(--text);font:inherit;font-size:16px;font-weight:850;outline:0;padding:2px 0;font-variant-numeric:tabular-nums}
+.combo-drop{position:relative;width:38px;height:34px;flex:none;border-radius:9px;background:#202838;border:1px solid var(--border);display:flex;align-items:center;justify-content:center;color:var(--text);font-weight:900;cursor:pointer}
+[data-theme="light"] .combo-drop{background:#E2E8F0}
+.combo-drop select{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:16px}
+#txBottomSheet .other-return-box.quick-target{border-color:var(--deduct);box-shadow:0 0 0 2px rgba(242,193,78,.18)}
+#txBottomSheet .other-return-chips{display:none!important}
+#txBottomSheet .amount-input-box{min-height:50px;border-radius:16px;margin-bottom:4px;background:var(--card-elevated);border:1px solid rgba(62,213,152,.3)}
+#txBottomSheet .amount-input-box.quick-target{box-shadow:0 0 0 2px rgba(62,213,152,.18)}
+.quick-target-hint{color:var(--day-income);font-size:11.5px;font-weight:750;text-align:right;margin:0 2px 4px}
+.quick-wrap{position:relative;margin-bottom:7px}
+#txBottomSheet .quick-amount-bar{display:flex;gap:5px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;-webkit-overflow-scrolling:touch;padding:0 18px 0 0;margin:0}
+#txBottomSheet .quick-amount-bar::-webkit-scrollbar{display:none}
+#txBottomSheet .quick-amount-main,#txBottomSheet .quick-amount-extras{display:contents}
+#txBottomSheet .quick-amt-btn{flex:0 0 calc((100% - 25px)/6);min-height:44px;min-width:0;border-radius:11px;font-size:14px;font-weight:850;scroll-snap-align:start;background:var(--card-elevated);border:1px solid var(--border);color:var(--text);padding:0 1px;white-space:nowrap}
+#txBottomSheet .quick-amount-extras .quick-amt-btn{min-width:0}
+#txBottomSheet .quick-amt-btn.undo{color:var(--deduct)}
+#txBottomSheet .quick-amt-btn.clear{color:var(--expense)}
+.quick-fade{position:absolute;right:0;top:0;bottom:0;width:30px;pointer-events:none;background:linear-gradient(90deg,transparent,var(--card) 78%);display:flex;align-items:center;justify-content:flex-end;color:var(--text-muted);font-weight:900}
+#txBottomSheet .cat-grid,#txBottomSheet .cat-grid[data-cols]{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;max-height:98px;overflow-y:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;margin-bottom:8px;padding:0}
+#txBottomSheet .cat-grid::-webkit-scrollbar{display:none}
+#txBottomSheet .cat-grid .cat-chip{min-height:46px;border-radius:13px;padding:3px 2px;gap:1px}
+#txBottomSheet .cat-grid .cat-chip>div{display:block;font-size:16px;width:auto;height:auto;line-height:1.1}
+#txBottomSheet .cat-grid .cat-chip>span{font-size:12.5px}
+#txBottomSheet .cat-chip.selected{border-color:var(--income);background:rgba(62,213,152,.13)}
+#txBottomSheet .sheet-footer-actions{position:sticky;bottom:0;z-index:3;grid-template-columns:1fr 1.7fr;gap:7px;padding-top:6px;background:linear-gradient(to top,var(--card) 78%,transparent)}
+#txBottomSheet .cancel-sheet-btn,#txBottomSheet .submit-btn{min-height:48px;border-radius:15px}
+/* 設定/彈窗/Toast 觸控 */
+.set-row{min-height:56px}
+.bottom-sheet{border-radius:24px 24px 0 0}
+.sheet-x{width:44px;height:44px}
+button{-webkit-tap-highlight-color:transparent}
+@media(max-width:380px){
+  .day-count-heading{grid-template-columns:68px 1fr auto}
+  .day-filter-btn{font-size:12.5px}
+  .mini-copy-btn{padding:0 7px}
+}
+</style>
 </head>
 <body data-tab="calendar">
 <h1 class="sr-only">運轉帳本</h1>
@@ -3810,7 +3937,7 @@ body.target-rest-lock { overflow:hidden; }
     <div class="calendar-card">
       <div class="cal-toolbar">
         <div class="cal-legend">
-          <span class="cal-legend-item"><span class="cal-badge-inc legend-badge">$</span>收入高低（色深）</span>
+          <span class="cal-legend-item"><span class="cal-badge-inc legend-badge">12345</span>收入金額（色深）</span>
           <span class="cal-legend-item"><span class="cal-exp-dot"></span>有支出</span>
         </div>
         <button type="button" class="header-btn btn-sm is-today" id="todayJumpBtn" onclick="jumpToToday()">今天</button>
@@ -3826,7 +3953,7 @@ body.target-rest-lock { overflow:hidden; }
         <div class="day-count-heading">
           <div class="day-date-label" id="daySelectedLabel" aria-live="polite"></div>
           <div class="day-filter-group" id="dayTransactionFilters" role="group" aria-label="帳目類型篩選"></div>
-          <button type="button" class="mini-copy-btn header-btn btn-sm" id="copyDaySummaryBtn" onclick="copyDaySummary()">複製摘要</button>
+          <button type="button" class="mini-copy-btn header-btn btn-sm" id="copyDaySummaryBtn" onclick="copyDaySummary()">複製</button>
         </div>
       </div>
       <div class="shift-card" id="shiftCard">
@@ -4067,6 +4194,7 @@ body.target-rest-lock { overflow:hidden; }
         <div id="categoryDrilldown"></div>
         </section>
         <section class="analysis-pane" id="analysisPaneLedger" role="tabpanel" aria-labelledby="analysisTabLedger" hidden>
+    <div id="detailShared">
     <div class="dt-mode" id="dtMode">
       <button type="button" class="on" data-m="month">月</button><button type="button" data-m="year">年</button><button type="button" id="dtModeRange" data-m="range">自訂區間</button>
     </div>
@@ -4093,12 +4221,18 @@ body.target-rest-lock { overflow:hidden; }
     </div>
     <div class="dt-count" id="dtCount" aria-live="polite"></div>
     <div id="dtList"></div>
+    </div>
   </section>
       </div></div>
     </div>
   </div>
 
-  <!-- 明細分頁 -->
+  <!-- 明細分頁（與分析流水帳共用同一套篩選／搜尋／匯出） -->
+  <div id="detailView" class="tab-view" style="display:none;">
+    <div class="detail-head"><h2>明細</h2><span>依期間查看全部帳目</span></div>
+    <div id="detailHost"></div>
+  </div>
+
   <!-- 設定分頁 -->
   <div id="settingsView" class="tab-view" style="display:none;">
     <div class="set-card">
@@ -4161,14 +4295,12 @@ body.target-rest-lock { overflow:hidden; }
 </div>
 
 <!-- 懸浮膠囊式底部分頁列 --><!-- 懸浮膠囊式底部分頁列 -->
-<nav class="tabbar">
+<nav class="tabbar" aria-label="主要分頁">
   <div class="tabbar-inner">
-    <div class="segment-control" id="segmentControl">
-      <span class="seg-indicator"></span>
-      <button class="segment-btn active" id="tabCalendar" onclick="switchTab('calendar')"><span class="seg-ico">📅</span><span>日曆</span></button>
-      <button class="segment-btn" id="tabChart" onclick="switchTab('chart')"><span class="seg-ico">📊</span><span>分析</span></button>
-    </div>
-    <button class="fab" onclick="openModal()" aria-label="記一筆"><span class="fab-plus"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></span><span class="fab-txt">記一筆</span></button>
+    <button type="button" class="tab-nav-btn active" id="tabCalendar" onclick="switchTab('calendar')" aria-label="日曆"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><span>日曆</span></button>
+    <button type="button" class="tab-nav-btn" id="tabChart" onclick="switchTab('chart')" aria-label="分析"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/></svg><span>分析</span></button>
+    <button type="button" class="tab-nav-btn" id="tabDetail" onclick="switchTab('detail')" aria-label="明細"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M6 3h12v18l-2-1.5L14 21l-2-1.5L10 21l-2-1.5L6 21z"/><path d="M9 8h6M9 12h6"/></svg><span>明細</span></button>
+    <button type="button" class="fab" onclick="openModal()" aria-label="記一筆"><span class="fab-plus"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></span><span class="fab-txt">記一筆</span></button>
   </div>
 </nav>
 
@@ -4188,6 +4320,11 @@ body.target-rest-lock { overflow:hidden; }
       </div>
     </div>
 
+<div class="meta-inputs">
+      <input type="date" id="inputDate" aria-label="帳目日期" />
+      <input type="text" id="inputNote" aria-label="備註" placeholder="備註 (如: 趟數、地點)" onkeydown="handleNoteKeydown(event)" />
+    </div>
+
     <div class="calc-mode-box" id="calcModeBox">
       <div class="sheet-section-label">回金方式</div>
       <div class="calc-options">
@@ -4199,7 +4336,8 @@ body.target-rest-lock { overflow:hidden; }
       <div class="fixed-return-row" id="returnParamRow">
         <div class="fixed-return-adjust" id="fixedReturnBox">
           <span>固定回金</span>
-          <select id="inputFixedReturn" aria-label="固定回金" onchange="updateCalcPreview()">
+          <span class="combo-wrap"><span class="combo-cur">$</span><input type="text" id="inputFixedReturn" aria-label="固定回金金額（可手動填寫）" inputmode="numeric" pattern="[0-9]*" autocomplete="off" value="20" oninput="sanitizeComboInput(this)" /><label class="combo-drop" aria-label="固定回金下拉選單">⌄<select id="fixedReturnSelect" aria-label="固定回金下拉選單" onchange="applyComboSelect('inputFixedReturn',this)"></select></label></span>
+          <select id="fixedReturnPreset" hidden aria-hidden="true" tabindex="-1">
             <option value="0">$0</option>
             <option value="10">$10</option>
             <option value="20" selected>$20</option>
@@ -4214,12 +4352,12 @@ body.target-rest-lock { overflow:hidden; }
           </select>
         </div>
         <div class="fixed-return-adjust other-return-box" id="otherReturnBox" style="display:none;">
-          <span>其他回金 $</span>
-          <input type="text" id="inputOtherReturn" aria-label="其他回金金額" inputmode="numeric" pattern="[0-9]*" autocomplete="off" placeholder="0" oninput="if(/[^0-9]/.test(this.value))this.value=this.value.replace(/[^0-9]/g,'');updateCalcPreview()" />
+          <span>其他回金</span>
+          <span class="combo-wrap"><input type="text" id="inputOtherReturn" aria-label="其他回金金額（可手動填寫）" inputmode="numeric" pattern="[0-9]*" autocomplete="off" placeholder="0" onfocus="setQuickTarget('other')" onclick="setQuickTarget('other')" oninput="sanitizeComboInput(this)" /><label class="combo-drop" aria-label="其他回金下拉選單">⌄<select id="otherReturnSelect" aria-label="其他回金下拉選單" onchange="applyComboSelect('inputOtherReturn',this)"></select></label></span>
         </div>
         <div class="fixed-return-adjust">
-          <span>小費</span>
-          <select id="inputTipFee" aria-label="小費" onchange="updateCalcPreview()"></select>
+          <span class="tip-label">小費</span>
+          <span class="combo-wrap"><span class="combo-cur">$</span><input type="text" id="inputTipFee" aria-label="小費金額（可手動填寫）" inputmode="numeric" pattern="[0-9]*" autocomplete="off" value="0" oninput="sanitizeComboInput(this)" /><label class="combo-drop" aria-label="小費下拉選單">⌄<select id="tipFeeSelect" aria-label="小費下拉選單" onchange="applyComboSelect('inputTipFee',this)"></select></label></span>
         </div>
       </div>
       <div class="other-return-chips" id="otherReturnChips" style="display:none;" role="group" aria-label="其他回金快選">
@@ -4235,7 +4373,7 @@ body.target-rest-lock { overflow:hidden; }
       </div>
     </div>
 
-    <div class="amount-input-box">
+    <div class="amount-input-box" id="amountInputBox" onclick="setQuickTarget('amount')">
       <span>$</span>
       <input type="text" id="inputAmount" aria-label="總金額" inputmode="numeric" pattern="[0-9]*" enterkeyhint="done" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="總金額" oninput="if(/[^0-9]/.test(this.value))this.value=this.value.replace(/[^0-9]/g,'');updateCalcPreview()" onkeydown="handleAmountKeydown(event)" />
       <button type="button" class="amt-clear" onclick="clearAmount(this)" aria-label="清除金額">✕</button>
@@ -4245,21 +4383,18 @@ body.target-rest-lock { overflow:hidden; }
       </div>
     </div>
 
-    <div class="quick-amount-bar" aria-label="快速金額；向左滑動可使用退回或清除">
+    <div class="quick-target-hint" id="quickTargetHint" aria-live="polite">快速金額 → 總金額</div>
+    <div class="quick-wrap"><div class="quick-amount-bar" id="quickAmountBar" aria-label="快速金額；向左滑動可使用退回或清除">
       <div class="quick-amount-main" id="quickAmountButtons" role="group" aria-label="快速加入金額"></div>
       <div class="quick-amount-extras" role="group" aria-label="其他金額操作">
         <button type="button" class="quick-amt-btn undo" id="undoQuickAmtBtn" onclick="undoQuickAmount(this)">退回</button>
         <button type="button" class="quick-amt-btn clear" onclick="clearAmount(this)">清除</button>
       </div>
-    </div>
+    </div><span class="quick-fade" aria-hidden="true">›</span></div>
 
     <div class="sheet-section-label" id="catSectionLabel">分類</div>
     <div class="cat-grid" id="categoryGrid"></div>
 
-    <div class="meta-inputs">
-      <input type="date" id="inputDate" aria-label="帳目日期" />
-      <input type="text" id="inputNote" aria-label="備註" placeholder="備註 (如: 趟數、地點)" onkeydown="handleNoteKeydown(event)" />
-    </div>
 
     <div class="sheet-footer-actions">
       <button type="button" class="cancel-sheet-btn" onclick="closeModal()">取消</button>
@@ -4648,6 +4783,7 @@ body.target-rest-lock { overflow:hidden; }
   let lastSavedCategory = null;
   let lastSavedDate = null;
   let quickAmountHistory = [];
+  let quickTarget = 'amount';
   const DEFAULT_QUICK_AMOUNTS = [10, 50, 100, 300, 500, 1000];
   function getQuickAmounts() {
     try {
@@ -4659,7 +4795,7 @@ body.target-rest-lock { overflow:hidden; }
   function renderQuickAmountButtons() {
     const host = document.getElementById('quickAmountButtons');
     if (!host) return;
-    host.innerHTML = getQuickAmounts().map(v => `<button type="button" class="quick-amt-btn" data-amount="${v}" onclick="addQuickAmount(${v}, this)">+$${v.toLocaleString()}</button>`).join('');
+    host.innerHTML = getQuickAmounts().map(v => `<button type="button" class="quick-amt-btn" data-amount="${v}" onclick="addQuickAmount(${v}, this)">${v}</button>`).join('');
     const hint = document.getElementById('quickAmountSettingHint');
     if (hint) hint.textContent = `目前 ${getQuickAmounts().map(v => '$'+v.toLocaleString()).join('、')}`;
   }
@@ -4827,13 +4963,29 @@ body.target-rest-lock { overflow:hidden; }
   }
 
   function initTipSelect() {
-    const tipSelect = document.getElementById('inputTipFee');
-    if (!tipSelect) return;
-    let html = '<option value="0" selected>$0</option>';
-    for (let i = 10; i <= 300; i += 10) {
-      html += `<option value="${i}">$${i}</option>`;
+    const tipSelect = document.getElementById('tipFeeSelect');
+    if (tipSelect) {
+      let html = '<option value="0" selected>$0</option>';
+      for (let i = 10; i <= 300; i += 10) html += `<option value="${i}">$${i}</option>`;
+      tipSelect.innerHTML = html;
     }
-    tipSelect.innerHTML = html;
+    ['fixedReturnSelect', 'otherReturnSelect'].forEach(id => {
+      const sel = document.getElementById(id);
+      if (!sel) return;
+      let html = '';
+      for (let i = 0; i <= 100; i += 10) html += `<option value="${i}">$${i}</option>`;
+      sel.innerHTML = html;
+    });
+  }
+  function sanitizeComboInput(el) {
+    el.value = String(el.value || '').replace(/[^0-9]/g, '');
+    updateCalcPreview();
+  }
+  function applyComboSelect(inputId, sel) {
+    const input = document.getElementById(inputId);
+    if (input) input.value = sel.value;
+    if (inputId === 'inputOtherReturn') setQuickTarget('other');
+    updateCalcPreview();
   }
 
   function ensureDefaultCategories() {
@@ -5545,7 +5697,7 @@ body.target-rest-lock { overflow:hidden; }
   });
 
   function renderAll() {
-    if (!document.getElementById('analysisPaneLedger').hidden) renderDetail();
+    if (!document.getElementById('analysisPaneLedger').hidden || document.body.dataset.tab === 'detail') renderDetail();
     try { syncViewModePill(); } catch (_) {}
     renderCalendar();
     renderSelectedDayView();
@@ -5696,8 +5848,8 @@ body.target-rest-lock { overflow:hidden; }
 
       let badgeHtml = '';
       if (dayInc > 0 || dayExp > 0) {
-        // 日曆金額固定顯示當日收入；若當天只有支出，明確顯示 $0。
-        badgeHtml = `<div class="cal-badge-inc" title="當日收入 ${incomeLabel}" aria-label="當日收入 ${incomeLabel}">${incomeLabel}</div>`;
+        // v18.6：日曆金額直接顯示純數字（完整 5 位數，不加 $ 與千分位）；只有支出時顯示 0。
+        badgeHtml = `<div class="cal-badge-inc" title="當日收入 ${incomeLabel}" aria-label="當日收入 ${incomeLabel}">${dayInc}</div>`;
       }
       const expDotHtml = dayExp > 0 ? '<span class="cal-exp-dot"></span>' : '';
       cell.innerHTML = `
@@ -5721,9 +5873,7 @@ body.target-rest-lock { overflow:hidden; }
     const sameYear = d.getFullYear() === new Date().getFullYear();
     const sub = `${sameYear ? '' : d.getFullYear() + '/'}${mmdd} 週${week}`;
     el.classList.toggle('is-today', isToday);
-    el.innerHTML = isToday
-      ? `<span class="ddl-main"><i class="ddl-dot"></i>今天</span><span class="ddl-sub">${sub}</span>`
-      : `<span class="ddl-main">${d.getMonth() + 1}月${d.getDate()}日</span><span class="ddl-sub">${sameYear ? '' : d.getFullYear() + '年 '}週${week}</span>`;
+    el.innerHTML = `<span class="ddl-main">${isToday ? '<i class="ddl-dot"></i>' : ''}${mmdd}</span><span class="ddl-sub">${sameYear ? '' : d.getFullYear() + '年 '}星期${week}${isToday ? ' · 今天' : ''}</span>`;
   }
 
   function setDayTransactionFilter(filter) {
@@ -6379,7 +6529,7 @@ body.target-rest-lock { overflow:hidden; }
 
   function switchTab(tab) {
     if (tab !== 'chart' && tab !== 'settings' && tab !== 'detail') tab = 'calendar';
-    const views = { calendar: 'calendarView', chart: 'chartView', settings: 'settingsView' };
+    const views = { calendar: 'calendarView', chart: 'chartView', detail: 'detailView', settings: 'settingsView' };
     Object.keys(views).forEach(k => {
       const el = document.getElementById(views[k]);
       if (el) el.style.display = k === tab ? 'block' : 'none';
@@ -6390,6 +6540,14 @@ body.target-rest-lock { overflow:hidden; }
     target.classList.add('fade-in');
     document.getElementById('tabCalendar').classList.toggle('active', tab === 'calendar');
     document.getElementById('tabChart').classList.toggle('active', tab === 'chart');
+    const tabDetailEl = document.getElementById('tabDetail');
+    if (tabDetailEl) tabDetailEl.classList.toggle('active', tab === 'detail');
+    // 明細分頁與分析「流水帳」共用同一套 DOM/邏輯，依所在分頁搬移，避免兩份狀態分叉。
+    const shared = document.getElementById('detailShared');
+    if (shared) {
+      const host = tab === 'detail' ? document.getElementById('detailHost') : document.getElementById('analysisPaneLedger');
+      if (host && shared.parentElement !== host) host.appendChild(shared);
+    }
     if (tab !== 'settings') lastMainTab = tab;
     const seg = document.getElementById('segmentControl');
     if (seg) {
@@ -6405,6 +6563,8 @@ body.target-rest-lock { overflow:hidden; }
       if (fold && !window.anaOpened) { window.anaOpened = true; fold.classList.remove('collapsed'); }
       renderAnalysisPane();
       ensureChartReady();
+    } else if (tab === 'detail') {
+      renderDetail();
     } else if (tab === 'settings') {
       updateShiftBackupHint();
       updateSettingsInfo();
@@ -6437,12 +6597,33 @@ body.target-rest-lock { overflow:hidden; }
 
   renderQuickAmountButtons();
 
+  quickTarget = 'amount'; // 'amount' 總金額 | 'other' 其他回金
+  function setQuickTarget(target) {
+    quickTarget = target === 'other' && currentCalcMode === 'opt3' ? 'other' : 'amount';
+    const hint = document.getElementById('quickTargetHint');
+    if (hint) hint.textContent = quickTarget === 'other' ? '快速金額 → 其他回金' : '快速金額 → 總金額';
+    const otherBox = document.getElementById('otherReturnBox');
+    if (otherBox) otherBox.classList.toggle('quick-target', quickTarget === 'other');
+    const amtBox = document.getElementById('amountInputBox');
+    if (amtBox) amtBox.classList.toggle('quick-target', quickTarget === 'amount');
+    updateUndoQuickBtnState();
+  }
+
   function addQuickAmount(val, btnEl) {
     if (btnEl) {
       btnEl.classList.remove('pressed');
       void btnEl.offsetWidth;
       btnEl.classList.add('pressed');
       setTimeout(() => btnEl.classList.remove('pressed'), 160);
+    }
+    if (quickTarget === 'other' && currentCalcMode === 'opt3') {
+      const otherEl = document.getElementById('inputOtherReturn');
+      otherReturnHistory.push(otherEl.value);
+      otherEl.value = String((parseInt(otherEl.value, 10) || 0) + val);
+      updateUndoOtherReturnState();
+      updateUndoQuickBtnState();
+      updateCalcPreview();
+      return;
     }
     const amtInput = document.getElementById('inputAmount');
     const currentVal = parseFloat(amtInput.value) || 0;
@@ -6459,6 +6640,14 @@ body.target-rest-lock { overflow:hidden; }
       btnEl.classList.add('pressed');
       setTimeout(() => btnEl.classList.remove('pressed'), 160);
     }
+    if (quickTarget === 'other' && currentCalcMode === 'opt3') {
+      if (otherReturnHistory.length === 0) return;
+      document.getElementById('inputOtherReturn').value = otherReturnHistory.pop();
+      updateUndoOtherReturnState();
+      updateUndoQuickBtnState();
+      updateCalcPreview();
+      return;
+    }
     if (quickAmountHistory.length === 0) return;
     const prevVal = quickAmountHistory.pop();
     const amtInput = document.getElementById('inputAmount');
@@ -6474,6 +6663,15 @@ body.target-rest-lock { overflow:hidden; }
       btnEl.classList.add('pressed');
       setTimeout(() => btnEl.classList.remove('pressed'), 160);
     }
+    if (quickTarget === 'other' && currentCalcMode === 'opt3') {
+      const otherEl = document.getElementById('inputOtherReturn');
+      if (otherEl.value !== '') otherReturnHistory.push(otherEl.value);
+      otherEl.value = '';
+      updateUndoOtherReturnState();
+      updateUndoQuickBtnState();
+      updateCalcPreview();
+      return;
+    }
     const amtInput = document.getElementById('inputAmount');
     if (amtInput.value !== '') {
       quickAmountHistory.push(amtInput.value);
@@ -6486,7 +6684,7 @@ body.target-rest-lock { overflow:hidden; }
   function updateUndoQuickBtnState() {
     const undoBtn = document.getElementById('undoQuickAmtBtn');
     if (!undoBtn) return;
-    const hasHistory = quickAmountHistory.length > 0;
+    const hasHistory = (quickTarget === 'other' && currentCalcMode === 'opt3') ? otherReturnHistory.length > 0 : quickAmountHistory.length > 0;
     undoBtn.style.opacity = hasHistory ? '1' : '0.45';
     undoBtn.disabled = !hasHistory;
   }
@@ -6510,7 +6708,7 @@ body.target-rest-lock { overflow:hidden; }
           open.style.bottom = 'auto';
           open.style.height = vv.height + 'px';
           const sh = open.querySelector('.bottom-sheet');
-          if (sh) sh.style.maxHeight = (vv.height - 6) + 'px';
+          if (sh) sh.style.maxHeight = Math.min(vv.height - 6, window.innerHeight * 0.6) + 'px';
         }
       } catch (_) {}
     }
@@ -6579,6 +6777,7 @@ body.target-rest-lock { overflow:hidden; }
   function openModal() {
     editingTxId = null;
     quickAmountHistory = [];
+    setQuickTarget('amount');
     calcModeTouched = false;
     { const o = document.getElementById('inputOtherReturn'); if (o) o.value = ''; otherReturnHistory = []; updateUndoOtherReturnState(); }
     updateUndoQuickBtnState();
@@ -6608,6 +6807,7 @@ body.target-rest-lock { overflow:hidden; }
     editingTxId = String(tx.id);
     calcModeTouched = true;
     quickAmountHistory = [];
+    setQuickTarget('amount');
     updateUndoQuickBtnState();
     document.getElementById('submitTxBtn').textContent = '更新紀錄';
     setTxType(tx.type);
@@ -6741,6 +6941,8 @@ body.target-rest-lock { overflow:hidden; }
     if (fixedBox) fixedBox.style.display = isOther ? 'none' : '';
     if (otherBox) otherBox.style.display = canOther ? '' : 'none';
     if (chips) chips.style.display = canOther ? '' : 'none';
+    if (!canOther && typeof setQuickTarget === 'function') setQuickTarget('amount');
+    else if (canOther && typeof setQuickTarget === 'function') setQuickTarget(quickTarget);
   }
 
   function getTxReturnTotal(tx) {
