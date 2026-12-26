@@ -3935,6 +3935,12 @@ button{-webkit-tap-highlight-color:transparent}
 .tx-more{flex:none;width:36px;min-height:44px;border:0;background:transparent;color:var(--text-muted);font-size:20px;font-weight:900;border-radius:10px}
 .tx-more:active{background:var(--card-elevated)}
 @media(max-width:380px){.shift-reminder-actions{grid-template-columns:1fr}.shift-reminder-actions button{min-height:46px}}
+/* v18.7.1 單日最高時薪：固定兩列，不再自然換行 */
+#analysisPaneWork .work-best-banner{display:grid!important;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"title rate" "meta rate";align-items:center;column-gap:12px;row-gap:2px;padding:10px 12px;flex-wrap:nowrap}
+#analysisPaneWork .work-best-title{grid-area:title;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:13px;font-weight:850;line-height:1.3}
+#analysisPaneWork .work-best-meta{grid-area:meta;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--text-muted);font-size:11.5px;font-weight:700;line-height:1.3;font-variant-numeric:tabular-nums}
+#analysisPaneWork .work-best-rate{grid-area:rate;white-space:nowrap;font-size:18px!important;font-weight:900;line-height:1;font-variant-numeric:tabular-nums}
+#analysisPaneWork .work-best-rate small{font-size:11px;font-weight:750;color:var(--text-muted)}
 </style>
 </head>
 <body data-tab="calendar">
@@ -4294,7 +4300,7 @@ button{-webkit-tap-highlight-color:transparent}
         </select>
       </label>
     </div>
-    <div class="app-version">運轉帳本 v18.7</div>
+    <div class="app-version">運轉帳本 v18.7.1</div>
     <div class="set-card">
       <div class="set-sync-info" id="settingsSyncInfo">同步狀態讀取中…</div>
       <div class="set-sync-actions"><button type="button" class="btn-primary-x" onclick="syncWithCloud(true)">立即完整同步</button></div>
@@ -9041,8 +9047,9 @@ button{-webkit-tap-highlight-color:transparent}
       if (bestDay) {
         bestBox.innerHTML = `
           <div class="work-best-banner">
-            <span>🏆 單日最高時薪：${safeHtml(bestDay.dStr.slice(5))} (${wkNames[bestDay.monIdx]}) · 實收 $${bestDay.inc.toLocaleString()} / ${formatDuration(bestDay.ms)}</span>
-            <strong>$${bestDay.rate.toLocaleString()}/h</strong>
+            <span class="work-best-title">🏆 最高時薪 · ${safeHtml(bestDay.dStr.slice(5).replace('-','/'))}（${wkNames[bestDay.monIdx]}）</span>
+            <span class="work-best-meta">實收 $${bestDay.inc.toLocaleString()} · ${formatDuration(bestDay.ms)}</span>
+            <strong class="work-best-rate">$${bestDay.rate.toLocaleString()}<small>/h</small></strong>
           </div>
         `;
       } else {
