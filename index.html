@@ -4010,6 +4010,25 @@ button{-webkit-tap-highlight-color:transparent}
 #txBottomSheet .cat-grid .cat-chip>div{display:block!important;font-size:32px!important;width:auto!important;height:auto!important;line-height:1!important}
 #txBottomSheet .cat-grid .cat-chip>span{font-size:12px!important;line-height:1.15!important}
 @media(max-width:380px){.day-count-heading{grid-template-columns:82px minmax(0,1fr) 44px!important;gap:5px!important}.day-count-heading>.mini-copy-btn{width:44px!important;min-width:44px!important}.day-count-heading>.day-date-label .ddl-main{font-size:14.5px!important}}
+/* ===== v18.7.5 分類圖示24/文字15／快速金額大按鈕選擇器 ===== */
+#txBottomSheet .cat-grid,#txBottomSheet .cat-grid[data-cols]{grid-template-columns:repeat(4,minmax(0,1fr))!important;max-height:114px!important;overflow-y:auto!important}
+#txBottomSheet .cat-grid .cat-chip{min-height:54px!important;padding:3px 2px!important;gap:1px!important}
+#txBottomSheet .cat-grid .cat-chip>div{display:block!important;font-size:24px!important;width:auto!important;height:auto!important;line-height:1.05!important}
+#txBottomSheet .cat-grid .cat-chip>span{font-size:15px!important;font-weight:800!important;line-height:1.15!important;white-space:nowrap!important;letter-spacing:0!important}
+.quick-target-picker{display:flex;align-items:center;gap:8px;margin:0 0 6px}
+.quick-target-picker .qtp-label{flex:0 0 auto;font-size:12px;font-weight:800;color:var(--text-muted);white-space:nowrap}
+.quick-target-seg{flex:1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:3px;background:var(--card-elevated);border:1px solid var(--border);border-radius:14px;padding:3px}
+.quick-target-seg button{min-height:42px;border:0;border-radius:11px;background:transparent;color:var(--text-muted);font:inherit;font-size:14px;font-weight:850;white-space:nowrap;padding:0 2px;cursor:pointer}
+.quick-target-seg button.on[data-target="amount"]{background:rgba(62,213,152,.20);color:#63E6AE;box-shadow:inset 0 0 0 1px rgba(62,213,152,.45)}
+.quick-target-seg button.on[data-target="other"]{background:rgba(242,193,78,.20);color:#F2C14E;box-shadow:inset 0 0 0 1px rgba(242,193,78,.5)}
+.quick-target-seg button.on[data-target="tip"]{background:rgba(255,158,203,.20);color:#FF9ECB;box-shadow:inset 0 0 0 1px rgba(255,158,203,.5)}
+.quick-target-seg button:disabled{opacity:.32;cursor:not-allowed}
+[data-theme="light"] .quick-target-seg button.on[data-target="amount"]{color:#15803D}
+[data-theme="light"] .quick-target-seg button.on[data-target="other"]{color:#B45309}
+[data-theme="light"] .quick-target-seg button.on[data-target="tip"]{color:#D63384}
+#otherReturnBox,#tipBox{cursor:pointer}
+.sr-live{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
 
 
 </style>
@@ -4372,7 +4391,7 @@ button{-webkit-tap-highlight-color:transparent}
         </select>
       </label>
     </div>
-    <div class="app-version">運轉帳本 v18.7.4</div>
+    <div class="app-version">運轉帳本 v18.7.5</div>
     <div class="set-card">
       <div class="set-sync-info" id="settingsSyncInfo">同步狀態讀取中…</div>
       <div class="set-sync-actions"><button type="button" class="btn-primary-x" onclick="syncWithCloud(true)">立即完整同步</button></div>
@@ -4456,7 +4475,7 @@ button{-webkit-tap-highlight-color:transparent}
       </div>
 
       <div class="fixed-return-row" id="returnParamRow">
-        <div class="fixed-return-adjust" id="fixedReturnBox">
+        <div class="fixed-return-adjust" id="fixedReturnBox" onclick="setQuickTarget('amount')">
           <span>固定回金</span>
           <span class="combo-wrap"><span class="combo-cur">$</span><input type="text" id="inputFixedReturn" aria-label="固定回金金額（可手動填寫）" inputmode="numeric" pattern="[0-9]*" autocomplete="off" value="20" onfocus="setQuickTarget('amount')" onclick="setQuickTarget('amount')" oninput="sanitizeComboInput(this)" /><label class="combo-drop" aria-label="固定回金下拉選單" onclick="setQuickTarget('amount')">⌄<select id="fixedReturnSelect" aria-label="固定回金下拉選單" onchange="applyComboSelect('inputFixedReturn',this)"></select></label></span>
           <select id="fixedReturnPreset" hidden aria-hidden="true" tabindex="-1">
@@ -4473,11 +4492,11 @@ button{-webkit-tap-highlight-color:transparent}
             <option value="100">$100</option>
           </select>
         </div>
-        <div class="fixed-return-adjust other-return-box" id="otherReturnBox" style="display:none;">
+        <div class="fixed-return-adjust other-return-box" id="otherReturnBox" style="display:none;" onclick="setQuickTarget('other')">
           <span>其他回金</span>
           <span class="combo-wrap"><input type="text" id="inputOtherReturn" aria-label="其他回金金額（可手動填寫）" inputmode="numeric" pattern="[0-9]*" autocomplete="off" placeholder="0" onfocus="setQuickTarget('other')" onclick="setQuickTarget('other')" oninput="sanitizeComboInput(this)" /><label class="combo-drop" aria-label="其他回金下拉選單" onclick="setQuickTarget('other')">⌄<select id="otherReturnSelect" aria-label="其他回金下拉選單" onchange="applyComboSelect('inputOtherReturn',this)"></select></label></span>
         </div>
-        <div class="fixed-return-adjust tip-box" id="tipBox">
+        <div class="fixed-return-adjust tip-box" id="tipBox" onclick="setQuickTarget('tip')">
           <span class="tip-label">小費</span>
           <span class="combo-wrap"><span class="combo-cur">$</span><input type="text" id="inputTipFee" aria-label="小費金額（可手動填寫）" inputmode="numeric" pattern="[0-9]*" autocomplete="off" value="0" placeholder="0" onfocus="setQuickTarget('tip')" onclick="setQuickTarget('tip')" oninput="sanitizeComboInput(this)" /><label class="combo-drop" aria-label="小費下拉選單" onclick="setQuickTarget('tip')">⌄<select id="tipFeeSelect" aria-label="小費下拉選單" onchange="applyComboSelect('inputTipFee',this)"></select></label></span>
         </div>
@@ -4506,7 +4525,7 @@ button{-webkit-tap-highlight-color:transparent}
     </div>
 
     <div class="tx-validation" id="txValidationMsg" role="alert" aria-live="polite" hidden></div>
-    <div class="quick-target-hint" id="quickTargetHint" aria-live="polite">快速金額 → 總金額</div>
+    <div class="quick-target-picker"><span class="qtp-label">快速金額填入</span><div class="quick-target-seg" role="group" aria-label="快速金額填入目標"><button type="button" data-target="amount" class="on" aria-pressed="true" onclick="setQuickTarget('amount')">總金額</button><button type="button" data-target="other" aria-pressed="false" disabled onclick="setQuickTarget('other')">其他回金</button><button type="button" data-target="tip" aria-pressed="false" onclick="setQuickTarget('tip')">小費</button></div></div><div class="sr-live" id="quickTargetHint" aria-live="polite">快速金額 → 總金額</div>
     <div class="quick-wrap"><div class="quick-amount-bar" id="quickAmountBar" aria-label="快速金額；向左滑動可使用退回或清除">
       <div class="quick-amount-main" id="quickAmountButtons" role="group" aria-label="快速加入金額"></div>
       <div class="quick-amount-extras" role="group" aria-label="其他金額操作">
@@ -6871,6 +6890,13 @@ button{-webkit-tap-highlight-color:transparent}
     if (tipBox) tipBox.classList.toggle('quick-target', quickTarget === 'tip');
     const amtBox = document.getElementById('amountInputBox');
     if (amtBox) amtBox.classList.toggle('quick-target', quickTarget === 'amount');
+    document.querySelectorAll('.quick-target-seg button').forEach(btn => {
+      const t = btn.dataset.target;
+      const usable = t === 'amount' || (t === 'other' && currentTxType === 'income' && currentCalcMode === 'opt3') || (t === 'tip' && currentTxType === 'income');
+      btn.disabled = !usable;
+      btn.classList.toggle('on', quickTarget === t);
+      btn.setAttribute('aria-pressed', String(quickTarget === t));
+    });
     updateUndoQuickBtnState();
   }
 
@@ -7153,7 +7179,7 @@ button{-webkit-tap-highlight-color:transparent}
     document.getElementById('btnTypeInc').className = type === 'income' ? 'active-inc' : '';
     document.getElementById('btnTypeExp').className = type === 'expense' ? 'active-exp' : '';
     document.getElementById('calcModeBox').style.display = type === 'income' ? 'block' : 'none';
-    if (type !== 'income' && quickTarget !== 'amount' && typeof setQuickTarget === 'function') setQuickTarget('amount');
+    if (typeof setQuickTarget === 'function') setQuickTarget(type !== 'income' ? 'amount' : quickTarget);
 
     const list = (categories[type] || []).filter(c => !c.archived && (!isAutoCalculatedCategory(type, c) || isEditingSystemCategory(type, c)));
     if (!list.some(c => c.id === selectedCategory)) {
