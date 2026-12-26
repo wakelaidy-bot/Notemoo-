@@ -3850,8 +3850,8 @@ body{background:radial-gradient(120% 420px at 50% 0%,rgba(91,140,255,.08),transp
 .tab-nav-btn span{font-size:10px;line-height:1}
 .tab-nav-btn.active{background:var(--card-elevated);color:var(--text)}
 .tabbar .fab{min-height:56px;min-width:0;width:100%;border-radius:17px;background:var(--brand-grad);color:#fff;font-weight:850;font-size:16.5px;box-shadow:var(--brand-glow);display:flex;align-items:center;justify-content:center;gap:7px;border:0;cursor:pointer}
-/* 記一筆：≤60dvh、緊湊 */
-#txBottomSheet{max-height:60dvh;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:6px 11px calc(10px + env(safe-area-inset-bottom));border-radius:24px 24px 0 0;background:linear-gradient(180deg,rgba(255,255,255,.03),transparent),var(--card)}
+/* 記一筆：≤70dvh */
+#txBottomSheet{max-height:70dvh;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:6px 11px calc(10px + env(safe-area-inset-bottom));border-radius:24px 24px 0 0;background:linear-gradient(180deg,rgba(255,255,255,.03),transparent),var(--card)}
 [data-theme="light"] #txBottomSheet{background:var(--card)}
 #txBottomSheet .sheet-grabber{margin:0 auto 5px}
 #txBottomSheet .tx-titlebar{min-height:34px}
@@ -4049,6 +4049,10 @@ button{-webkit-tap-highlight-color:transparent}
 
 
 
+
+/* ===== v18.7.7 日期備註移至底部／移除快速填入選擇器／彈窗70%／明細去標題 ===== */
+#txBottomSheet .meta-inputs{margin-bottom:2px}
+#detailView{padding-top:2px}
 </style>
 </head>
 <body data-tab="calendar">
@@ -4376,7 +4380,6 @@ button{-webkit-tap-highlight-color:transparent}
 
   <!-- 明細分頁（與分析流水帳共用同一套篩選／搜尋／匯出） -->
   <div id="detailView" class="tab-view" style="display:none;">
-    <div class="detail-head"><h2>明細</h2><span>依期間查看全部帳目</span></div>
     <div id="detailHost"></div>
   </div>
 
@@ -4409,7 +4412,7 @@ button{-webkit-tap-highlight-color:transparent}
         </select>
       </label>
     </div>
-    <div class="app-version">運轉帳本 v18.7.6</div>
+    <div class="app-version">運轉帳本 v18.7.7</div>
     <div class="set-card">
       <div class="set-sync-info" id="settingsSyncInfo">同步狀態讀取中…</div>
       <div class="set-sync-actions"><button type="button" class="btn-primary-x" onclick="syncWithCloud(true)">立即完整同步</button></div>
@@ -4478,12 +4481,6 @@ button{-webkit-tap-highlight-color:transparent}
       </div>
     </div>
 
-<div class="meta-inputs">
-      <input type="date" id="inputDate" aria-label="帳目日期" oninput="validateTxForm()" onchange="validateTxForm()" />
-      <input type="text" id="inputNote" aria-label="備註" placeholder="備註 (如: 趟數、地點)" onkeydown="handleNoteKeydown(event)" />
-    </div>
-    <div class="tx-validation" id="txDateValidation" role="alert" aria-live="polite" hidden></div>
-
     <div class="calc-mode-box" id="calcModeBox">
       <div class="sheet-section-label">回金方式</div>
       <div class="calc-options">
@@ -4543,7 +4540,7 @@ button{-webkit-tap-highlight-color:transparent}
     </div>
 
     <div class="tx-validation" id="txValidationMsg" role="alert" aria-live="polite" hidden></div>
-    <div class="quick-target-picker"><div class="quick-target-seg" role="group" aria-label="快速金額填入目標"><button type="button" data-target="amount" class="on" aria-pressed="true" onclick="selectQuickTarget('amount',event)">總金額</button><button type="button" data-target="other" aria-pressed="false" onclick="selectQuickTarget('other',event)">其他回金</button><button type="button" data-target="tip" aria-pressed="false" onclick="selectQuickTarget('tip',event)">小費</button></div></div><div class="sr-live" id="quickTargetHint" aria-live="polite">快速金額 → 總金額</div>
+    <div class="sr-live" id="quickTargetHint" aria-live="polite">快速金額 → 總金額</div>
     <div class="quick-wrap"><div class="quick-amount-bar" id="quickAmountBar" aria-label="快速金額；向左滑動可使用退回或清除">
       <div class="quick-amount-main" id="quickAmountButtons" role="group" aria-label="快速加入金額"></div>
       <div class="quick-amount-extras" role="group" aria-label="其他金額操作">
@@ -4555,6 +4552,12 @@ button{-webkit-tap-highlight-color:transparent}
     <div class="sheet-section-label" id="catSectionLabel">分類</div>
     <div class="cat-grid" id="categoryGrid"></div>
 
+    <div class="sheet-section-label">日期／備註</div>
+    <div class="meta-inputs">
+      <input type="date" id="inputDate" aria-label="帳目日期" oninput="validateTxForm()" onchange="validateTxForm()" />
+      <input type="text" id="inputNote" aria-label="備註" placeholder="備註 (如: 趟數、地點)" onkeydown="handleNoteKeydown(event)" />
+    </div>
+    <div class="tx-validation" id="txDateValidation" role="alert" aria-live="polite" hidden></div>
 
     <div class="sheet-footer-actions">
       <button type="button" class="cancel-sheet-btn" onclick="closeModal()">取消</button>
@@ -7063,7 +7066,7 @@ button{-webkit-tap-highlight-color:transparent}
           open.style.bottom = 'auto';
           open.style.height = vv.height + 'px';
           const sh = open.querySelector('.bottom-sheet');
-          if (sh) sh.style.maxHeight = Math.min(vv.height - 6, window.innerHeight * 0.6) + 'px';
+          if (sh) sh.style.maxHeight = Math.min(vv.height - 6, window.innerHeight * (sh.id === 'txBottomSheet' ? 0.7 : 0.6)) + 'px';
         }
       } catch (_) {}
     }
