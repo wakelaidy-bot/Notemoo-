@@ -3904,6 +3904,37 @@ button{-webkit-tap-highlight-color:transparent}
   .day-filter-btn{font-size:12.5px}
   .mini-copy-btn{padding:0 7px}
 }
+
+/* ===== v18.7 時間與防呆 ===== */
+.tx-validation{margin:4px 2px 6px;padding:7px 9px;border-radius:10px;background:rgba(255,69,58,.12);border:1px solid rgba(255,99,88,.55);color:#FF9B94;font-size:12.5px;font-weight:750;line-height:1.35}
+.tx-validation[hidden]{display:none!important}
+#txBottomSheet .meta-inputs input.invalid{border-color:#FF453A!important;box-shadow:0 0 0 2px rgba(255,69,58,.28)!important}
+#txBottomSheet .amount-input-box.invalid{border-color:#FF453A!important;box-shadow:0 0 0 2px rgba(255,69,58,.30)!important}
+#txBottomSheet .fixed-return-adjust.invalid{border:1px solid #FF453A!important;box-shadow:0 0 0 2px rgba(255,69,58,.28)!important}
+#txBottomSheet .submit-btn:disabled,#txBottomSheet .btn-text:disabled{opacity:.38;filter:saturate(.35)}
+.business-cutoff-row{align-items:center}
+.business-cutoff-select{flex:none;min-height:44px;border-radius:12px;border:1px solid var(--border);background:var(--card-elevated);color:var(--text);font:inherit;font-weight:800;padding:0 10px}
+.app-version{text-align:center;color:var(--text-muted);font-size:12px;padding:2px 0 10px}
+.return-rate-sub{display:block;margin-top:1px;color:var(--return,#F2C14E);font-size:11px;font-weight:800}
+.return-rate-sub.high,.category-return-rate.high{color:#FF8A65!important}
+.category-return-rate{display:block;margin-top:1px;color:var(--return,#F2C14E);font-size:11px;font-weight:800;white-space:nowrap}
+.time-slot-box{margin-top:12px;padding:12px;border-radius:16px;background:var(--card-elevated);border:1px solid var(--border)}
+.time-slot-title{display:flex;justify-content:space-between;gap:8px;font-weight:850;margin-bottom:8px}
+.time-slot-title small{color:var(--text-muted);font-weight:650;text-align:right}
+.time-slot-row{display:grid;grid-template-columns:64px 1fr auto;gap:8px;align-items:center;padding:7px 0;border-top:1px solid var(--border);font-size:13px}
+.time-slot-row:first-of-type{border-top:0}
+.time-slot-row span{color:var(--text-muted)}
+.time-slot-row strong{font-variant-numeric:tabular-nums}
+.time-slot-empty{color:var(--text-muted);font-size:13px;line-height:1.45}
+.shift-reminder-sheet{padding-bottom:calc(14px + env(safe-area-inset-bottom))}
+.shift-reminder-actions{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:14px}
+.shift-reminder-actions button{min-height:48px;border-radius:14px;border:1px solid var(--border);background:var(--card-elevated);color:var(--text);font:inherit;font-weight:850;padding:4px}
+.shift-reminder-actions .primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.tx-right{display:flex!important;flex-direction:row!important;align-items:center;gap:2px}
+.tx-amount-stack{display:flex;flex-direction:column;align-items:flex-end;gap:1px}
+.tx-more{flex:none;width:36px;min-height:44px;border:0;background:transparent;color:var(--text-muted);font-size:20px;font-weight:900;border-radius:10px}
+.tx-more:active{background:var(--card-elevated)}
+@media(max-width:380px){.shift-reminder-actions{grid-template-columns:1fr}.shift-reminder-actions button{min-height:46px}}
 </style>
 </head>
 <body data-tab="calendar">
@@ -4042,7 +4073,7 @@ button{-webkit-tap-highlight-color:transparent}
             <strong class="exp-color tabular" id="totalExpense">$0</strong>
           </div>
           <div class="expded-row kpi-action" role="button" tabindex="0" aria-label="查看回金合計明細" onclick="jumpToAnalysisTarget('return')" onkeydown="handleKpiJumpKey(event,'return')">
-            <span>回金合計</span>
+            <span>回金合計<small class="return-rate-sub" id="totalReturnRate">回金率 --</small></span>
             <strong class="deduct-color tabular" id="totalDeduction">$0</strong>
           </div>
         </div>
@@ -4156,6 +4187,7 @@ button{-webkit-tap-highlight-color:transparent}
             </div>
             <div id="workBestDayBox"></div>
             <div id="weekdayEffContainer"></div>
+            <div id="timeSlotStats"></div>
             <div class="work-note" id="workNote">以有上線時段的實收與工時計算；星期排行用來比較各日效率。</div>
           </div>
         </section>
@@ -4251,7 +4283,18 @@ button{-webkit-tap-highlight-color:transparent}
         <span class="set-txt"><strong>常用金額</strong><small id="quickAmountSettingHint">自訂記一筆的快速加總按鈕</small></span>
         <span class="set-chev">›</span>
       </button>
+      <label class="set-row business-cutoff-row" for="businessCutoffSelect">
+        <span class="set-ico">🌙</span>
+        <span class="set-txt"><strong>營業日切點</strong><small id="businessCutoffHint">切點只影響預設日期與工時歸屬，不改舊紀錄日期；夜間建議 04:00</small></span>
+        <select class="business-cutoff-select" id="businessCutoffSelect" aria-label="營業日切點" onchange="setBusinessCutoff(this.value)">
+          <option value="0">00:00（原本）</option>
+          <option value="2">02:00</option>
+          <option value="4">04:00（夜間推薦）</option>
+          <option value="6">06:00</option>
+        </select>
+      </label>
     </div>
+    <div class="app-version">運轉帳本 v18.7</div>
     <div class="set-card">
       <div class="set-sync-info" id="settingsSyncInfo">同步狀態讀取中…</div>
       <div class="set-sync-actions"><button type="button" class="btn-primary-x" onclick="syncWithCloud(true)">立即完整同步</button></div>
@@ -4316,14 +4359,15 @@ button{-webkit-tap-highlight-color:transparent}
       </div>
       <div class="sheet-head-actions">
         <button type="button" class="btn-text muted" onclick="closeModal()">取消</button>
-        <button type="button" class="btn-text strong" onclick="saveTransaction()">儲存</button>
+        <button type="button" class="btn-text strong" id="txHeaderSaveBtn" onclick="saveTransaction()">儲存</button>
       </div>
     </div>
 
 <div class="meta-inputs">
-      <input type="date" id="inputDate" aria-label="帳目日期" />
+      <input type="date" id="inputDate" aria-label="帳目日期" oninput="validateTxForm()" onchange="validateTxForm()" />
       <input type="text" id="inputNote" aria-label="備註" placeholder="備註 (如: 趟數、地點)" onkeydown="handleNoteKeydown(event)" />
     </div>
+    <div class="tx-validation" id="txDateValidation" role="alert" aria-live="polite" hidden></div>
 
     <div class="calc-mode-box" id="calcModeBox">
       <div class="sheet-section-label">回金方式</div>
@@ -4383,6 +4427,7 @@ button{-webkit-tap-highlight-color:transparent}
       </div>
     </div>
 
+    <div class="tx-validation" id="txValidationMsg" role="alert" aria-live="polite" hidden></div>
     <div class="quick-target-hint" id="quickTargetHint" aria-live="polite">快速金額 → 總金額</div>
     <div class="quick-wrap"><div class="quick-amount-bar" id="quickAmountBar" aria-label="快速金額；向左滑動可使用退回或清除">
       <div class="quick-amount-main" id="quickAmountButtons" role="group" aria-label="快速加入金額"></div>
@@ -4512,6 +4557,18 @@ button{-webkit-tap-highlight-color:transparent}
     </div>
   </div>
 </div>
+<div class="modal-backdrop" id="shiftReminderBackdrop" aria-hidden="true" inert onclick="if(event.target===this)handleShiftReminderAction('continue')">
+  <div class="bottom-sheet shift-reminder-sheet" role="dialog" aria-modal="true" aria-labelledby="shiftReminderTitle">
+    <div class="sheet-grabber"></div>
+    <div class="ui-sheet-title" id="shiftReminderTitle">還在上線中？</div>
+    <div class="ui-sheet-msg" id="shiftReminderMsg"></div>
+    <div class="shift-reminder-actions">
+      <button type="button" class="primary" onclick="handleShiftReminderAction('offline')">立即下線</button>
+      <button type="button" onclick="handleShiftReminderAction('continue')">繼續上線</button>
+      <button type="button" onclick="handleShiftReminderAction('snooze')">稍後提醒</button>
+    </div>
+  </div>
+</div>
 <div class="toast-stack" id="toastStack" aria-live="polite"></div>
 
 <script>
@@ -4613,7 +4670,13 @@ button{-webkit-tap-highlight-color:transparent}
     };
     el._numRaf = requestAnimationFrame(step);
   }
-  function closeSwipes(except) { document.querySelectorAll('.tx-swipe.open').forEach(r => { if (r !== except) r.classList.remove('open'); }); }
+  function setSwipeOpen(row, open) {
+    if (!row) return;
+    row.classList.toggle('open', !!open);
+    const more = row.querySelector('.tx-more');
+    if (more) more.setAttribute('aria-expanded', String(!!open));
+  }
+  function closeSwipes(except) { document.querySelectorAll('.tx-swipe.open').forEach(r => { if (r !== except) setSwipeOpen(r, false); }); }
   function _initV13() {
     const sp = document.getElementById('appSplash');
     if (sp) setTimeout(() => { sp.classList.add('out'); setTimeout(() => sp.remove(), _reduceMotion ? 0 : 240); }, 60);
@@ -4628,11 +4691,11 @@ button{-webkit-tap-highlight-color:transparent}
       }, { passive: true });
     }
     const list = document.getElementById('listView');
-    let row = null, sx = 0, sy = 0, base = 0, mode = null, dx = 0;
+    let row = null, sx = 0, sy = 0, base = 0, mode = null, dx = 0, suppressSwipeClickUntil = 0;
     if (list) {
       list.addEventListener('touchstart', e => {
         const r = e.target.closest('.tx-swipe');
-        if (!r || e.target.closest('.tx-swipe-acts')) { row = null; return; }
+        if (!r || e.target.closest('.tx-swipe-acts') || e.target.closest('.tx-more')) { row = null; return; }
         row = r; sx = e.touches[0].clientX; sy = e.touches[0].clientY; base = r.classList.contains('open') ? -144 : 0; mode = null; dx = base;
       }, { passive: true });
       list.addEventListener('touchmove', e => {
@@ -4651,11 +4714,49 @@ button{-webkit-tap-highlight-color:transparent}
         if (!row || mode !== 'h') { row = null; return; }
         row.querySelector(':scope > .tx-item').style.transform = '';
         row.classList.remove('dragging');
-        row.classList.toggle('open', dx < -60);
+        setSwipeOpen(row, dx < -60);
+        suppressSwipeClickUntil = Date.now() + 350;
         row = null;
       });
+      // 與明細相同：左滑露出修改／刪除；滑鼠／觸控筆也可用 pointer 拖曳，垂直捲動不攔截。
+      list.addEventListener('pointerdown', e => {
+        if (e.pointerType === 'touch') return;
+        const r = e.target.closest('.tx-swipe');
+        if (!r || e.target.closest('.tx-swipe-acts') || e.target.closest('.tx-more')) { row = null; return; }
+        row = r; sx = e.clientX; sy = e.clientY; base = r.classList.contains('open') ? -144 : 0; mode = null; dx = base;
+      });
+      list.addEventListener('pointermove', e => {
+        if (!row || e.pointerType === 'touch') return;
+        const mx = e.clientX - sx, my = e.clientY - sy;
+        if (!mode) {
+          if (Math.abs(mx) < 8 && Math.abs(my) < 8) return;
+          mode = Math.abs(mx) > Math.abs(my) ? 'h' : 'v';
+          if (mode === 'h') { closeSwipes(row); row.classList.add('dragging'); }
+        }
+        if (mode !== 'h') return;
+        dx = Math.max(-180, Math.min(0, base + mx));
+        row.querySelector(':scope > .tx-item').style.transform = `translateX(${dx}px)`;
+      });
+      const finishPointerSwipe = e => {
+        if (!row || e.pointerType === 'touch' || mode !== 'h') { if (e.pointerType !== 'touch') row = null; return; }
+        row.querySelector(':scope > .tx-item').style.transform = '';
+        row.classList.remove('dragging');
+        setSwipeOpen(row, dx < -60);
+        suppressSwipeClickUntil = Date.now() + 350;
+        row = null;
+      };
+      list.addEventListener('pointerup', finishPointerSwipe);
+      list.addEventListener('pointercancel', finishPointerSwipe);
+      list.addEventListener('click', e => {
+        if (Date.now() < suppressSwipeClickUntil && !e.target.closest('.tx-swipe-acts')) {
+          e.preventDefault(); e.stopPropagation(); return;
+        }
+        const openRow = e.target.closest('.tx-swipe.open');
+        if (openRow && e.target.closest('.tx-item') && !e.target.closest('.tx-more')) setSwipeOpen(openRow, false);
+      }, true);
     }
     document.addEventListener('touchstart', e => { if (!e.target.closest('.tx-swipe.open')) closeSwipes(); }, { passive: true });
+    document.addEventListener('pointerdown', e => { if (!e.target.closest('.tx-swipe.open')) closeSwipes(); }, { passive: true });
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', _initV13); else _initV13();
   function kpiMoney(n) { return `<span class="kpi-unit">$</span>${Number(n || 0).toLocaleString()}`; }
@@ -4770,9 +4871,9 @@ button{-webkit-tap-highlight-color:transparent}
   let lastSyncedClock = safeGetRaw('driver_ledger_last_sync_clock_v1', '');
   let lastSyncedAt = Number(safeGetRaw('driver_ledger_last_sync_at_v1', '0')) || 0;
 
-  let currentYear = new Date().getFullYear();
-  let currentMonth = new Date().getMonth();
-  let selectedDateStr = formatDateYMD(new Date());
+  let selectedDateStr = getBusinessDateStr(new Date());
+  let currentYear = parseDateYMD(selectedDateStr).getFullYear();
+  let currentMonth = parseDateYMD(selectedDateStr).getMonth();
   let weekAnchorDate = parseDateYMD(selectedDateStr);
   let viewMode = 'month';
   let expenseViewMode = 'op';
@@ -5020,19 +5121,17 @@ button{-webkit-tap-highlight-color:transparent}
 
   function formatTxSubtitle(tx) {
     const cleanNote = extractCleanNote(tx);
-    if (cleanNote) return cleanNote;
-    if (tx.type === 'income') {
+    let base = cleanNote;
+    if (!base && tx.type === 'income') {
       const tip = getTxTipAmount(tx);
       const parts = [];
-      if (tx.rawAmount && tx.rawAmount !== tx.amount) {
-        parts.push(`原 $${Number(tx.rawAmount).toLocaleString()}`);
-      }
-      if (tip > 0) {
-        parts.push(`小費 +$${tip.toLocaleString()}`);
-      }
-      if (parts.length > 0) return parts.join(' · ');
+      if (tx.rawAmount && tx.rawAmount !== tx.amount) parts.push(`原 $${Number(tx.rawAmount).toLocaleString()}`);
+      if (tip > 0) parts.push(`小費 +$${tip.toLocaleString()}`);
+      base = parts.join(' · ');
     }
-    return tx.date || '';
+    const time = formatTxTime(tx);
+    if (time) return base ? `${time} · ${base}` : time;
+    return base || tx.date || '';
   }
 
   function isOtherDeductExpense(tx) {
@@ -5054,6 +5153,62 @@ button{-webkit-tap-highlight-color:transparent}
     const m = String(dateObj.getMonth() + 1).padStart(2, '0');
     const d = String(dateObj.getDate()).padStart(2, '0');
     return `${y}-${m}-${d}`;
+  }
+
+  // ===== v18.7：營業日切點 / 記錄時間 / 回金率 =====
+  function getBusinessCutoffHour() {
+    try {
+      const v = Number(localStorage.getItem('driver_business_cutoff_v1'));
+      return [0, 2, 4, 6].includes(v) ? v : 0;
+    } catch (_) { return 0; }
+  }
+  function getBusinessDateStr(dateObj) {
+    const d = dateObj instanceof Date ? new Date(dateObj.getTime()) : new Date(dateObj == null ? Date.now() : dateObj);
+    if (Number.isNaN(d.getTime())) return formatDateYMD(new Date());
+    if (d.getHours() < getBusinessCutoffHour()) d.setDate(d.getDate() - 1);
+    return formatDateYMD(d);
+  }
+  function syncBusinessCutoffSetting() {
+    const sel = document.getElementById('businessCutoffSelect');
+    const hour = getBusinessCutoffHour();
+    if (sel) sel.value = String(hour);
+    const hint = document.getElementById('businessCutoffHint');
+    if (hint) hint.textContent = `目前 ${String(hour).padStart(2, '0')}:00 切日；只影響預設日期與工時歸屬，不改舊紀錄日期；夜間建議 04:00`;
+  }
+  function setBusinessCutoff(value) {
+    const hour = [0, 2, 4, 6].includes(Number(value)) ? Number(value) : 0;
+    const oldToday = getBusinessDateStr(new Date());
+    try { localStorage.setItem('driver_business_cutoff_v1', String(hour)); } catch (_) {}
+    const newToday = getBusinessDateStr(new Date());
+    if (selectedDateStr === oldToday && selectedDateStr !== newToday) {
+      selectedDateStr = newToday;
+      const d = parseDateYMD(newToday);
+      currentYear = d.getFullYear(); currentMonth = d.getMonth(); weekAnchorDate = d;
+      updatePeriodLabel();
+    }
+    syncBusinessCutoffSetting();
+    renderAll();
+    uiToast(`營業日切點已設為 ${String(hour).padStart(2, '0')}:00`, 'ok');
+  }
+  function validTxTime(tx) {
+    const v = Number(tx && tx.txTime);
+    return Number.isFinite(v) && v > 0 ? v : 0;
+  }
+  function formatTxTime(tx) {
+    const v = validTxTime(tx);
+    if (!v) return '';
+    const d = new Date(v);
+    return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+  }
+  function getTxGrossRevenue(tx) {
+    if (!tx || tx.type !== 'income') return 0;
+    const raw = Number(tx.rawAmount);
+    if (Number.isFinite(raw) && raw > 0) return raw;
+    return Math.max(0, (Number(tx.amount) || 0) + getTxReturnTotal(tx) - getTxTipAmount(tx));
+  }
+  function formatReturnRate(deduction, gross) {
+    const d = Number(deduction) || 0, g = Number(gross) || 0;
+    return g > 0 ? `${(d / g * 100).toFixed(1)}%` : '--';
   }
 
   function scrollSheetToSubmit() {
@@ -5110,6 +5265,7 @@ button{-webkit-tap-highlight-color:transparent}
     try {
       ensureDefaultCategories();
       initTipSelect();
+      syncBusinessCutoffSetting();
       updatePeriodLabel();
       if (Array.isArray(shifts) && shifts.length > 0) autoBackupShifts('init');
       renderAll();
@@ -5119,6 +5275,8 @@ button{-webkit-tap-highlight-color:transparent}
 
     resumePendingDeletes();
     syncWithCloud();
+    setTimeout(() => checkForgetOfflineReminder(), 700);
+    setTimeout(() => checkForgetOfflineReminder(), 3200);
     // 首頁顯示後再於閒置時預載圖表函式庫，點「分析」時通常已經就緒。
     setTimeout(() => { if (window.loadChartJs) loadChartJs().catch(() => {}); }, 1800);
 
@@ -5272,14 +5430,14 @@ button{-webkit-tap-highlight-color:transparent}
   }
 
   function jumpToCurrentWeek() {
-    weekAnchorDate = new Date();
+    weekAnchorDate = parseDateYMD(getBusinessDateStr(new Date()));
     refreshWeeklyPane();
   }
 
   function updateTodayBtnState() {
     const btn = document.getElementById('todayJumpBtn');
     if (!btn) return;
-    const todayStr = formatDateYMD(new Date());
+    const todayStr = getBusinessDateStr(new Date());
     const isToday = selectedDateStr === todayStr;
     btn.classList.toggle('is-today', isToday);
     btn.classList.toggle('is-away', !isToday);
@@ -5288,12 +5446,12 @@ button{-webkit-tap-highlight-color:transparent}
 
   function jumpToToday() {
     dayTransactionFilter = 'all';
-    const now = new Date();
-    const todayStr = formatDateYMD(now);
+    const todayStr = getBusinessDateStr(new Date());
+    const businessToday = parseDateYMD(todayStr);
     selectedDateStr = todayStr;
-    weekAnchorDate = now;
-    currentYear = now.getFullYear();
-    currentMonth = now.getMonth();
+    weekAnchorDate = businessToday;
+    currentYear = businessToday.getFullYear();
+    currentMonth = businessToday.getMonth();
     updatePeriodLabel();
     renderAll();
   }
@@ -5576,13 +5734,13 @@ button{-webkit-tap-highlight-color:transparent}
       if (detailFilter === 'income' && t.type !== 'income') return false;
       if (detailFilter === 'expense' && (t.type !== 'expense' || dtIsReturn(t))) return false;
       if (detailFilter === 'return' && !(dtIsReturn(t) || getTxReturnTotal(t) > 0)) return false;
-      return !q || `${findCategoryInfo(t.type, t.category).name} ${extractCleanNote(t)} ${t.amount} ${t.date}`.toLowerCase().includes(q);
+      return !q || `${findCategoryInfo(t.type, t.category).name} ${extractCleanNote(t)} ${t.amount} ${t.date} ${formatTxTime(t)}`.toLowerCase().includes(q);
     });
   }
 
   function dtRow(t) {
     const cat = findCategoryInfo(t.type, t.category), inc = t.type === 'income';
-    const note = extractCleanNote(t) || (getTxTipAmount(t) ? `小費 +$${getTxTipAmount(t)}` : '');
+    const note = [formatTxTime(t), extractCleanNote(t) || (getTxTipAmount(t) ? `小費 +$${getTxTipAmount(t)}` : '')].filter(Boolean).join(' · ');
     const id = safeHtml(String(t.id));
     const expanded = detailOpen.has(String(t.id));
     const detailRowsHtml = [
@@ -5593,6 +5751,7 @@ button{-webkit-tap-highlight-color:transparent}
       ...(inc && Number(t.otherReturnAmount) > 0 ? [['其他回金', `$${Number(t.otherReturnAmount).toLocaleString()}`]] : []),
       ...(inc && Number(t.tipFee) > 0 ? [['小費', `$${Number(t.tipFee).toLocaleString()}`]] : []),
       ...(inc && t.calcMode ? [['計算方式', ({opt1:'固定回金',opt2:'固定＋百回',opt3:'其他'}[t.calcMode] || t.calcMode)]] : []),
+      ...(validTxTime(t) ? [['記錄時間', new Date(validTxTime(t)).toLocaleString('zh-TW', { hour12: false })]] : []),
       ['備註', extractCleanNote(t) || '無'],
       ...(t.updatedAt ? [['最後更新', new Date(Number(t.updatedAt)).toLocaleString('zh-TW', { hour12: false })]] : [])
     ].map(([k,v]) => `<div class="dt-detail-cell"><small>${safeHtml(k)}</small><strong>${safeHtml(String(v))}</strong></div>`).join('');
@@ -5644,8 +5803,8 @@ button{-webkit-tap-highlight-color:transparent}
 
   function exportDetailCsv() {
     const cell = v => { let x = String(v ?? ''); if (/^[=+\-@]/.test(x)) x = "'" + x; return `"${x.replace(/"/g, '""')}"`; };
-    const lines = [['日期', '類型', '分類', '金額', '回金', '備註']].concat(detailRows().map(t =>
-      [t.date, t.type === 'income' ? '收入' : '支出', findCategoryInfo(t.type, t.category).name, t.amount, getTxReturnTotal(t), extractCleanNote(t)]));
+    const lines = [['日期', '時間', '類型', '分類', '金額', '回金', '備註']].concat(detailRows().map(t =>
+      [t.date, formatTxTime(t), t.type === 'income' ? '收入' : '支出', findCategoryInfo(t.type, t.category).name, t.amount, getTxReturnTotal(t), extractCleanNote(t)]));
     const a = document.createElement('a');
     a.href = URL.createObjectURL(new Blob(['\ufeff' + lines.map(l => l.map(cell).join(',')).join('\r\n')], { type: 'text/csv;charset=utf-8' }));
     a.download = detailRange ? `明細_${dtRangeInfo().from}_${dtRangeInfo().to}.csv` : `明細_${currentYear}${viewMode === 'month' ? '-' + String(currentMonth + 1).padStart(2, '0') : ''}.csv`;
@@ -5657,6 +5816,7 @@ button{-webkit-tap-highlight-color:transparent}
   document.addEventListener('pointerdown', e => {
     const keep = e.target.closest('.dt-swipe');
     document.querySelectorAll('.dt-swipe').forEach(w => { if (w !== keep && w.scrollLeft > 0) w.scrollTo({ left: 0, behavior: 'smooth' }); });
+    if (!e.target.closest('.tx-swipe.open')) closeSwipes();
   }, { passive: true });
   document.getElementById('dtList').addEventListener('keydown', e => {
     if ((e.key === 'Enter' || e.key === ' ') && e.target.classList.contains('dt-row')) { e.preventDefault(); e.target.click(); }
@@ -5704,11 +5864,12 @@ button{-webkit-tap-highlight-color:transparent}
     updateShiftBackupHint();
 
     const periodList = getFilteredTransactions();
-    let inc = 0, exp = 0, opExp = 0, totalDeduction = 0;
+    let inc = 0, exp = 0, opExp = 0, totalDeduction = 0, grossRevenue = 0;
 
     periodList.forEach(t => {
       if (t.type === 'income') {
         inc += t.amount;
+        grossRevenue += getTxGrossRevenue(t);
         totalDeduction += getTxReturnTotal(t);
       } else {
         exp += t.amount;
@@ -5726,6 +5887,12 @@ button{-webkit-tap-highlight-color:transparent}
     animNum(document.getElementById('totalIncome'), inc, _fmtD);
     animNum(document.getElementById('totalExpense'), opExp, _fmtD);
     animNum(document.getElementById('totalDeduction'), totalDeduction, _fmtD);
+    const returnRateEl = document.getElementById('totalReturnRate');
+    if (returnRateEl) {
+      returnRateEl.textContent = `回金率 ${formatReturnRate(totalDeduction, grossRevenue)}`;
+      returnRateEl.title = '回金 ÷ 原始營收（回金前；原始金額缺漏時以實拿＋回金－小費推算）';
+      returnRateEl.classList.toggle('high', grossRevenue > 0 && totalDeduction / grossRevenue > 0.10);
+    }
 
     const targetVal = viewMode === 'month' ? targets.month : targets.year;
     const targetPctNum = targetVal > 0 ? (inc / targetVal) * 100 : 0;
@@ -5805,7 +5972,7 @@ button{-webkit-tap-highlight-color:transparent}
     const firstDay = new Date(currentYear, currentMonth, 1);
     const startOffset = (firstDay.getDay() + 6) % 7;
     const startDate = new Date(currentYear, currentMonth, 1 - startOffset);
-    const todayStr = formatDateYMD(new Date());
+    const todayStr = getBusinessDateStr(new Date());
     const dailyIncMap = {};
     const dailyExpMap = {};
     transactions.forEach(t => {
@@ -5867,7 +6034,7 @@ button{-webkit-tap-highlight-color:transparent}
     const el = document.getElementById('daySelectedLabel');
     if (!el) return;
     const d = parseDateYMD(selectedDateStr);
-    const isToday = selectedDateStr === formatDateYMD(new Date());
+    const isToday = selectedDateStr === getBusinessDateStr(new Date());
     const week = ['日', '一', '二', '三', '四', '五', '六'][d.getDay()];
     const mmdd = `${d.getMonth() + 1}/${d.getDate()}`;
     const sameYear = d.getFullYear() === new Date().getFullYear();
@@ -5949,7 +6116,7 @@ button{-webkit-tap-highlight-color:transparent}
       swipe.className = 'tx-swipe';
       swipe.innerHTML = `
         <div class="tx-swipe-acts">
-          <button type="button" class="sw-edit">編輯</button>
+          <button type="button" class="sw-edit">修改</button>
           <button type="button" class="sw-del">刪除</button>
         </div>
         <div class="tx-item">
@@ -5961,8 +6128,11 @@ button{-webkit-tap-highlight-color:transparent}
             </div>
           </div>
           <div class="tx-right">
-            <span class="tx-amount ${isInc ? 'inc-color' : 'exp-color'}">${isInc ? '+' : '-'}$${Number(t.amount || 0).toLocaleString()}</span>
-            ${deductBadge}
+            <span class="tx-amount-stack">
+              <span class="tx-amount ${isInc ? 'inc-color' : 'exp-color'}">${isInc ? '+' : '-'}$${Number(t.amount || 0).toLocaleString()}</span>
+              ${deductBadge}
+            </span>
+            <button type="button" class="tx-more" aria-label="顯示修改與刪除" aria-expanded="false">⋯</button>
           </div>
         </div>`;
       const transactionId = String(t.id);
@@ -5973,6 +6143,11 @@ button{-webkit-tap-highlight-color:transparent}
       swipe.querySelector('.sw-del').addEventListener('click', () => {
         closeSwipes();
         deleteTransaction(transactionId);
+      });
+      swipe.querySelector('.tx-more').addEventListener('click', () => {
+        const willOpen = !swipe.classList.contains('open');
+        closeSwipes(swipe);
+        setSwipeOpen(swipe, willOpen);
       });
       listEl.appendChild(swipe);
     });
@@ -5989,7 +6164,7 @@ button{-webkit-tap-highlight-color:transparent}
     dayList.forEach(t => {
       const cat = findCategoryInfo(t.type, t.category);
       const noteText = extractCleanNote(t);
-      const noteSuffix = noteText ? ` (${noteText})` : '';
+      const noteSuffix = `${formatTxTime(t) ? ` ${formatTxTime(t)}` : ''}${noteText ? ` (${noteText})` : ''}`;
       if (t.type === 'income') {
         dayInc += t.amount;
         dayDeduct += getTxReturnTotal(t);
@@ -6311,6 +6486,8 @@ button{-webkit-tap-highlight-color:transparent}
   }
 
   function transactionSortTimestamp(tx) {
+    const txTime = validTxTime(tx);
+    if (txTime) return txTime;
     const id = String(tx && tx.id != null ? tx.id : '');
     const embeddedTime = id.match(/^tx_(\d{13})_/);
     if (embeddedTime) return Number(embeddedTime[1]);
@@ -6360,14 +6537,19 @@ button{-webkit-tap-highlight-color:transparent}
     const totals = new Map();
     const counts = new Map();
     const deductions = new Map();
-    let totalAmount = 0;
+    const grossByCategory = new Map();
+    let totalAmount = 0, periodGrossRevenue = 0;
     periodList.forEach(tx => {
+      if (tx.type === 'income') periodGrossRevenue += getTxGrossRevenue(tx);
       if (isIncome ? tx.type !== 'income' : tx.type !== 'expense' || isFixedDeductExpense(tx) || isOtherDeductExpense(tx)) return;
       const id = normalizeCategoryKey(chartMode, tx.category);
       const amount = Number(tx.amount) || 0;
       totals.set(id, (totals.get(id) || 0) + amount);
       counts.set(id, (counts.get(id) || 0) + 1);
-      if (isIncome) deductions.set(id, (deductions.get(id) || 0) + getTxReturnTotal(tx));
+      if (isIncome) {
+        deductions.set(id, (deductions.get(id) || 0) + getTxReturnTotal(tx));
+        grossByCategory.set(id, (grossByCategory.get(id) || 0) + getTxGrossRevenue(tx));
+      }
       totalAmount += amount;
     });
     if (centerValueEl) centerValueEl.textContent = `$${totalAmount.toLocaleString()}`;
@@ -6398,7 +6580,7 @@ button{-webkit-tap-highlight-color:transparent}
     const sortBy = document.getElementById('categorySort')?.value || 'amount';
     let items = [...categoryById.entries()].map(([id, cat]) => ({
       catId: id, name: cat.name || '未命名分類', icon: cat.icon || '📝', color: getCategoryColor(chartMode, id), archived: !!cat.archived,
-      amount: totals.get(id) || 0, count: counts.get(id) || 0, deduction: deductions.get(id) || 0
+      amount: totals.get(id) || 0, count: counts.get(id) || 0, deduction: deductions.get(id) || 0, gross: grossByCategory.get(id) || 0
     })).filter(item => includeEmpty || item.count > 0);
     items.sort((a,b) => {
       if (sortBy === 'name') return a.name.localeCompare(b.name, 'zh-Hant');
@@ -6453,13 +6635,13 @@ button{-webkit-tap-highlight-color:transparent}
         <span class="category-stat-name"><i class="legend-dot"></i><span><strong>${safeHtml(item.icon)} ${safeHtml(item.name)}</strong><span class="category-stat-meta">${item.archived?'<small>已封存</small>':''}</span></span></span>
         <span class="category-stat-metric"><small>${label1}</small><strong>${item.count.toLocaleString()}</strong></span>
         <span class="category-stat-metric"><small>${label2}</small><strong class="${isIncome?'inc-color':'exp-color'}">$${item.amount.toLocaleString()}</strong></span>
-        <span class="category-stat-metric"><small>${isIncome?'回金':'佔比'}</small><strong class="${isIncome?'deduct-color':''}">${isIncome?`$${item.deduction.toLocaleString()}`:`${pct}%`}</strong></span>
+        <span class="category-stat-metric"><small>${isIncome?'回金':'佔比'}</small><strong class="${isIncome?'deduct-color':''}">${isIncome?`$${item.deduction.toLocaleString()}`:`${pct}%`}</strong>${isIncome?`<span class="category-return-rate${item.gross>0&&item.deduction/item.gross>0.10?' high':''}" title="回金 ÷ 該分類原始營收">回金率 ${formatReturnRate(item.deduction,item.gross)}</span>`:''}</span>
       </button>`;
     }).join('');
     if (!cards) cards = `<div class="category-empty-state">${totalAmount ? '目前沒有符合條件的分類。' : (includeEmpty ? '尚未建立分類。' : `本期間尚無${isIncome?'收入':'營運支出'}紀錄。開啟「含空分類」可查看分類清單。`)}</div>`;
     const returnRows = !isIncome ? (()=>{
       const returns = [...returnBuckets.values()].sort((a,b)=>b.amount-a.amount);
-      return `<div class="ret-wrap" id="returnSummary"><div class="ret-title"><b>↩️ 回金合計</b><strong>$${returnTotal.toLocaleString()}</strong></div><div class="ret-sub">回金獨立統計，不列入營運支出。</div>${returns.length ? returns.map(r=>`<div class="ret-item"><div class="ret-row"><span>${safeHtml(r.icon)} ${safeHtml(r.name)} <small>${r.count}筆 · ${returnTotal ? Math.round(r.amount/returnTotal*100) : 0}%</small></span><strong>$${r.amount.toLocaleString()}</strong></div></div>`).join('') : '<div class="ret-sub">本期間無回金紀錄</div>'}</div>`;
+      return `<div class="ret-wrap" id="returnSummary"><div class="ret-title"><b>↩️ 回金合計</b><strong>$${returnTotal.toLocaleString()}</strong></div><div class="ret-sub">回金獨立統計，不列入營運支出。回金率 ${formatReturnRate(returnTotal, periodGrossRevenue)}（回金 ÷ 原始營收）。</div>${returns.length ? returns.map(r=>`<div class="ret-item"><div class="ret-row"><span>${safeHtml(r.icon)} ${safeHtml(r.name)} <small>${r.count}筆 · ${returnTotal ? Math.round(r.amount/returnTotal*100) : 0}%</small></span><strong>$${r.amount.toLocaleString()}</strong></div></div>`).join('') : '<div class="ret-sub">本期間無回金紀錄</div>'}</div>`;
     })() : '';
     breakdownEl.innerHTML = `<div class="breakdown-title">分類明細 <span id="categoryCountNote" class="category-count-note"></span></div><div class="category-stat-list">${cards}</div>${returnRows}`;
     breakdownEl.querySelectorAll('.category-stat-card').forEach(card => {
@@ -6760,7 +6942,8 @@ button{-webkit-tap-highlight-color:transparent}
         shiftModalBackdrop: closeShiftModal,
         catModalBackdrop: closeCatModal,
         addCategoryModalBackdrop: closeAddCategoryForm,
-        uiSheetBackdrop: () => document.getElementById('uiSheetCancel').click()
+        uiSheetBackdrop: () => document.getElementById('uiSheetCancel').click(),
+        shiftReminderBackdrop: () => handleShiftReminderAction('continue')
       }[backdrop.id];
       if (close) close();
       return;
@@ -6787,7 +6970,10 @@ button{-webkit-tap-highlight-color:transparent}
     document.getElementById('inputTipFee').value = '0';
 
     const initType = lastSavedType || 'income';
-    const initDate = selectedDateStr || lastSavedDate || formatDateYMD(new Date());
+    const businessToday = getBusinessDateStr(new Date());
+    const initDate = (selectedDateStr && selectedDateStr <= businessToday)
+      ? selectedDateStr
+      : businessToday;
     document.getElementById('inputDate').value = initDate;
 
     setTxType(initType);
@@ -6797,6 +6983,7 @@ button{-webkit-tap-highlight-color:transparent}
     } else if (lastSavedCategory && categories[initType] && categories[initType].some(c => c.id === lastSavedCategory && !c.archived && !isAutoCalculatedCategory(initType, c))) {
       selectCategory(lastSavedCategory);
     }
+    updateCalcPreview();
     setModalOpen('modalBackdrop', true, '#inputAmount');
   }
 
@@ -6838,6 +7025,8 @@ button{-webkit-tap-highlight-color:transparent}
       if (otherEl) otherEl.value = String(Number(tx.otherReturnAmount) || 0) === '0' ? '' : String(Number(tx.otherReturnAmount) || 0);
       syncReturnInputs();
       updateCalcPreview();
+    } else {
+      updateCalcPreview();
     }
     setModalOpen('modalBackdrop', true, '#inputAmount');
   }
@@ -6871,6 +7060,7 @@ button{-webkit-tap-highlight-color:transparent}
         setCalcMode(cat.defaultCalc || 'opt1');
       }
     }
+    updateCalcPreview();
   }
 
   function renderCategoryGrid() {
@@ -7024,8 +7214,90 @@ button{-webkit-tap-highlight-color:transparent}
     return { finalAmount, deduction, autoNote };
   }
 
+
+  function validateTxForm(options) {
+    const opts = options || {};
+    const amountEl = document.getElementById('inputAmount');
+    const dateEl = document.getElementById('inputDate');
+    const amountBox = document.getElementById('amountInputBox');
+    const fixedBox = document.getElementById('fixedReturnBox');
+    const otherBox = document.getElementById('otherReturnBox');
+    const dateMsg = document.getElementById('txDateValidation');
+    const msg = document.getElementById('txValidationMsg');
+    if (!amountEl || !dateEl) return true;
+    const raw = parseFloat(amountEl.value);
+    const errors = [];
+    let firstInvalid = null;
+    const mark = (box, input, bad) => {
+      if (box) box.classList.toggle('invalid', !!bad);
+      if (input) {
+        input.classList.toggle('invalid', !!bad);
+        if (bad) input.setAttribute('aria-invalid', 'true'); else input.removeAttribute('aria-invalid');
+      }
+      if (bad && !firstInvalid) firstInvalid = input || box;
+    };
+
+    const amountBad = !Number.isSafeInteger(raw) || raw <= 0;
+    mark(amountBox, amountEl, amountBad);
+    if (amountBad) errors.push('請輸入大於 0 的總金額');
+
+    let fixedBad = false, otherBad = false, returnError = '';
+    if (!amountBad && currentTxType === 'income') {
+      const fixedFee = Math.max(0, parseFloat(document.getElementById('inputFixedReturn')?.value) || 0);
+      if (currentCalcMode === 'opt1' && fixedFee > raw) {
+        fixedBad = true; returnError = `固定回金 $${fixedFee.toLocaleString()} 大於總金額 $${raw.toLocaleString()}`;
+      } else if (currentCalcMode === 'opt2') {
+        const totalReturn = fixedFee + calculateHundredReturn(raw, fixedFee);
+        if (totalReturn > raw) {
+          fixedBad = true; returnError = `回金 $${totalReturn.toLocaleString()}（固定＋百回）大於總金額 $${raw.toLocaleString()}`;
+        }
+      } else if (currentCalcMode === 'opt3') {
+        const otherReturn = getOtherReturnValue();
+        if (otherReturn > raw) {
+          otherBad = true; returnError = `其他回金 $${otherReturn.toLocaleString()} 大於總金額 $${raw.toLocaleString()}`;
+        }
+      }
+    }
+    mark(fixedBox, document.getElementById('inputFixedReturn'), fixedBad);
+    mark(otherBox, document.getElementById('inputOtherReturn'), otherBad);
+    if (returnError) errors.push(returnError);
+
+    const date = dateEl.value;
+    const businessToday = getBusinessDateStr(new Date());
+    const calendarToday = formatDateYMD(new Date());
+    let dateError = '';
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || Number.isNaN(new Date(`${date}T00:00:00`).getTime()) || formatDateYMD(parseDateYMD(date)) !== date) {
+      dateError = '請選擇有效日期';
+    } else if (date > businessToday) {
+      dateError = date > calendarToday
+        ? '日期不能是未來，請改為今天或以前'
+        : `凌晨尚未到營業日切點，目前營業日是 ${businessToday}，請選這天或以前`;
+    }
+    // 日期錯誤優先聚焦時仍保留金額/回金紅框；firstInvalid 依畫面順序改為日期。
+    mark(null, dateEl, !!dateError);
+    if (dateError) firstInvalid = dateEl;
+    if (dateMsg) { dateMsg.textContent = dateError; dateMsg.hidden = !dateError; }
+    if (msg) { msg.textContent = errors.join('；'); msg.hidden = errors.length === 0; }
+
+    const valid = !dateError && errors.length === 0;
+    ['submitTxBtn', 'txHeaderSaveBtn'].forEach(id => {
+      const btn = document.getElementById(id);
+      if (btn) btn.disabled = !valid;
+    });
+    if (!valid && opts.focus && firstInvalid && typeof firstInvalid.focus === 'function') firstInvalid.focus();
+    return valid;
+  }
+
   function updateCalcPreview() {
-    if (currentTxType !== 'income') return;
+    if (currentTxType !== 'income') {
+      const rawExpense = parseFloat(document.getElementById('inputAmount')?.value) || 0;
+      const resultEl = document.getElementById('calcResultText');
+      const retEl = document.getElementById('calcReturnText');
+      if (resultEl) resultEl.textContent = `$${Math.max(0, rawExpense).toLocaleString()}`;
+      if (retEl) retEl.textContent = '支出';
+      validateTxForm();
+      return;
+    }
     const raw = parseFloat(document.getElementById('inputAmount').value) || 0;
     const fixedFee = parseFloat(document.getElementById('inputFixedReturn').value) || 0;
     const tipFee = parseFloat(document.getElementById('inputTipFee').value) || 0;
@@ -7048,12 +7320,13 @@ button{-webkit-tap-highlight-color:transparent}
     const { finalAmount, deduction } = calculateIncomeValues(raw, currentCalcMode, fixedFee, tipFee);
     const otherReturn = getOtherReturnValue();
     const orBox = document.getElementById('otherReturnBox');
-    if (orBox) orBox.classList.toggle('over', otherReturn > 0 && otherReturn > raw + tipFee);
+    if (orBox) orBox.classList.toggle('over', otherReturn > 0 && otherReturn > raw);
     const shownAmount = Math.max(0, finalAmount - otherReturn);
     resultEl.textContent = `$${shownAmount.toLocaleString()}`;
     const retEl = document.getElementById('calcReturnText');
     const shownReturn = deduction + otherReturn;
     if (retEl) retEl.textContent = shownReturn > 0 ? `實拿・回金$${shownReturn.toLocaleString()}` : '實拿';
+    validateTxForm();
   }
 
   function saveTransaction() {
@@ -7061,10 +7334,7 @@ button{-webkit-tap-highlight-color:transparent}
     const date = document.getElementById('inputDate').value;
     const userNote = document.getElementById('inputNote').value.trim();
 
-    if (!Number.isSafeInteger(rawAmount) || rawAmount <= 0 || !/^\d{4}-\d{2}-\d{2}$/.test(date) || isNaN(new Date(`${date}T00:00:00`).getTime())) {
-      uiAlert('請輸入有效的整數金額與日期！');
-      return;
-    }
+    if (!validateTxForm({ focus: true })) return;
     if (!(categories[currentTxType] || []).some(c => String(c.id) === String(selectedCategory) && !c.archived)) {
       uiAlert('請先選擇有效分類。');
       return;
@@ -7091,10 +7361,7 @@ button{-webkit-tap-highlight-color:transparent}
     }
 
     const otherReturnAmount = getOtherReturnValue();
-    if (otherReturnAmount > 0 && otherReturnAmount > rawAmount + tipFeeToSave) {
-      uiAlert('其他回金不能大於總金額。');
-      return;
-    }
+    // 回金 > 總金額已由 validateTxForm 即時紅框攔截（含小費也不例外）。
     if (currentTxType === 'income' && calcModeToSave === 'opt3') {
       finalAmount = Math.max(0, rawAmount + tipFeeToSave - otherReturnAmount);
     }
@@ -7115,12 +7382,15 @@ button{-webkit-tap-highlight-color:transparent}
           fixedReturn: fixedReturnToSave,
           date: date,
           note: finalNote,
+          txTime: validTxTime(transactions[idx]) || undefined,
           updatedAt: Date.now()
         };
       }
     } else {
+      const createdAt = Date.now();
       nextTransactions.push({
         id: createRecordId(),
+        txTime: createdAt,
         type: currentTxType,
         category: selectedCategory,
         amount: finalAmount,
@@ -7132,7 +7402,7 @@ button{-webkit-tap-highlight-color:transparent}
         fixedReturn: fixedReturnToSave,
         date: date,
         note: finalNote,
-        updatedAt: Date.now()
+        updatedAt: createdAt
       });
     }
 
@@ -7548,7 +7818,7 @@ button{-webkit-tap-highlight-color:transparent}
       const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json;charset=utf-8;' });
       downloadBlob(blob, `運轉帳本備份_${formatDateYMD(new Date())}.json`);
     } else {
-      const headers = ['日期', '類型', '分類', '原始金額', '實收/支出金額', '回金', '小費', '備註'];
+      const headers = ['日期', '時間', '類型', '分類', '原始金額', '實收/支出金額', '回金', '小費', '備註'];
       const csvCell = value => {
         let text = String(value ?? '');
         if (/^[\s\u0000-\u001f]*[=+\-@]/.test(text)) text = `'${text}`;
@@ -7559,7 +7829,7 @@ button{-webkit-tap-highlight-color:transparent}
         const typeStr = t.type === 'income' ? '收入' : '支出';
         const rawAmt = t.rawAmount !== undefined ? t.rawAmount : t.amount;
         const tipAmt = getTxTipAmount(t);
-        return [t.date, typeStr, cat.name, rawAmt, t.amount, getTxReturnTotal(t), tipAmt, t.note || ''].map(csvCell).join(',');
+        return [t.date, formatTxTime(t), typeStr, cat.name, rawAmt, t.amount, getTxReturnTotal(t), tipAmt, t.note || ''].map(csvCell).join(',');
       });
       const csvContent = '\uFEFF' + [headers.map(csvCell).join(','), ...rows].join('\r\n');
       const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
@@ -7592,12 +7862,16 @@ button{-webkit-tap-highlight-color:transparent}
     if (deletedIds && deletedIds[id]) id = createRecordId();
     const calcMode = ['opt1', 'opt2', 'opt3'].includes(t.calcMode) ? t.calcMode : null;
     const updatedAt = Number(t.updatedAt);
+    const importedTxTime = Number(t.txTime);
+    const txTime = Number.isFinite(importedTxTime) && importedTxTime > 0 && importedTxTime <= Date.now() + 300000
+      ? Math.floor(importedTxTime) : 0;
     return {
       id, type: t.type, category: String(t.category ?? '未分類').trim().slice(0, 100) || '未分類',
       amount, rawAmount, deduction: Math.min(rawAmount, numeric(t.deduction)), tipFee: numeric(t.tipFee),
       otherReturnAmount: Math.min(100000000, numeric(t.otherReturnAmount)),
       calcMode, fixedReturn: t.fixedReturn == null ? null : Math.min(1000000, numeric(t.fixedReturn)),
       date: t.date, note: String(t.note ?? '').slice(0, 1000),
+      ...(txTime ? { txTime } : {}),
       updatedAt: Number.isFinite(updatedAt) && updatedAt > 0 ? Math.min(updatedAt, Date.now() + 300000) : Date.now()
     };
   }
@@ -7740,7 +8014,7 @@ button{-webkit-tap-highlight-color:transparent}
     if (cloudAt < expectedAt) return false;
     const textFields = ['type', 'category', 'date', 'note', 'calcMode'];
     if (textFields.some(k => String(expected[k] || '') !== String(cloud[k] || ''))) return false;
-    const numberFields = ['amount', 'deduction', 'tipFee', 'otherReturnAmount'];
+    const numberFields = ['amount', 'deduction', 'tipFee', 'otherReturnAmount', 'txTime'];
     if (numberFields.some(k => (Number(expected[k]) || 0) !== (Number(cloud[k]) || 0))) return false;
     const expectedRaw = expected.rawAmount == null ? expected.amount : expected.rawAmount;
     const cloudRaw = cloud.rawAmount == null ? cloud.amount : cloud.rawAmount;
@@ -8046,7 +8320,11 @@ button{-webkit-tap-highlight-color:transparent}
       const key = String(t.id);
       if (deletedIds[key] || isPendingDeleteId(key)) return;
       const prev = map.get(key);
-      if (!prev || (Number(t.updatedAt) || 0) >= (Number(prev.updatedAt) || 0)) map.set(key, t);
+      if (!prev || (Number(t.updatedAt) || 0) >= (Number(prev.updatedAt) || 0)) {
+        map.set(key, !validTxTime(t) && validTxTime(prev) ? { ...t, txTime: validTxTime(prev) } : t);
+      } else if (!validTxTime(prev) && validTxTime(t)) {
+        map.set(key, { ...prev, txTime: validTxTime(t) });
+      }
     });
     return Array.from(map.values());
   }
@@ -8072,7 +8350,11 @@ button{-webkit-tap-highlight-color:transparent}
       const key = String(t.id);
       if (deletedIds[key] || isPendingDeleteId(key)) return;
       const prev = byId.get(key);
-      if (!prev || (Number(t.updatedAt) || 0) >= (Number(prev.updatedAt) || 0)) byId.set(key, t);
+      if (!prev || (Number(t.updatedAt) || 0) >= (Number(prev.updatedAt) || 0)) {
+        byId.set(key, !validTxTime(t) && validTxTime(prev) ? { ...t, txTime: validTxTime(prev) } : t);
+      } else if (!validTxTime(prev) && validTxTime(t)) {
+        byId.set(key, { ...prev, txTime: validTxTime(t) });
+      }
     };
     (Array.isArray(cloudList) ? cloudList : []).forEach(put);
     (Array.isArray(localList) ? localList : []).forEach(put);
@@ -8522,8 +8804,10 @@ button{-webkit-tap-highlight-color:transparent}
 
   function getDayBounds(dStr) {
     const d = parseDateYMD(dStr);
-    const s = new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
-    return [s, s + 86400000];
+    const cutoff = getBusinessCutoffHour();
+    const start = new Date(d.getFullYear(), d.getMonth(), d.getDate(), cutoff, 0, 0, 0);
+    const end = new Date(d.getFullYear(), d.getMonth(), d.getDate() + 1, cutoff, 0, 0, 0);
+    return [start.getTime(), end.getTime()];
   }
 
   function getDayWorkMs(dStr, nowMs = Date.now()) {
@@ -8574,11 +8858,63 @@ button{-webkit-tap-highlight-color:transparent}
       active.updatedAt = now;
     } else {
       shifts.push({ id: now, start: now, end: null, updatedAt: now });
-      selectedDateStr = formatDateYMD(new Date(now));
+      selectedDateStr = getBusinessDateStr(new Date(now));
     }
     saveShiftsLocal();
     renderAll();
     saveDataToCloud();
+  }
+
+
+  let shiftReminderShownThisSession = false;
+  let shiftReminderRetryCount = 0;
+  function checkForgetOfflineReminder(nowMs) {
+    const now = Number(nowMs) || Date.now();
+    if (shiftReminderShownThisSession) return false;
+    let snoozeUntil = 0;
+    try { snoozeUntil = Number(localStorage.getItem('driver_shift_reminder_snooze_until_v1')) || 0; } catch (_) {}
+    if (snoozeUntil > now) return false;
+    const active = getActiveShift();
+    if (!active || !Number(active.start)) return false;
+    const start = Number(active.start);
+    const duration = now - start;
+    if (duration <= 0) return false;
+    const timedIncome = transactions
+      .filter(t => t.type === 'income' && validTxTime(t) >= start && validTxTime(t) <= now)
+      .map(t => validTxTime(t));
+    const lastIncomeAt = timedIncome.length ? Math.max(...timedIncome) : 0;
+    const referenceAt = lastIncomeAt || start;
+    const over14h = duration > 14 * 3600000;
+    const idleOver2h = now - referenceAt > 2 * 3600000;
+    if (!over14h && !idleOver2h) return false;
+    if (document.querySelector('.modal-backdrop.open')) {
+      if (shiftReminderRetryCount < 10) {
+        shiftReminderRetryCount += 1;
+        setTimeout(() => checkForgetOfflineReminder(), 3000);
+      }
+      return false;
+    }
+    const msgEl = document.getElementById('shiftReminderMsg');
+    if (!msgEl) return false;
+    const reason = over14h
+      ? `已上線 ${formatDuration(duration)}，超過 14 小時。`
+      : lastIncomeAt
+        ? `最後一筆有時間的收入是 ${formatHM(lastIncomeAt)}，已 ${formatDuration(now - lastIncomeAt)} 沒有新收入。`
+        : `自 ${formatHM(start)} 上線後尚無有時間的收入紀錄，已超過 2 小時。`;
+    msgEl.textContent = `${reason} 是否忘記下線？不會自動下線，時數會繼續計算。`;
+    shiftReminderShownThisSession = true;
+    setModalOpen('shiftReminderBackdrop', true);
+    return true;
+  }
+  function handleShiftReminderAction(action) {
+    setModalOpen('shiftReminderBackdrop', false);
+    if (action === 'offline') {
+      if (getActiveShift()) toggleShift();
+      uiToast('已下線', 'ok');
+    } else if (action === 'snooze') {
+      try { localStorage.setItem('driver_shift_reminder_snooze_until_v1', String(Date.now() + 3600000)); } catch (_) {}
+      uiToast('1 小時後再提醒', 'ok');
+    }
   }
 
   function renderShiftCard() {
@@ -8586,7 +8922,7 @@ button{-webkit-tap-highlight-color:transparent}
     const card = document.getElementById('shiftCard');
     if (!card) return;
     const active = getActiveShift();
-    const todayStr = formatDateYMD(new Date());
+    const todayStr = getBusinessDateStr(new Date());
     const ms = getDayWorkMs(selectedDateStr);
     const dayInc = transactions
       .filter(t => t.date === selectedDateStr && t.type === 'income')
@@ -8648,9 +8984,8 @@ button{-webkit-tap-highlight-color:transparent}
       const st = Number(sh.start) || 0;
       const en = sh.end ? Number(sh.end) : now;
       if (!st || en <= st) return;
-      let cur = new Date(st);
-      cur = new Date(cur.getFullYear(), cur.getMonth(), cur.getDate());
-      const endDay = new Date(en);
+      let cur = parseDateYMD(getBusinessDateStr(new Date(st)));
+      const endDay = parseDateYMD(getBusinessDateStr(new Date(en)));
       while (cur.getTime() <= endDay.getTime()) {
         const dStr = formatDateYMD(cur);
         if (dStr.startsWith(prefix) && getDayWorkMs(dStr, now) > 0) daysSet.add(dStr);
@@ -8750,6 +9085,32 @@ button{-webkit-tap-highlight-color:transparent}
       } else {
         wkContainer.innerHTML = '';
       }
+    }
+
+    const slotBox = document.getElementById('timeSlotStats');
+    if (slotBox) {
+      const slots = [
+        { label: '18–22', test: h => h >= 18 && h < 22, count: 0, amount: 0 },
+        { label: '22–02', test: h => h >= 22 || h < 2, count: 0, amount: 0 },
+        { label: '02–06', test: h => h >= 2 && h < 6, count: 0, amount: 0 },
+        { label: '06–18', test: h => h >= 6 && h < 18, count: 0, amount: 0 }
+      ];
+      let timedCount = 0;
+      transactions.forEach(t => {
+        if (t.type !== 'income' || !t.date || !t.date.startsWith(prefix)) return;
+        const txTime = validTxTime(t);
+        if (!txTime) return;
+        const hour = new Date(txTime).getHours();
+        const slot = slots.find(x => x.test(hour));
+        if (!slot) return;
+        slot.count += 1;
+        slot.amount += Number(t.amount) || 0;
+        timedCount += 1;
+      });
+      slotBox.innerHTML = `<div class="time-slot-box"><div class="time-slot-title"><span>🕘 時段分布</span><small>僅計有記錄時間的收入（${timedCount} 筆）</small></div>${
+        timedCount ? slots.map(slot => `<div class="time-slot-row"><strong>${slot.label}</strong><span>${slot.count} 趟 · 均 $${slot.count ? Math.round(slot.amount / slot.count).toLocaleString() : 0}</span><strong>$${slot.amount.toLocaleString()}</strong></div>`).join('')
+          : '<div class="time-slot-empty">尚無帶時間的收入紀錄；v18.7 起新紀錄會自動記錄時間，之後就能看 22–02 等時段效率。</div>'
+      }</div>`;
     }
   }
 
