@@ -3941,6 +3941,48 @@ button{-webkit-tap-highlight-color:transparent}
 #analysisPaneWork .work-best-meta{grid-area:meta;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--text-muted);font-size:11.5px;font-weight:700;line-height:1.3;font-variant-numeric:tabular-nums}
 #analysisPaneWork .work-best-rate{grid-area:rate;white-space:nowrap;font-size:18px!important;font-weight:900;line-height:1;font-variant-numeric:tabular-nums}
 #analysisPaneWork .work-best-rate small{font-size:11px;font-weight:750;color:var(--text-muted)}
+
+/* ===== v18.7.2 日曆篩選列 / 工時效率 / 分類收支 ===== */
+.day-count-heading{grid-template-columns:82px minmax(0,1fr) 46px!important;gap:7px!important}
+.day-date-label{display:flex!important;flex-direction:row!important;align-items:center;justify-content:center;gap:5px;min-height:46px!important;padding:4px 6px!important;background:rgba(91,140,255,.16)!important;border:1px solid rgba(91,140,255,.42)!important;border-radius:14px!important;white-space:nowrap}
+.day-date-label .ddl-main{font-size:17px!important;font-weight:900;line-height:1}
+.day-date-label .ddl-week{background:var(--accent,#5B8CFF);color:#fff;border-radius:999px;padding:2px 6px;font-size:11px;font-weight:900;line-height:1.25}
+.day-date-label .ddl-dot{width:6px;height:6px;border-radius:50%;background:#3ED598;display:inline-block}
+.day-filter-group{border-radius:14px!important;padding:3px!important;min-height:46px}
+.day-filter-btn{min-height:38px!important;font-size:13px!important}
+.day-filter-btn b{color:#72C8FF!important;opacity:1!important;font-size:11px!important}
+.mini-copy-btn{min-height:46px!important;width:46px;padding:0!important;border-radius:14px!important;font-size:18px!important;color:var(--text)!important}
+#analysisPaneWork .work-hero{display:grid!important;grid-template-columns:minmax(0,1.12fr) minmax(132px,.88fr);gap:10px;padding:0!important;border:0!important;background:transparent!important}
+#analysisPaneWork .work-hero-main{border:1px solid rgba(62,213,152,.35);border-radius:18px;padding:14px;background:linear-gradient(145deg,rgba(62,213,152,.13),var(--card-elevated) 72%)}
+#analysisPaneWork .work-hero-label{font-size:12px;color:var(--text-muted);font-weight:750}
+#analysisPaneWork .work-hero-val{font-size:clamp(32px,9vw,40px)!important;line-height:1.08;color:#3ED598!important}
+#analysisPaneWork .work-hero-sub{margin-top:5px;color:var(--text-muted);font-size:11.5px;font-weight:700;font-variant-numeric:tabular-nums}
+#analysisPaneWork .work-hero-side{display:grid!important;grid-template-columns:1fr!important;gap:7px;min-width:0}
+#analysisPaneWork .work-hero-side>div{min-height:42px;padding:8px 11px!important;border:1px solid var(--border);border-radius:14px!important;background:var(--card-elevated)!important}
+#analysisPaneWork .work-hero-side span{font-size:12px!important}
+#analysisPaneWork .work-hero-side strong{font-size:15px!important;white-space:nowrap}
+#analysisPaneWork .work-total-trips{color:#72C8FF}
+#analysisPaneWork .weekday-eff-box{margin-top:12px;padding:12px;border:1px solid var(--border);border-radius:16px;background:var(--card-elevated)}
+#analysisPaneWork .weekday-eff-title{margin-bottom:7px}
+#analysisPaneWork .wk-eff-row{grid-template-columns:42px minmax(0,1fr) 76px!important;gap:9px;padding:5px 0!important}
+#analysisPaneWork .wk-eff-track{height:9px!important;border-radius:999px}
+#analysisPaneWork .wk-eff-fill{border-radius:999px;background:#5B8CFF!important}
+#analysisPaneWork .wk-eff-row.best .wk-eff-fill{background:#3ED598!important}
+#analysisPaneWork .wk-eff-val{text-align:right;white-space:nowrap}
+.time-slot-grid{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.time-slot-card{border:1px solid var(--border);border-radius:14px;padding:10px;background:var(--card)}
+.time-slot-card.hot{border-color:rgba(62,213,152,.5);background:rgba(62,213,152,.08)}
+.time-slot-card>span{display:block;color:var(--text-muted);font-size:12px;font-weight:800}
+.time-slot-card>strong{display:block;margin-top:3px;font-size:17px;font-variant-numeric:tabular-nums}
+.time-slot-card.hot>strong{color:#3ED598}
+.time-slot-card>small{display:block;margin-top:2px;color:var(--text-muted);font-size:11px;font-variant-numeric:tabular-nums}
+#analysisPaneCategories .category-stat-card{grid-template-columns:minmax(0,1fr) auto!important;gap:12px!important;min-height:62px}
+#analysisPaneCategories .category-stat-name{min-width:0}
+#analysisPaneCategories .category-stat-meta{display:block;margin-top:3px;color:var(--text-muted);font-size:11.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#analysisPaneCategories .category-stat-amount{text-align:right;white-space:nowrap}
+#analysisPaneCategories .category-stat-amount strong{display:block;font-size:15px!important;font-variant-numeric:tabular-nums}
+#analysisPaneCategories .category-stat-pct{display:block;margin-top:2px;color:#72C8FF;font-size:11px;font-weight:850}
+@media(max-width:380px){.day-count-heading{grid-template-columns:76px minmax(0,1fr) 44px!important;gap:5px!important}.day-date-label .ddl-main{font-size:15px!important}.day-filter-btn{font-size:12px!important}#analysisPaneWork .work-hero{grid-template-columns:minmax(0,1.05fr) minmax(122px,.95fr)}}
 </style>
 </head>
 <body data-tab="calendar">
@@ -3990,7 +4032,7 @@ button{-webkit-tap-highlight-color:transparent}
         <div class="day-count-heading">
           <div class="day-date-label" id="daySelectedLabel" aria-live="polite"></div>
           <div class="day-filter-group" id="dayTransactionFilters" role="group" aria-label="帳目類型篩選"></div>
-          <button type="button" class="mini-copy-btn header-btn btn-sm" id="copyDaySummaryBtn" onclick="copyDaySummary()">複製</button>
+          <button type="button" class="mini-copy-btn header-btn btn-sm" id="copyDaySummaryBtn" onclick="copyDaySummary()" aria-label="複製" title="複製">⧉</button>
         </div>
       </div>
       <div class="shift-card" id="shiftCard">
@@ -4181,14 +4223,15 @@ button{-webkit-tap-highlight-color:transparent}
           <div class="work-card analysis-work-panel" id="workCard">
             <div class="work-panel-head"><strong>效率概覽</strong><span id="workMonthLabel">--</span></div>
             <div class="work-hero">
-              <div>
-                <div class="work-hero-label">平均時薪</div>
+              <div class="work-hero-main">
+                <div class="work-hero-label">本期平均時薪</div>
                 <div class="work-hero-val" id="workMonthRate">--</div>
+                <div class="work-hero-sub" id="workHeroSub">總上線 0h 0m · 0 天</div>
               </div>
               <div class="work-hero-side">
-                <div><span>總上線</span><strong id="workMonthHours">0h 0m</strong></div>
-                <div><span>上線天數</span><strong id="workMonthDays">0 天</strong></div>
                 <div><span>日均上線</span><strong id="workDayAvg">--</strong></div>
+                <div><span>上線天數</span><strong id="workMonthDays">0 天</strong></div>
+                <div><span>總趟數</span><strong class="work-total-trips" id="workTotalTrips">0 趟</strong></div>
               </div>
             </div>
             <div id="workBestDayBox"></div>
@@ -4300,7 +4343,7 @@ button{-webkit-tap-highlight-color:transparent}
         </select>
       </label>
     </div>
-    <div class="app-version">運轉帳本 v18.7.1</div>
+    <div class="app-version">運轉帳本 v18.7.2</div>
     <div class="set-card">
       <div class="set-sync-info" id="settingsSyncInfo">同步狀態讀取中…</div>
       <div class="set-sync-actions"><button type="button" class="btn-primary-x" onclick="syncWithCloud(true)">立即完整同步</button></div>
@@ -6046,7 +6089,8 @@ button{-webkit-tap-highlight-color:transparent}
     const sameYear = d.getFullYear() === new Date().getFullYear();
     const sub = `${sameYear ? '' : d.getFullYear() + '/'}${mmdd} 週${week}`;
     el.classList.toggle('is-today', isToday);
-    el.innerHTML = `<span class="ddl-main">${isToday ? '<i class="ddl-dot"></i>' : ''}${mmdd}</span><span class="ddl-sub">${sameYear ? '' : d.getFullYear() + '年 '}星期${week}${isToday ? ' · 今天' : ''}</span>`;
+    el.setAttribute('aria-label', `${sameYear ? '' : d.getFullYear() + '年'}${d.getMonth() + 1}月${d.getDate()}日 星期${week}${isToday ? '，今天' : ''}`);
+    el.innerHTML = `${isToday ? '<i class="ddl-dot" aria-hidden="true"></i>' : ''}<span class="ddl-main">${mmdd}</span><span class="ddl-week">${week}</span>`;
   }
 
   function setDayTransactionFilter(filter) {
@@ -6637,17 +6681,16 @@ button{-webkit-tap-highlight-color:transparent}
     let cards = items.map((item, itemIndex) => {
       const pct = totalAmount && item.amount ? (item.amount / totalAmount * 100).toFixed(1) : '0.0';
       const active = selectedDrillCategoryId === item.catId;
+      const avgAmount = item.count ? Math.round(item.amount / item.count) : 0;
       return `<button type="button" class="category-stat-card${active?' active':''}" style="--cat-color:${safeCategoryColor(item.color)};--share:${pct}%" data-category-index="${itemIndex}" ${item.count ? '' : 'disabled'}>
-        <span class="category-stat-name"><i class="legend-dot"></i><span><strong>${safeHtml(item.icon)} ${safeHtml(item.name)}</strong><span class="category-stat-meta">${item.archived?'<small>已封存</small>':''}</span></span></span>
-        <span class="category-stat-metric"><small>${label1}</small><strong>${item.count.toLocaleString()}</strong></span>
-        <span class="category-stat-metric"><small>${label2}</small><strong class="${isIncome?'inc-color':'exp-color'}">$${item.amount.toLocaleString()}</strong></span>
-        <span class="category-stat-metric"><small>${isIncome?'回金':'佔比'}</small><strong class="${isIncome?'deduct-color':''}">${isIncome?`$${item.deduction.toLocaleString()}`:`${pct}%`}</strong>${isIncome?`<span class="category-return-rate${item.gross>0&&item.deduction/item.gross>0.10?' high':''}" title="回金 ÷ 該分類原始營收">回金率 ${formatReturnRate(item.deduction,item.gross)}</span>`:''}</span>
+        <span class="category-stat-name"><i class="legend-dot"></i><span><strong>${safeHtml(item.icon)} ${safeHtml(item.name)}</strong><span class="category-stat-meta">${item.count.toLocaleString()} ${isIncome?'趟':'筆'} · 均價 $${avgAmount.toLocaleString()}${item.archived?' · 已封存':''}</span></span></span>
+        <span class="category-stat-amount"><strong class="${isIncome?'inc-color':'exp-color'}">$${item.amount.toLocaleString()}</strong><span class="category-stat-pct">${pct}%</span></span>
       </button>`;
     }).join('');
     if (!cards) cards = `<div class="category-empty-state">${totalAmount ? '目前沒有符合條件的分類。' : (includeEmpty ? '尚未建立分類。' : `本期間尚無${isIncome?'收入':'營運支出'}紀錄。開啟「含空分類」可查看分類清單。`)}</div>`;
     const returnRows = !isIncome ? (()=>{
       const returns = [...returnBuckets.values()].sort((a,b)=>b.amount-a.amount);
-      return `<div class="ret-wrap" id="returnSummary"><div class="ret-title"><b>↩️ 回金合計</b><strong>$${returnTotal.toLocaleString()}</strong></div><div class="ret-sub">回金獨立統計，不列入營運支出。回金率 ${formatReturnRate(returnTotal, periodGrossRevenue)}（回金 ÷ 原始營收）。</div>${returns.length ? returns.map(r=>`<div class="ret-item"><div class="ret-row"><span>${safeHtml(r.icon)} ${safeHtml(r.name)} <small>${r.count}筆 · ${returnTotal ? Math.round(r.amount/returnTotal*100) : 0}%</small></span><strong>$${r.amount.toLocaleString()}</strong></div></div>`).join('') : '<div class="ret-sub">本期間無回金紀錄</div>'}</div>`;
+      return `<div class="ret-wrap" id="returnSummary"><div class="ret-title"><b>↩️ 回金合計</b><strong>$${returnTotal.toLocaleString()}</strong></div><div class="ret-sub">回金獨立統計，不列入營運支出。</div>${returns.length ? returns.map(r=>`<div class="ret-item"><div class="ret-row"><span>${safeHtml(r.icon)} ${safeHtml(r.name)} <small>${r.count}筆 · ${returnTotal ? Math.round(r.amount/returnTotal*100) : 0}%</small></span><strong>$${r.amount.toLocaleString()}</strong></div></div>`).join('') : '<div class="ret-sub">本期間無回金紀錄</div>'}</div>`;
     })() : '';
     breakdownEl.innerHTML = `<div class="breakdown-title">分類明細 <span id="categoryCountNote" class="category-count-note"></span></div><div class="category-stat-list">${cards}</div>${returnRows}`;
     breakdownEl.querySelectorAll('.category-stat-card').forEach(card => {
@@ -9033,13 +9076,17 @@ button{-webkit-tap-highlight-color:transparent}
     const workRateEl = document.getElementById('workMonthRate');
     workRateEl.classList.toggle('is-empty', rate <= 0);
     workRateEl.innerHTML = rate > 0
-      ? `$${rate.toLocaleString()}<small>/時</small>`
+      ? `$${rate.toLocaleString()}<small>/h</small>`
       : '--';
     const fr = document.getElementById('workFoldRate');
     if (fr) fr.textContent = rateStr;
-    document.getElementById('workMonthHours').textContent = formatDuration(totalMs);
+    const heroSub = document.getElementById('workHeroSub');
+    if (heroSub) heroSub.textContent = `總上線 ${formatDuration(totalMs)} · ${days} 天`;
     document.getElementById('workMonthDays').textContent = `${days} 天`;
     document.getElementById('workDayAvg').textContent = days > 0 ? formatDuration(totalMs / days) : '--';
+    const totalTrips = transactions.filter(t => t.type === 'income' && t.date && t.date.startsWith(prefix)).length;
+    const tripsEl = document.getElementById('workTotalTrips');
+    if (tripsEl) tripsEl.textContent = `${totalTrips.toLocaleString()} 趟`;
 
     // 渲染期間內單日最高時薪亮點
     const bestBox = document.getElementById('workBestDayBox');
@@ -9070,12 +9117,12 @@ button{-webkit-tap-highlight-color:transparent}
         let html = `
           <div class="weekday-eff-box">
             <div class="weekday-eff-title">
-              <span>📊 星期效率排行（判斷哪天最賺）</span>
+              <span>📊 星期效率</span>
               <span>平均時薪</span>
             </div>
             <div class="weekday-eff-list">
         `;
-        validWks.forEach(w => {
+        [...validWks].sort((a,b) => b.rate - a.rate || a.idx - b.idx).forEach(w => {
           const pct = w.rate > 0 ? Math.round((w.rate / maxWkRate) * 100) : 0;
           const isBest = w.rate === maxWkRate && w.rate > 0;
           const isWknd = w.idx >= 5;
@@ -9114,8 +9161,9 @@ button{-webkit-tap-highlight-color:transparent}
         slot.amount += Number(t.amount) || 0;
         timedCount += 1;
       });
+      const maxSlotCount = Math.max(0, ...slots.map(slot => slot.count));
       slotBox.innerHTML = `<div class="time-slot-box"><div class="time-slot-title"><span>🕘 時段分布</span><small>僅計有記錄時間的收入（${timedCount} 筆）</small></div>${
-        timedCount ? slots.map(slot => `<div class="time-slot-row"><strong>${slot.label}</strong><span>${slot.count} 趟 · 均 $${slot.count ? Math.round(slot.amount / slot.count).toLocaleString() : 0}</span><strong>$${slot.amount.toLocaleString()}</strong></div>`).join('')
+        timedCount ? `<div class="time-slot-grid">${slots.map(slot => `<div class="time-slot-card${slot.count > 0 && slot.count === maxSlotCount ? ' hot' : ''}"><span>${slot.label}</span><strong>${slot.count.toLocaleString()} 趟</strong><small>均價 $${slot.count ? Math.round(slot.amount / slot.count).toLocaleString() : 0} · $${slot.amount.toLocaleString()}</small></div>`).join('')}</div>`
           : '<div class="time-slot-empty">尚無帶時間的收入紀錄；v18.7 起新紀錄會自動記錄時間，之後就能看 22–02 等時段效率。</div>'
       }</div>`;
     }
