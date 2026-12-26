@@ -4028,6 +4028,24 @@ button{-webkit-tap-highlight-color:transparent}
 [data-theme="light"] .quick-target-seg button.on[data-target="tip"]{color:#D63384}
 #otherReturnBox,#tipBox{cursor:pointer}
 .sr-live{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+/* ===== v18.7.6 快速金額選取徹底優化：全寬大按鈕／自動切其他／收鍵盤 ===== */
+.quick-target-picker{display:block!important;width:100%;margin:0 0 7px}
+.quick-target-picker .qtp-label{display:none!important}
+.quick-target-seg{width:100%;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;background:transparent;border:0;border-radius:0;padding:0}
+.quick-target-seg button{width:100%;min-height:50px;height:50px;border:2px solid var(--border-strong,rgba(154,166,184,.26));border-radius:14px;background:var(--card-elevated);color:var(--text);font-size:16px;font-weight:900;letter-spacing:.02em;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.quick-target-seg button:active{transform:scale(.98)}
+.quick-target-seg button.on[data-target="amount"]{background:#2FBF8F!important;color:#05241A!important;border-color:#2FBF8F;box-shadow:0 4px 14px rgba(47,191,143,.35)}
+.quick-target-seg button.on[data-target="other"]{background:#F2C14E!important;color:#3A2A00!important;border-color:#F2C14E;box-shadow:0 4px 14px rgba(242,193,78,.35)}
+.quick-target-seg button.on[data-target="tip"]{background:#FF9ECB!important;color:#4A1030!important;border-color:#FF9ECB;box-shadow:0 4px 14px rgba(255,158,203,.35)}
+[data-theme="light"] .quick-target-seg button.on[data-target="amount"]{color:#05241A!important}
+[data-theme="light"] .quick-target-seg button.on[data-target="other"]{color:#3A2A00!important}
+[data-theme="light"] .quick-target-seg button.on[data-target="tip"]{color:#4A1030!important}
+#txBottomSheet .other-return-box.quick-target{border:2px solid var(--deduct)!important;box-shadow:0 0 0 3px rgba(242,193,78,.28)!important}
+#txBottomSheet .tip-box.quick-target{border:2px solid var(--tip)!important;box-shadow:0 0 0 3px rgba(255,158,203,.30)!important}
+#txBottomSheet .amount-input-box.quick-target{box-shadow:0 0 0 3px rgba(62,213,152,.28)!important}
+#otherReturnBox,#tipBox{min-height:56px!important;touch-action:manipulation}
+#otherReturnBox>span:first-child,#tipBox>span:first-child{font-size:13px!important;font-weight:850!important;padding:2px 0}
+
 
 
 
@@ -4391,7 +4409,7 @@ button{-webkit-tap-highlight-color:transparent}
         </select>
       </label>
     </div>
-    <div class="app-version">運轉帳本 v18.7.5</div>
+    <div class="app-version">運轉帳本 v18.7.6</div>
     <div class="set-card">
       <div class="set-sync-info" id="settingsSyncInfo">同步狀態讀取中…</div>
       <div class="set-sync-actions"><button type="button" class="btn-primary-x" onclick="syncWithCloud(true)">立即完整同步</button></div>
@@ -4492,11 +4510,11 @@ button{-webkit-tap-highlight-color:transparent}
             <option value="100">$100</option>
           </select>
         </div>
-        <div class="fixed-return-adjust other-return-box" id="otherReturnBox" style="display:none;" onclick="setQuickTarget('other')">
+        <div class="fixed-return-adjust other-return-box" id="otherReturnBox" style="display:none;" onclick="selectQuickTarget('other',event)">
           <span>其他回金</span>
           <span class="combo-wrap"><input type="text" id="inputOtherReturn" aria-label="其他回金金額（可手動填寫）" inputmode="numeric" pattern="[0-9]*" autocomplete="off" placeholder="0" onfocus="setQuickTarget('other')" onclick="setQuickTarget('other')" oninput="sanitizeComboInput(this)" /><label class="combo-drop" aria-label="其他回金下拉選單" onclick="setQuickTarget('other')">⌄<select id="otherReturnSelect" aria-label="其他回金下拉選單" onchange="applyComboSelect('inputOtherReturn',this)"></select></label></span>
         </div>
-        <div class="fixed-return-adjust tip-box" id="tipBox" onclick="setQuickTarget('tip')">
+        <div class="fixed-return-adjust tip-box" id="tipBox" onclick="selectQuickTarget('tip',event)">
           <span class="tip-label">小費</span>
           <span class="combo-wrap"><span class="combo-cur">$</span><input type="text" id="inputTipFee" aria-label="小費金額（可手動填寫）" inputmode="numeric" pattern="[0-9]*" autocomplete="off" value="0" placeholder="0" onfocus="setQuickTarget('tip')" onclick="setQuickTarget('tip')" oninput="sanitizeComboInput(this)" /><label class="combo-drop" aria-label="小費下拉選單" onclick="setQuickTarget('tip')">⌄<select id="tipFeeSelect" aria-label="小費下拉選單" onchange="applyComboSelect('inputTipFee',this)"></select></label></span>
         </div>
@@ -4525,7 +4543,7 @@ button{-webkit-tap-highlight-color:transparent}
     </div>
 
     <div class="tx-validation" id="txValidationMsg" role="alert" aria-live="polite" hidden></div>
-    <div class="quick-target-picker"><span class="qtp-label">快速金額填入</span><div class="quick-target-seg" role="group" aria-label="快速金額填入目標"><button type="button" data-target="amount" class="on" aria-pressed="true" onclick="setQuickTarget('amount')">總金額</button><button type="button" data-target="other" aria-pressed="false" disabled onclick="setQuickTarget('other')">其他回金</button><button type="button" data-target="tip" aria-pressed="false" onclick="setQuickTarget('tip')">小費</button></div></div><div class="sr-live" id="quickTargetHint" aria-live="polite">快速金額 → 總金額</div>
+    <div class="quick-target-picker"><div class="quick-target-seg" role="group" aria-label="快速金額填入目標"><button type="button" data-target="amount" class="on" aria-pressed="true" onclick="selectQuickTarget('amount',event)">總金額</button><button type="button" data-target="other" aria-pressed="false" onclick="selectQuickTarget('other',event)">其他回金</button><button type="button" data-target="tip" aria-pressed="false" onclick="selectQuickTarget('tip',event)">小費</button></div></div><div class="sr-live" id="quickTargetHint" aria-live="polite">快速金額 → 總金額</div>
     <div class="quick-wrap"><div class="quick-amount-bar" id="quickAmountBar" aria-label="快速金額；向左滑動可使用退回或清除">
       <div class="quick-amount-main" id="quickAmountButtons" role="group" aria-label="快速加入金額"></div>
       <div class="quick-amount-extras" role="group" aria-label="其他金額操作">
@@ -6880,7 +6898,30 @@ button{-webkit-tap-highlight-color:transparent}
   renderQuickAmountButtons();
 
   quickTarget = 'amount'; // 'amount' 總金額 | 'other' 其他回金 | 'tip' 小費
+  function selectQuickTarget(target, event) {
+    // 點輸入框本身＝手動輸入、點下拉＝下拉選單：只切目標，不收鍵盤
+    const t = event && event.target;
+    const manual = t && t.closest && t.closest('input, select, .combo-drop');
+    if (!manual) {
+      const ae = document.activeElement;
+      if (ae && (ae.tagName === 'INPUT' || ae.tagName === 'TEXTAREA')) ae.blur();
+      document.querySelectorAll('#txBottomSheet input:focus').forEach(el => el.blur());
+    }
+    setQuickTarget(target);
+    if (!manual) {
+      const bar = document.getElementById('quickAmountBar');
+      if (bar && typeof bar.scrollIntoView === 'function') {
+        try { bar.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); } catch (e) { try { bar.scrollIntoView(); } catch (e2) {} }
+      }
+    }
+  }
   function setQuickTarget(target) {
+    // 收入時點「其他回金」永遠有效：回金方式不是 opt3 就自動切換為「其他」
+    if (target === 'other' && currentTxType === 'income' && currentCalcMode !== 'opt3') {
+      quickTarget = 'other';
+      calcModeTouched = true;
+      setCalcMode('opt3');
+    }
     quickTarget = target === 'other' && currentTxType === 'income' && currentCalcMode === 'opt3' ? 'other' : (target === 'tip' && currentTxType === 'income' ? 'tip' : 'amount');
     const hint = document.getElementById('quickTargetHint');
     if (hint) hint.textContent = quickTarget === 'other' ? '快速金額 → 其他回金' : (quickTarget === 'tip' ? '快速金額 → 小費' : '快速金額 → 總金額');
@@ -6892,7 +6933,7 @@ button{-webkit-tap-highlight-color:transparent}
     if (amtBox) amtBox.classList.toggle('quick-target', quickTarget === 'amount');
     document.querySelectorAll('.quick-target-seg button').forEach(btn => {
       const t = btn.dataset.target;
-      const usable = t === 'amount' || (t === 'other' && currentTxType === 'income' && currentCalcMode === 'opt3') || (t === 'tip' && currentTxType === 'income');
+      const usable = t === 'amount' || ((t === 'other' || t === 'tip') && currentTxType === 'income');
       btn.disabled = !usable;
       btn.classList.toggle('on', quickTarget === t);
       btn.setAttribute('aria-pressed', String(quickTarget === t));
@@ -7245,6 +7286,7 @@ button{-webkit-tap-highlight-color:transparent}
   function setCalcModeByUser(mode) {
     calcModeTouched = true;
     setCalcMode(mode);
+    if (mode === 'opt3' && currentTxType === 'income') selectQuickTarget('other');
   }
 
   function setCalcMode(mode) {
