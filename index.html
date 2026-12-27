@@ -4053,6 +4053,42 @@ button{-webkit-tap-highlight-color:transparent}
 /* ===== v18.7.7 日期備註移至底部／移除快速填入選擇器／彈窗70%／明細去標題 ===== */
 #txBottomSheet .meta-inputs{margin-bottom:2px}
 #detailView{padding-top:2px}
+/* ===== v18.7.8 其他回金/小費整框點選／跨日顯示 ===== */
+#otherReturnBox,#tipBox{min-height:64px!important;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+#txBottomSheet .qt-box-head{display:flex!important;align-items:center;justify-content:space-between;gap:6px;font-size:12px!important}
+#txBottomSheet .qt-tag{display:none;font-size:10px;font-weight:850;padding:2px 7px;border-radius:999px;color:#111;white-space:nowrap}
+#otherReturnBox.quick-target .qt-tag{display:inline-block;background:#F2C14E}
+#tipBox.quick-target .qt-tag{display:inline-block;background:#FF9ECB}
+#otherReturnBox .combo-wrap input,#tipBox .combo-wrap input{font-size:22px!important;font-weight:850}
+#txBottomSheet .qt-manual{flex:none;width:36px;height:36px;border-radius:10px;border:1px solid var(--border);background:var(--card-elevated);color:var(--text-muted);font:inherit;font-size:15px;cursor:pointer;display:flex;align-items:center;justify-content:center}
+#txBottomSheet .business-date-hint{margin:5px 2px 2px;font-size:12px;font-weight:750;color:#F2C14E;line-height:1.45}
+[data-theme="light"] #txBottomSheet .business-date-hint{color:#B45309}
+
+/* ===== v18.7.9 營業日整包 ===== */
+.day-count-heading{grid-template-columns:92px minmax(0,1fr) 68px!important}
+.day-count-heading>.day-date-label{flex-direction:column!important;justify-content:center!important;gap:0!important;line-height:1.15}
+.day-count-heading>.day-date-label .ddl-row{display:flex;align-items:center;gap:3px}
+.day-count-heading>.day-date-label .ddl-biz{color:#B99AFF;font-size:10px;font-weight:850}
+.day-summary-btn{width:68px!important;min-width:68px!important;justify-self:stretch!important;margin:0!important;background:rgba(185,154,255,.16)!important;border:1px solid rgba(185,154,255,.45)!important;color:#B99AFF!important;border-radius:12px;font-weight:850;font-size:13px;white-space:nowrap}
+@media(max-width:380px){.day-count-heading{grid-template-columns:84px minmax(0,1fr) 62px!important}.day-summary-btn{width:62px!important;min-width:62px!important;font-size:12px}}
+.cross-midnight-sep{display:flex;align-items:center;gap:8px;margin:10px 2px 4px;color:#B99AFF;font-size:12px;font-weight:850}
+.cross-midnight-sep:before,.cross-midnight-sep:after{content:"";flex:1;height:1px;background:rgba(185,154,255,.35)}
+.tx-swipe.late .tx-item,.dt-swipe.late .dt-main{border-left:3px solid #B99AFF;background:rgba(185,154,255,.06)}
+.cal-cell{position:relative}
+.cal-moon{position:absolute;top:2px;right:4px;font-size:9px;line-height:1}
+.biz-chips{display:flex;gap:6px;margin-top:8px}
+.biz-chips button{flex:1;min-height:40px;border-radius:11px;background:var(--card-elevated,#151B26);border:1px solid var(--border);color:var(--text);font-size:13px;font-weight:800}
+.biz-chips button.on{background:rgba(185,154,255,.18);border-color:#B99AFF;color:#B99AFF}
+.business-date-hint{color:#B99AFF!important}
+.tx-date-warn{color:#F2C14E;font-size:12px;font-weight:700;margin-top:6px}
+.day-summary-grid{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:10px}
+.day-summary-grid div{background:var(--card-elevated,#151B26);border:1px solid var(--border);border-radius:13px;padding:9px}
+.day-summary-grid small{color:var(--muted,#9AA6B8);font-size:11px;font-weight:700}
+.day-summary-grid b{display:block;font-size:18px;margin-top:2px;font-variant-numeric:tabular-nums}
+.day-summary-sub{color:var(--muted,#9AA6B8);font-size:12px;margin-top:2px}
+.cutoff-axis{margin:20px 10px 26px;position:relative;height:6px;border-radius:99px;background:linear-gradient(90deg,#5B8CFF 0 55%,#B99AFF 55% 82%,#3ED598 82%)}
+.cutoff-axis .pt{position:absolute;top:-5px;width:16px;height:16px;border-radius:50%;background:var(--card,#0E1219);border:3px solid var(--text,#E8ECF3);transform:translateX(-50%)}
+.cutoff-axis .ptl{position:absolute;top:16px;transform:translateX(-50%);font-size:11px;color:var(--muted,#9AA6B8);font-weight:800;white-space:nowrap}
 </style>
 </head>
 <body data-tab="calendar">
@@ -4102,7 +4138,7 @@ button{-webkit-tap-highlight-color:transparent}
         <div class="day-count-heading">
           <div class="day-date-label" id="daySelectedLabel" aria-live="polite"></div>
           <div class="day-filter-group" id="dayTransactionFilters" role="group" aria-label="帳目類型篩選"></div>
-          <button type="button" class="mini-copy-btn header-btn btn-sm" id="copyDaySummaryBtn" onclick="copyDaySummary()" aria-label="複製" title="複製"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></svg></button>
+          <button type="button" class="day-summary-btn header-btn btn-sm" id="daySummaryBtn" onclick="openDaySummary()" aria-label="開啟營業日摘要">🌙 摘要</button>
         </div>
       </div>
       <div class="shift-card" id="shiftCard">
@@ -4228,7 +4264,7 @@ button{-webkit-tap-highlight-color:transparent}
         <section class="analysis-pane weekly-pane" id="analysisPaneWeekly" role="tabpanel" aria-labelledby="analysisTabWeekly">
           <div class="weekly-panel ops-unified-panel">
             <div class="ops-panel-head">
-              <div class="ops-panel-title"><strong>每日營運</strong><small>依週或月檢視</small></div>
+              <div class="ops-panel-title"><strong>每日營運（營業日）</strong><small>依週或月檢視；月底跨月凌晨算前月營業日</small></div>
               <div class="ops-range-switch" role="group" aria-label="營運趨勢週或月">
                 <button type="button" id="opsWeekModeBtn" class="on" aria-pressed="true" onclick="setOperationsRangeMode('week')">週</button>
                 <button type="button" id="opsMonthModeBtn" aria-pressed="false" onclick="setOperationsRangeMode('month')">月</button>
@@ -4258,7 +4294,7 @@ button{-webkit-tap-highlight-color:transparent}
               <div><div class="weekly-hero-label" id="opsRevenueLabel">本週接單</div><div class="weekly-total-amount" id="weeklyTotalAmount">0 趟</div></div>
               <div class="weekly-peak-note" id="weeklyPeakNote">本週單日最高：—</div>
             </div>
-            <div class="order-chart-head"><strong id="orderChartHeading">每日營運表現</strong><small>點選圖表可開啟帳務日期</small></div>
+            <div class="order-chart-head"><strong id="orderChartHeading">每日營運表現（營業日）</strong><small>點選圖表可開啟帳務日期</small></div>
             <div class="ops-chart-legend" aria-label="圖表顏色說明">
               <span><i class="ops-legend-revenue"></i>營收</span>
               <span><i class="ops-legend-return"></i>回金</span>
@@ -4307,7 +4343,7 @@ button{-webkit-tap-highlight-color:transparent}
             <div id="workBestDayBox"></div>
             <div id="weekdayEffContainer"></div>
             <div id="timeSlotStats"></div>
-            <div class="work-note" id="workNote">以有上線時段的實收與工時計算；星期排行用來比較各日效率。</div>
+            <div class="work-note" id="workNote">以營業日計算（星期以出車那天算）；月底跨月凌晨算前月營業日。</div>
           </div>
         </section>
         <section class="analysis-pane" id="analysisPaneCategories" role="tabpanel" aria-labelledby="analysisTabCategories" hidden>
@@ -4411,8 +4447,9 @@ button{-webkit-tap-highlight-color:transparent}
           <option value="6">06:00</option>
         </select>
       </label>
+      <div class="cutoff-axis" id="cutoffAxis" aria-hidden="true"></div>
     </div>
-    <div class="app-version">運轉帳本 v18.7.7</div>
+    <div class="app-version">運轉帳本 v18.7.9</div>
     <div class="set-card">
       <div class="set-sync-info" id="settingsSyncInfo">同步狀態讀取中…</div>
       <div class="set-sync-actions"><button type="button" class="btn-primary-x" onclick="syncWithCloud(true)">立即完整同步</button></div>
@@ -4508,12 +4545,12 @@ button{-webkit-tap-highlight-color:transparent}
           </select>
         </div>
         <div class="fixed-return-adjust other-return-box" id="otherReturnBox" style="display:none;" onclick="selectQuickTarget('other',event)">
-          <span>其他回金</span>
-          <span class="combo-wrap"><input type="text" id="inputOtherReturn" aria-label="其他回金金額（可手動填寫）" inputmode="numeric" pattern="[0-9]*" autocomplete="off" placeholder="0" onfocus="setQuickTarget('other')" onclick="setQuickTarget('other')" oninput="sanitizeComboInput(this)" /><label class="combo-drop" aria-label="其他回金下拉選單" onclick="setQuickTarget('other')">⌄<select id="otherReturnSelect" aria-label="其他回金下拉選單" onchange="applyComboSelect('inputOtherReturn',this)"></select></label></span>
+          <span class="qt-box-head"><span>其他回金</span><span class="qt-tag">快速金額填入中</span></span>
+          <span class="combo-wrap"><span class="combo-cur">$</span><input type="text" id="inputOtherReturn" aria-label="其他回金金額（點✎手動填寫）" inputmode="numeric" pattern="[0-9]*" autocomplete="off" placeholder="0" readonly onblur="this.readOnly=true" oninput="sanitizeComboInput(this)" /><button type="button" class="qt-manual" aria-label="手動輸入其他回金" title="手動輸入" onclick="manualQuickInput('inputOtherReturn','other',event)">✎</button><label class="combo-drop" aria-label="其他回金下拉選單" onclick="setQuickTarget('other')">⌄<select id="otherReturnSelect" aria-label="其他回金下拉選單" onchange="applyComboSelect('inputOtherReturn',this)"></select></label></span>
         </div>
         <div class="fixed-return-adjust tip-box" id="tipBox" onclick="selectQuickTarget('tip',event)">
-          <span class="tip-label">小費</span>
-          <span class="combo-wrap"><span class="combo-cur">$</span><input type="text" id="inputTipFee" aria-label="小費金額（可手動填寫）" inputmode="numeric" pattern="[0-9]*" autocomplete="off" value="0" placeholder="0" onfocus="setQuickTarget('tip')" onclick="setQuickTarget('tip')" oninput="sanitizeComboInput(this)" /><label class="combo-drop" aria-label="小費下拉選單" onclick="setQuickTarget('tip')">⌄<select id="tipFeeSelect" aria-label="小費下拉選單" onchange="applyComboSelect('inputTipFee',this)"></select></label></span>
+          <span class="qt-box-head"><span class="tip-label">小費</span><span class="qt-tag">快速金額填入中</span></span>
+          <span class="combo-wrap"><span class="combo-cur">$</span><input type="text" id="inputTipFee" aria-label="小費金額（點✎手動填寫）" inputmode="numeric" pattern="[0-9]*" autocomplete="off" value="0" placeholder="0" readonly onblur="this.readOnly=true" oninput="sanitizeComboInput(this)" /><button type="button" class="qt-manual" aria-label="手動輸入小費" title="手動輸入" onclick="manualQuickInput('inputTipFee','tip',event)">✎</button><label class="combo-drop" aria-label="小費下拉選單" onclick="setQuickTarget('tip')">⌄<select id="tipFeeSelect" aria-label="小費下拉選單" onchange="applyComboSelect('inputTipFee',this)"></select></label></span>
         </div>
       </div>
       <div class="other-return-chips" id="otherReturnChips" style="display:none;" role="group" aria-label="其他回金快選">
@@ -4529,7 +4566,7 @@ button{-webkit-tap-highlight-color:transparent}
       </div>
     </div>
 
-    <div class="amount-input-box" id="amountInputBox" onclick="setQuickTarget('amount')">
+    <div class="amount-input-box" id="amountInputBox" onclick="selectQuickTarget('amount',event)">
       <span>$</span>
       <input type="text" id="inputAmount" aria-label="總金額" inputmode="numeric" pattern="[0-9]*" enterkeyhint="done" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="總金額" oninput="if(/[^0-9]/.test(this.value))this.value=this.value.replace(/[^0-9]/g,'');updateCalcPreview()" onkeydown="handleAmountKeydown(event)" />
       <button type="button" class="amt-clear" onclick="clearAmount(this)" aria-label="清除金額">✕</button>
@@ -4552,17 +4589,31 @@ button{-webkit-tap-highlight-color:transparent}
     <div class="sheet-section-label" id="catSectionLabel">分類</div>
     <div class="cat-grid" id="categoryGrid"></div>
 
-    <div class="sheet-section-label">日期／備註</div>
+    <div class="sheet-section-label">營業日／備註</div>
     <div class="meta-inputs">
-      <input type="date" id="inputDate" aria-label="帳目日期" oninput="validateTxForm()" onchange="validateTxForm()" />
+      <input type="date" id="inputDate" aria-label="營業日" oninput="validateTxForm()" onchange="validateTxForm()" />
       <input type="text" id="inputNote" aria-label="備註" placeholder="備註 (如: 趟數、地點)" onkeydown="handleNoteKeydown(event)" />
     </div>
+    <div class="biz-chips" id="bizChips"></div>
+    <div class="business-date-hint" id="businessDateHint" aria-live="polite" hidden></div>
+    <div class="tx-date-warn" id="txDateWarn" aria-live="polite" hidden></div>
     <div class="tx-validation" id="txDateValidation" role="alert" aria-live="polite" hidden></div>
 
     <div class="sheet-footer-actions">
       <button type="button" class="cancel-sheet-btn" onclick="closeModal()">取消</button>
       <button type="button" class="submit-btn" id="submitTxBtn" onclick="saveTransaction()">儲存紀錄</button>
     </div>
+  </div>
+</div>
+
+<!-- 營業日摘要卡 -->
+<div class="modal-backdrop" id="daySummaryBackdrop" aria-hidden="true" inert onclick="if(event.target===this)closeDaySummary()">
+  <div class="bottom-sheet" role="dialog" aria-modal="true" aria-labelledby="daySummaryTitle">
+    <div class="sheet-grabber"></div>
+    <div class="sheet-header"><strong class="sheet-title" id="daySummaryTitle">🌙 營業日摘要</strong><button type="button" class="sheet-x" aria-label="關閉" onclick="closeDaySummary()">✕</button></div>
+    <div class="day-summary-sub" id="daySummarySub"></div>
+    <div class="day-summary-grid" id="daySummaryGrid"></div>
+    <div class="sheet-footer-actions"><button type="button" class="cancel-sheet-btn" onclick="closeDaySummary()">關閉</button><button type="button" class="submit-btn" id="summaryCopyBtn" onclick="copyDaySummary()">⧉ 複製摘要</button></div>
   </div>
 </div>
 
@@ -5294,7 +5345,8 @@ button{-webkit-tap-highlight-color:transparent}
     const hour = getBusinessCutoffHour();
     if (sel) sel.value = String(hour);
     const hint = document.getElementById('businessCutoffHint');
-    if (hint) hint.textContent = `目前 ${String(hour).padStart(2, '0')}:00 切日；只影響預設日期與工時歸屬，不改舊紀錄日期；夜間建議 04:00`;
+    if (hint) hint.textContent = `目前 ${String(hour).padStart(2, '0')}:00 切日；改切點不重算舊帳，只影響之後的預設日期與工時歸屬；夜間建議 04:00`;
+    renderCutoffAxis();
   }
   function setBusinessCutoff(value) {
     const hour = [0, 2, 4, 6].includes(Number(value)) ? Number(value) : 0;
@@ -5319,7 +5371,60 @@ button{-webkit-tap-highlight-color:transparent}
     const v = validTxTime(tx);
     if (!v) return '';
     const d = new Date(v);
-    return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+    const hm = `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+    return hm;
+  }
+
+  function actualDateStr(tx){ const v=validTxTime(tx); return v?formatDateYMD(new Date(v)):''; }
+  function isCrossMidnightTx(tx){ const a=actualDateStr(tx); return !!(a && tx && tx.date && a>tx.date); }
+  function hasCrossMidnight(dateStr,incomeOnly){ return transactions.some(t=>t.date===dateStr && (!incomeOnly||t.type==='income') && isCrossMidnightTx(t)); }
+  function formatActualDateTime(tx){ const v=validTxTime(tx); if(!v) return ''; const d=new Date(v); return `${d.getFullYear()}/${d.getMonth()+1}/${d.getDate()} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`; }
+  function crossSepHtml(tx){ const d=new Date(validTxTime(tx)); return `<div class="cross-midnight-sep">🌙 ${d.getMonth()+1}/${d.getDate()} 凌晨</div>`; }
+  function syncBizChips(){
+    const box=document.getElementById('bizChips'); if(!box) return;
+    const now=new Date(); const today=formatDateYMD(now);
+    const y=new Date(now.getFullYear(),now.getMonth(),now.getDate()-1); const yStr=formatDateYMD(y);
+    const cur=(document.getElementById('inputDate')||{}).value;
+    const md=d=>{const p=parseDateYMD(d);return `${p.getMonth()+1}/${p.getDate()}`;};
+    box.innerHTML=`<button type="button" class="${cur===yStr?'on':''}" onclick="setBizDate('${yStr}')">昨晚營業日 ${md(yStr)}</button><button type="button" class="${cur===today?'on':''}" onclick="setBizDate('${today}')">今天 ${md(today)}</button>`;
+  }
+  function setBizDate(d){ const el=document.getElementById('inputDate'); if(el){el.value=d;} validateTxForm(); }
+  function renderCutoffAxis(){
+    const el=document.getElementById('cutoffAxis'); if(!el) return;
+    const cut=getBusinessCutoffHour(); const cutLabel=String(cut).padStart(2,'0')+':00';
+    el.innerHTML=`<span class="pt" style="left:8%"></span><span class="ptl" style="left:8%">18:00 出車</span><span class="pt" style="left:55%"></span><span class="ptl" style="left:55%">00:00 跨午夜</span><span class="pt" style="left:82%"></span><span class="ptl" style="left:82%">${cutLabel} 切日</span>`;
+  }
+  function openDaySummary(){
+    const list=transactions.filter(t=>t.date===selectedDateStr);
+    let inc=0,exp=0,ded=0,tip=0,trips=0,cross=0;
+    list.forEach(t=>{ if(isCrossMidnightTx(t)) cross++; if(t.type==='income'){inc+=Number(t.amount)||0;ded+=getTxReturnTotal(t);tip+=getTxTipAmount(t);trips++;} else {exp+=Number(t.amount)||0; if(isFixedDeductExpense(t)||isOtherDeductExpense(t)) ded+=Number(t.amount)||0;} });
+    const net=inc-exp, avg=trips?Math.round(inc/trips):0, ms=getDayWorkMs(selectedDateStr);
+    const rate=(ms>=60000&&inc>0)?Math.round(inc/(ms/3600000)):0;
+    const segs=getDayShifts(selectedDateStr);
+    let period='未打卡';
+    if(segs.length){ const st=Math.min(...segs.map(x=>Number(x.start)||Infinity)); const en=Math.max(...segs.map(x=>x.end?Number(x.end):Date.now())); period=`${formatHM(st)} – ${formatHM(en)}`; }
+    const d=parseDateYMD(selectedDateStr); const wk='日一二三四五六'[d.getDay()];
+    document.getElementById('daySummaryTitle').textContent=`🌙 ${d.getMonth()+1}/${d.getDate()}（${wk}）營業日摘要`;
+    document.getElementById('daySummarySub').textContent=`${period} · 工時 ${formatDuration(ms)}${cross?` · 含跨午夜 ${cross} 筆`:''}`;
+    document.getElementById('daySummaryGrid').innerHTML=
+      `<div><small>淨利</small><b style="color:#3ED598">$${net.toLocaleString()}</b></div><div><small>時薪</small><b>${rate?`$${rate.toLocaleString()}/h`:'--'}</b></div>`+
+      `<div><small>趟數／均價</small><b><span style="color:#72C8FF">${trips} 趟</span> · <span style="color:#B99AFF">$${avg.toLocaleString()}</span></b></div><div><small>回金／小費</small><b><span style="color:#F2C14E">$${ded.toLocaleString()}</span> / <span style="color:#FF9ECB">$${tip.toLocaleString()}</span></b></div>`;
+    setModalOpen('daySummaryBackdrop',true);
+  }
+  function closeDaySummary(){ setModalOpen('daySummaryBackdrop',false); }
+  function updateBusinessDateHint(now) {
+    syncBizChips();
+    const el = document.getElementById('businessDateHint');
+    if (!el) return;
+    if (editingTxId) { const tx=transactions.find(t=>String(t.id)===String(editingTxId)); if (tx && isCrossMidnightTx(tx)) { el.textContent=`實際時間 ${formatActualDateTime(tx)}，歸屬營業日 ${tx.date}`; el.hidden=false; return; } }
+    const d = (now && typeof now.getTime === 'function' && !Number.isNaN(now.getTime())) ? now : new Date();
+    const business = getBusinessDateStr(d);
+    const actual = formatDateYMD(d);
+    if (business === actual) { el.hidden = true; el.textContent = ''; return; }
+    const bp = parseDateYMD(business);
+    const cut = String(getBusinessCutoffHour()).padStart(2, '0');
+    el.textContent = `現在 ${d.getMonth() + 1}/${d.getDate()} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}，歸屬營業日 ${bp.getMonth() + 1}/${bp.getDate()}（${cut}:00切日）`;
+    el.hidden = false;
   }
   function getTxGrossRevenue(tx) {
     if (!tx || tx.type !== 'income') return 0;
@@ -5855,7 +5960,7 @@ button{-webkit-tap-highlight-color:transparent}
       if (detailFilter === 'income' && t.type !== 'income') return false;
       if (detailFilter === 'expense' && (t.type !== 'expense' || dtIsReturn(t))) return false;
       if (detailFilter === 'return' && !(dtIsReturn(t) || getTxReturnTotal(t) > 0)) return false;
-      return !q || `${findCategoryInfo(t.type, t.category).name} ${extractCleanNote(t)} ${t.amount} ${t.date} ${formatTxTime(t)}`.toLowerCase().includes(q);
+      return !q || `${findCategoryInfo(t.type, t.category).name} ${extractCleanNote(t)} ${t.amount} ${t.date} ${actualDateStr(t)} ${actualDateStr(t).slice(5).replace('-','/')} ${formatTxTime(t)}`.toLowerCase().includes(q);
     });
   }
 
@@ -5865,7 +5970,7 @@ button{-webkit-tap-highlight-color:transparent}
     const id = safeHtml(String(t.id));
     const expanded = detailOpen.has(String(t.id));
     const detailRowsHtml = [
-      ['日期', t.date || '—'], ['類型', inc ? '收入' : (dtIsReturn(t) ? '回金支出' : '一般支出')],
+      ['營業日', t.date || '—'], ...(validTxTime(t) ? [['實際日期時間', formatActualDateTime(t)]] : []), ['類型', inc ? '收入' : (dtIsReturn(t) ? '回金支出' : '一般支出')],
       ['分類', `${cat.icon || ''} ${cat.name || '未分類'}`], ['帳目金額', `${inc ? '+' : '-'}$${Number(t.amount || 0).toLocaleString()}`],
       ...(inc && t.rawAmount != null ? [['原始總金額', `$${Number(t.rawAmount || 0).toLocaleString()}`]] : []),
       ...(inc && Number(t.deduction) > 0 ? [['自動回金', `$${Number(t.deduction).toLocaleString()}`]] : []),
@@ -5876,7 +5981,7 @@ button{-webkit-tap-highlight-color:transparent}
       ['備註', extractCleanNote(t) || '無'],
       ...(t.updatedAt ? [['最後更新', new Date(Number(t.updatedAt)).toLocaleString('zh-TW', { hour12: false })]] : [])
     ].map(([k,v]) => `<div class="dt-detail-cell"><small>${safeHtml(k)}</small><strong>${safeHtml(String(v))}</strong></div>`).join('');
-    return `<div class="dt-swipe ${expanded ? 'expanded' : ''}" data-txid="${id}"><div class="dt-main"><div class="dt-row" role="button" tabindex="0" aria-expanded="${expanded}" aria-label="${expanded ? '收合' : '展開'}${safeHtml(cat.name)}帳目詳細資訊">
+    return `<div class="dt-swipe ${expanded ? 'expanded' : ''}${isCrossMidnightTx(t) ? ' late' : ''}" data-txid="${id}"><div class="dt-main"><div class="dt-row" role="button" tabindex="0" aria-expanded="${expanded}" aria-label="${expanded ? '收合' : '展開'}${safeHtml(cat.name)}帳目詳細資訊">
       <span class="dt-ico" style="--cat:${safeCategoryColor(cat.color)}">${safeHtml(cat.icon)}</span>
       <span class="dt-name">${safeHtml(cat.name)}<small>${safeHtml(note)}</small></span>
       <span class="dt-amt ${inc ? 'inc-color' : 'exp-color'}">${inc ? '+' : '-'}$${Number(t.amount || 0).toLocaleString()}${inc && getTxReturnTotal(t) > 0 ? `<small>回金 -$${getTxReturnTotal(t).toLocaleString()}</small>` : ''}</span>
@@ -5890,7 +5995,8 @@ button{-webkit-tap-highlight-color:transparent}
     return [...days].map(([date, items]) => {
       const net = items.reduce((a, t) => a + (t.type === 'income' ? 1 : -1) * t.amount, 0);
       const wd = '日一二三四五六'[new Date(date + 'T00:00').getDay()];
-      return `<section class="dt-day"><h3><span>${Number(date.slice(5, 7))}/${Number(date.slice(8, 10))}（${wd}）</span><span>小計 ${dtMoney(net)}</span></h3><div class="dt-card">${items.map(dtRow).join('')}</div></section>`;
+      let sepDone=false; const rowsHtml=items.map(t=>{ let pre=''; if(!sepDone && isCrossMidnightTx(t)){ pre=crossSepHtml(t); sepDone=true; } return pre+dtRow(t); }).join('');
+      return `<section class="dt-day"><h3><span>${Number(date.slice(5, 7))}/${Number(date.slice(8, 10))}（${wd}）營業日</span><span>小計 ${dtMoney(net)}</span></h3><div class="dt-card">${rowsHtml}</div></section>`;
     }).join('');
   }
 
@@ -5924,8 +6030,8 @@ button{-webkit-tap-highlight-color:transparent}
 
   function exportDetailCsv() {
     const cell = v => { let x = String(v ?? ''); if (/^[=+\-@]/.test(x)) x = "'" + x; return `"${x.replace(/"/g, '""')}"`; };
-    const lines = [['日期', '時間', '類型', '分類', '金額', '回金', '備註']].concat(detailRows().map(t =>
-      [t.date, formatTxTime(t), t.type === 'income' ? '收入' : '支出', findCategoryInfo(t.type, t.category).name, t.amount, getTxReturnTotal(t), extractCleanNote(t)]));
+    const lines = [['營業日', '實際日期時間', '時間', '類型', '分類', '金額', '回金', '備註']].concat(detailRows().map(t =>
+      [t.date, formatActualDateTime(t), formatTxTime(t), t.type === 'income' ? '收入' : '支出', findCategoryInfo(t.type, t.category).name, t.amount, getTxReturnTotal(t), extractCleanNote(t)]));
     const a = document.createElement('a');
     a.href = URL.createObjectURL(new Blob(['\ufeff' + lines.map(l => l.map(cell).join(',')).join('\r\n')], { type: 'text/csv;charset=utf-8' }));
     a.download = detailRange ? `明細_${dtRangeInfo().from}_${dtRangeInfo().to}.csv` : `明細_${currentYear}${viewMode === 'month' ? '-' + String(currentMonth + 1).padStart(2, '0') : ''}.csv`;
@@ -6140,10 +6246,11 @@ button{-webkit-tap-highlight-color:transparent}
         badgeHtml = `<div class="cal-badge-inc" title="當日收入 ${incomeLabel}" aria-label="當日收入 ${incomeLabel}">${dayInc}</div>`;
       }
       const expDotHtml = dayExp > 0 ? '<span class="cal-exp-dot"></span>' : '';
+      const moonHtml = hasCrossMidnight(dStr, true) ? '<span class="cal-moon" aria-label="含跨午夜收入">🌙</span>' : '';
       cell.innerHTML = `
         <div class="cal-day-top">
           <div class="cal-day-num">${d.getDate()}</div>
-          ${expDotHtml}
+          ${expDotHtml}${moonHtml}
         </div>
         ${badgeHtml}
       `;
@@ -6162,7 +6269,8 @@ button{-webkit-tap-highlight-color:transparent}
     const sub = `${sameYear ? '' : d.getFullYear() + '/'}${mmdd} 週${week}`;
     el.classList.toggle('is-today', isToday);
     el.setAttribute('aria-label', `${sameYear ? '' : d.getFullYear() + '年'}${d.getMonth() + 1}月${d.getDate()}日 星期${week}${isToday ? '，今天' : ''}`);
-    el.innerHTML = `${isToday ? '<i class="ddl-dot" aria-hidden="true"></i>' : ''}<span class="ddl-main">${mmdd}</span><span class="ddl-week">${week}</span>`;
+    const nowD=new Date(); const showBiz=(isToday && nowD.getHours()<getBusinessCutoffHour()) || hasCrossMidnight(selectedDateStr,false);
+    el.innerHTML = `<span class="ddl-row">${isToday ? '<i class="ddl-dot" aria-hidden="true"></i>' : ''}<span class="ddl-main">${mmdd}</span><span class="ddl-week">${week}</span></span>${showBiz?'<small class="ddl-biz">營業日</small>':''}`;
   }
 
   function setDayTransactionFilter(filter) {
@@ -6227,7 +6335,9 @@ button{-webkit-tap-highlight-color:transparent}
       return;
     }
 
+    let crossSepDone=false;
     visibleList.forEach(t => {
+      if (!crossSepDone && isCrossMidnightTx(t)) { const sep=document.createElement('div'); sep.className='cross-midnight-sep'; sep.textContent=`🌙 ${new Date(validTxTime(t)).getMonth()+1}/${new Date(validTxTime(t)).getDate()} 凌晨`; listEl.appendChild(sep); crossSepDone=true; }
       const cat = findCategoryInfo(t.type, t.category);
       const isInc = t.type === 'income';
       const deductBadge = (isInc && getTxReturnTotal(t) > 0)
@@ -6235,7 +6345,7 @@ button{-webkit-tap-highlight-color:transparent}
         : '';
       const cleanSubtitle = formatTxSubtitle(t);
       const swipe = document.createElement('div');
-      swipe.className = 'tx-swipe';
+      swipe.className = 'tx-swipe' + (isCrossMidnightTx(t) ? ' late' : '');
       swipe.innerHTML = `
         <div class="tx-swipe-acts">
           <button type="button" class="sw-edit">修改</button>
@@ -6306,7 +6416,7 @@ button{-webkit-tap-highlight-color:transparent}
     const dayNet = dayInc - dayExp;
 
     const summaryText = [
-      `📅 運轉帳本明細 (${selectedDateStr})`,
+      `📅 運轉帳本明細 (${selectedDateStr.slice(5).replace('-','/')} 營業日)`,
       `單數：${dayOrderCount} 筆｜均價：$${dayAvgPrice.toLocaleString()}`,
       `實收：$${dayInc.toLocaleString()}｜回金：$${dayDeduct.toLocaleString()}｜小費：$${dayTip.toLocaleString()}`,
       `支出：$${dayExp.toLocaleString()}｜淨利：$${dayNet.toLocaleString()}`,
@@ -6314,7 +6424,7 @@ button{-webkit-tap-highlight-color:transparent}
       ...(itemLines.length > 0 ? itemLines : ['（當日無收支紀錄）'])
     ].join('\n');
 
-    const btn = document.getElementById('copyDaySummaryBtn');
+    const btn = document.getElementById('summaryCopyBtn');
     const markCopied = () => {
       if (!btn) return;
       const orig = btn.textContent;
@@ -6904,7 +7014,7 @@ button{-webkit-tap-highlight-color:transparent}
   function selectQuickTarget(target, event) {
     // 點輸入框本身＝手動輸入、點下拉＝下拉選單：只切目標，不收鍵盤
     const t = event && event.target;
-    const manual = t && t.closest && t.closest('input, select, .combo-drop');
+    const manual = t && t.closest && t.closest('select, .combo-drop, .qt-manual') || (t && t.id === 'inputAmount');
     if (!manual) {
       const ae = document.activeElement;
       if (ae && (ae.tagName === 'INPUT' || ae.tagName === 'TEXTAREA')) ae.blur();
@@ -6917,6 +7027,15 @@ button{-webkit-tap-highlight-color:transparent}
         try { bar.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); } catch (e) { try { bar.scrollIntoView(); } catch (e2) {} }
       }
     }
+  }
+  function manualQuickInput(inputId, target, event) {
+    if (event) event.stopPropagation();
+    setQuickTarget(target);
+    const el = document.getElementById(inputId);
+    if (!el) return;
+    el.readOnly = false;
+    el.focus();
+    try { el.select(); } catch (_) {}
   }
   function setQuickTarget(target) {
     // 收入時點「其他回金」永遠有效：回金方式不是 opt3 就自動切換為「其他」
@@ -7152,6 +7271,7 @@ button{-webkit-tap-highlight-color:transparent}
       ? selectedDateStr
       : businessToday;
     document.getElementById('inputDate').value = initDate;
+    updateBusinessDateHint();
 
     setTxType(initType);
     const defCatId = getDefaultCategoryId(initType);
@@ -7180,6 +7300,7 @@ button{-webkit-tap-highlight-color:transparent}
 
     document.getElementById('inputAmount').value = tx.rawAmount !== undefined ? tx.rawAmount : tx.amount;
     document.getElementById('inputDate').value = tx.date;
+    updateBusinessDateHint();
 
     const tipVal = getTxTipAmount(tx);
     document.getElementById('inputTipFee').value = String(tipVal);
@@ -7461,6 +7582,18 @@ button{-webkit-tap-highlight-color:transparent}
     if (dateMsg) { dateMsg.textContent = dateError; dateMsg.hidden = !dateError; }
     if (msg) { msg.textContent = errors.join('；'); msg.hidden = errors.length === 0; }
 
+    syncBizChips();
+    const warnEl=document.getElementById('txDateWarn');
+    if (warnEl) {
+      let warn='';
+      if (!dateError) {
+        let actual='';
+        if (editingTxId) { const tx=transactions.find(t=>String(t.id)===String(editingTxId)); actual=tx?actualDateStr(tx):''; }
+        else actual=formatDateYMD(new Date());
+        if (actual && Math.abs((parseDateYMD(date)-parseDateYMD(actual))/864e5)>1) warn=`提醒：營業日與實際日期 ${actual} 差超過一天，請確認不是補記按錯（仍可儲存）`;
+      }
+      warnEl.textContent=warn; warnEl.hidden=!warn;
+    }
     const valid = !dateError && errors.length === 0;
     ['submitTxBtn', 'txHeaderSaveBtn'].forEach(id => {
       const btn = document.getElementById(id);
@@ -8000,7 +8133,7 @@ button{-webkit-tap-highlight-color:transparent}
       const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json;charset=utf-8;' });
       downloadBlob(blob, `運轉帳本備份_${formatDateYMD(new Date())}.json`);
     } else {
-      const headers = ['日期', '時間', '類型', '分類', '原始金額', '實收/支出金額', '回金', '小費', '備註'];
+      const headers = ['營業日', '實際日期時間', '時間', '類型', '分類', '原始金額', '實收/支出金額', '回金', '小費', '備註'];
       const csvCell = value => {
         let text = String(value ?? '');
         if (/^[\s\u0000-\u001f]*[=+\-@]/.test(text)) text = `'${text}`;
@@ -8011,7 +8144,7 @@ button{-webkit-tap-highlight-color:transparent}
         const typeStr = t.type === 'income' ? '收入' : '支出';
         const rawAmt = t.rawAmount !== undefined ? t.rawAmount : t.amount;
         const tipAmt = getTxTipAmount(t);
-        return [t.date, formatTxTime(t), typeStr, cat.name, rawAmt, t.amount, getTxReturnTotal(t), tipAmt, t.note || ''].map(csvCell).join(',');
+        return [t.date, formatActualDateTime(t), formatTxTime(t), typeStr, cat.name, rawAmt, t.amount, getTxReturnTotal(t), tipAmt, t.note || ''].map(csvCell).join(',');
       });
       const csvContent = '\uFEFF' + [headers.map(csvCell).join(','), ...rows].join('\r\n');
       const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
@@ -9139,9 +9272,10 @@ button{-webkit-tap-highlight-color:transparent}
     } else {
       const activeSeg = segs.some(s => !s.end);
       const n = segs.length;
-      segsEl.textContent = activeSeg
-        ? `${n} 段進行中 · 管理 ›`
-        : `${n} 段 · 管理 ›`;
+      const nowD=new Date();
+      segsEl.textContent = (activeSeg && selectedDateStr===todayStr && nowD.getHours()<getBusinessCutoffHour())
+        ? `${parseDateYMD(todayStr).getMonth()+1}/${parseDateYMD(todayStr).getDate()} 營業日·已跨午夜 · 管理 ›`
+        : activeSeg ? `${n} 段進行中 · 管理 ›` : `${n} 段 · 管理 ›`;
     }
   }
 
@@ -9227,7 +9361,7 @@ button{-webkit-tap-highlight-color:transparent}
       if (bestDay) {
         bestBox.innerHTML = `
           <div class="work-best-banner">
-            <span class="work-best-title">🏆 最高時薪 · ${safeHtml(bestDay.dStr.slice(5).replace('-','/'))}（${wkNames[bestDay.monIdx]}）</span>
+            <span class="work-best-title">🏆 最高時薪（營業日）· ${safeHtml(bestDay.dStr.slice(5).replace('-','/'))}（${wkNames[bestDay.monIdx]}）</span>
             <span class="work-best-meta">實收 $${bestDay.inc.toLocaleString()} · ${formatDuration(bestDay.ms)}</span>
             <strong class="work-best-rate">$${bestDay.rate.toLocaleString()}<small>/h</small></strong>
           </div>
@@ -9250,7 +9384,7 @@ button{-webkit-tap-highlight-color:transparent}
         let html = `
           <div class="weekday-eff-box">
             <div class="weekday-eff-title">
-              <span>📊 星期效率</span>
+              <span>📊 星期效率（營業日）</span>
               <span>平均時薪</span>
             </div>
             <div class="weekday-eff-list">
