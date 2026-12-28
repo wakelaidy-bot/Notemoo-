@@ -4089,6 +4089,65 @@ button{-webkit-tap-highlight-color:transparent}
 .cutoff-axis{margin:20px 10px 26px;position:relative;height:6px;border-radius:99px;background:linear-gradient(90deg,#5B8CFF 0 55%,#B99AFF 55% 82%,#3ED598 82%)}
 .cutoff-axis .pt{position:absolute;top:-5px;width:16px;height:16px;border-radius:50%;background:var(--card,#0E1219);border:3px solid var(--text,#E8ECF3);transform:translateX(-50%)}
 .cutoff-axis .ptl{position:absolute;top:16px;transform:translateX(-50%);font-size:11px;color:var(--muted,#9AA6B8);font-weight:800;white-space:nowrap}
+
+/* ===== v18.7.10 日曆簡化：週條＋展開月曆 ===== */
+.cal-weeknav{display:flex;align-items:center;gap:6px;margin-bottom:8px}
+.cal-weeknav button{min-height:38px;border-radius:11px;border:1px solid var(--border);background:var(--card-elevated,#151B26);color:var(--text);font:inherit;font-size:13px;font-weight:800;padding:0 10px;cursor:pointer}
+.cal-weeknav .cal-week-label{flex:1;text-align:center;font-size:12.5px;font-weight:800;color:var(--text-muted);font-variant-numeric:tabular-nums;white-space:nowrap}
+.cal-weeknav #calExpandBtn{color:#72C8FF;border-color:rgba(114,200,255,.4)}
+.cal-week-strip{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;touch-action:pan-y}
+.cal-week-strip .cal-cell{height:66px;padding:5px 1px 4px}
+.cal-wd{font-size:10px;font-weight:700;color:var(--text-muted);line-height:1.2}
+.cal-cell.weekend .cal-wd{color:var(--weekend)}
+#calMonthWrap{margin-top:8px}
+#calMonthWrap[hidden]{display:none!important}
+/* 今天綠點、選中藍框（顏色不新增） */
+.cal-cell.today .cal-day-num{background:transparent!important;color:inherit;box-shadow:none!important}
+.cal-today-dot{position:absolute;left:50%;bottom:3px;transform:translateX(-50%);width:6px;height:6px;border-radius:50%;background:#3ED598}
+.cal-cell.selected{border-color:#5B8CFF!important;box-shadow:0 0 0 1.5px #5B8CFF!important;background:rgba(91,140,255,.14)!important}
+/* 金額熱度：賺多亮、少淡 */
+.cal-cell .cal-badge-inc{color:#3ED598;background:rgba(62,213,152,.10)}
+.cal-cell.income-lvl-1 .cal-badge-inc{opacity:.55}
+.cal-cell.income-lvl-2 .cal-badge-inc{opacity:.75}
+.cal-cell.income-lvl-3 .cal-badge-inc{opacity:.92;background:rgba(62,213,152,.18)}
+.cal-cell.income-lvl-4 .cal-badge-inc{opacity:1;background:rgba(62,213,152,.26)}
+.cal-cell.income-lvl-1,.cal-cell.income-lvl-2,.cal-cell.income-lvl-3,.cal-cell.income-lvl-4{background:transparent}
+.cal-cell.selected.income-lvl-1,.cal-cell.selected.income-lvl-2,.cal-cell.selected.income-lvl-3,.cal-cell.selected.income-lvl-4{background:rgba(91,140,255,.14)!important}
+.cal-badge-empty{height:16px}
+/* 有支出珊瑚小點（左上角，與小月亮右上角分開） */
+.cal-cell .cal-exp-dot{position:absolute;top:5px;left:5px;width:6px;height:6px;background:#FF8A65}
+/* 工具列黏頂 */
+.day-count-meta{position:sticky;top:56px;z-index:6;background:var(--bg);padding:6px 0!important}
+
+/* ===== v18.7.11 記一筆92%全顯示／日期備註不重疊 ===== */
+#txBottomSheet{max-height:92dvh!important;padding-top:4px}
+#txBottomSheet .tx-titlebar{min-height:30px}
+#txBottomSheet .sheet-header{margin-bottom:4px}
+#txBottomSheet .type-toggle{padding:3px}
+#txBottomSheet .type-toggle button{min-height:40px!important;height:40px;padding:0 8px}
+#txBottomSheet .calc-mode-box{padding:6px;margin-bottom:5px}
+#txBottomSheet .calc-btn{min-height:34px}
+#otherReturnBox,#tipBox{min-height:60px!important}
+#txBottomSheet .amount-input-box{position:relative;min-height:52px;margin-bottom:5px}
+#txBottomSheet .quick-wrap{margin-bottom:5px}
+#txBottomSheet .cat-grid{max-height:114px!important;margin-bottom:5px}
+#txBottomSheet .cat-grid .cat-chip{min-height:54px}
+#txBottomSheet .meta-inputs{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;gap:8px!important;width:100%;min-width:0;margin-bottom:4px}
+#txBottomSheet .meta-inputs>*{min-width:0!important;max-width:100%}
+#txBottomSheet .meta-inputs input{box-sizing:border-box!important;width:100%!important;min-width:0!important;max-width:100%!important;min-height:44px;height:44px;padding:0 9px}
+#txBottomSheet .meta-inputs input[type="date"]{-webkit-appearance:none;appearance:none;font-size:14px;text-align:left}
+#txBottomSheet .biz-chips{margin-top:4px}
+#txBottomSheet .biz-chips button{min-height:38px}
+#txBottomSheet .sheet-footer-actions{padding-top:5px}
+#amountInputBox .amt-qt-tag{display:none;position:absolute;top:-9px;left:14px;z-index:2;font-size:10px;font-weight:850;padding:2px 8px;border-radius:999px;color:#05241A;background:#3ED598;white-space:nowrap;pointer-events:none}
+#amountInputBox.quick-target .amt-qt-tag{display:inline-block}
+#txBottomSheet .amount-input-box.quick-target{border:2px solid #3ED598!important;box-shadow:0 0 0 3px rgba(62,213,152,.25)!important}
+/* ===== v18.7.12 總金額0防呆：開窗不紅、嘗試儲存才錯誤提示 ===== */
+#txBottomSheet .amount-input-box.invalid{border:2px solid #FF453A!important;box-shadow:0 0 0 3px rgba(255,69,58,.28)!important}
+#amountInputBox.invalid .amt-qt-tag{background:#FF453A;color:#fff}
+@keyframes txShake{0%,100%{transform:translateX(0)}20%{transform:translateX(-6px)}40%{transform:translateX(6px)}60%{transform:translateX(-4px)}80%{transform:translateX(4px)}}
+#txBottomSheet .amount-input-box.shake{animation:txShake .32s ease}
+@media (prefers-reduced-motion:reduce){#txBottomSheet .amount-input-box.shake{animation:none}}
 </style>
 </head>
 <body data-tab="calendar">
@@ -4120,17 +4179,20 @@ button{-webkit-tap-highlight-color:transparent}
   <!-- 首頁：月行事曆 + 當日收支明細 -->
   <div id="calendarView" class="tab-view">
     <div class="calendar-card">
-      <div class="cal-toolbar">
-        <div class="cal-legend">
-          <span class="cal-legend-item"><span class="cal-badge-inc legend-badge">12345</span>收入金額（色深）</span>
-          <span class="cal-legend-item"><span class="cal-exp-dot"></span>有支出</span>
-        </div>
+      <div class="cal-weeknav">
+        <button type="button" onclick="changeCalWeek(-1)" aria-label="上一週">‹ 上週</button>
+        <span class="cal-week-label" id="calWeekLabel"></span>
+        <button type="button" id="calExpandBtn" onclick="toggleCalExpand()" aria-expanded="false" aria-controls="calMonthWrap">展開月曆 ⌄</button>
+        <button type="button" onclick="changeCalWeek(1)" aria-label="下一週">下週 ›</button>
         <button type="button" class="header-btn btn-sm is-today" id="todayJumpBtn" onclick="jumpToToday()">今天</button>
       </div>
-      <div class="cal-weekdays">
-        <span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span><span>日</span>
+      <div class="cal-week-strip" id="calWeekStrip" aria-label="本週日期，左右滑換週"></div>
+      <div id="calMonthWrap" hidden>
+        <div class="cal-weekdays">
+          <span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span><span>日</span>
+        </div>
+        <div class="cal-grid" id="calendarGrid"></div>
       </div>
-      <div class="cal-grid" id="calendarGrid"></div>
     </div>
 
     <div class="day-summary-bar">
@@ -4449,7 +4511,7 @@ button{-webkit-tap-highlight-color:transparent}
       </label>
       <div class="cutoff-axis" id="cutoffAxis" aria-hidden="true"></div>
     </div>
-    <div class="app-version">運轉帳本 v18.7.9</div>
+    <div class="app-version">運轉帳本 v18.7.13</div>
     <div class="set-card">
       <div class="set-sync-info" id="settingsSyncInfo">同步狀態讀取中…</div>
       <div class="set-sync-actions"><button type="button" class="btn-primary-x" onclick="syncWithCloud(true)">立即完整同步</button></div>
@@ -4518,6 +4580,16 @@ button{-webkit-tap-highlight-color:transparent}
       </div>
     </div>
 
+    <div class="sheet-section-label">營業日／備註</div>
+    <div class="meta-inputs">
+      <input type="date" id="inputDate" aria-label="營業日" oninput="validateTxForm()" onchange="validateTxForm()" />
+      <input type="text" id="inputNote" aria-label="備註" placeholder="備註 (如: 趟數、地點)" onkeydown="handleNoteKeydown(event)" />
+    </div>
+    <div class="biz-chips" id="bizChips"></div>
+    <div class="business-date-hint" id="businessDateHint" aria-live="polite" hidden></div>
+    <div class="tx-date-warn" id="txDateWarn" aria-live="polite" hidden></div>
+    <div class="tx-validation" id="txDateValidation" role="alert" aria-live="polite" hidden></div>
+
     <div class="calc-mode-box" id="calcModeBox">
       <div class="sheet-section-label">回金方式</div>
       <div class="calc-options">
@@ -4566,7 +4638,8 @@ button{-webkit-tap-highlight-color:transparent}
       </div>
     </div>
 
-    <div class="amount-input-box" id="amountInputBox" onclick="selectQuickTarget('amount',event)">
+    <div class="amount-input-box quick-target" id="amountInputBox" onclick="selectQuickTarget('amount',event)">
+      <span class="qt-tag amt-qt-tag">快速金額填入中</span>
       <span>$</span>
       <input type="text" id="inputAmount" aria-label="總金額" inputmode="numeric" pattern="[0-9]*" enterkeyhint="done" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="總金額" oninput="if(/[^0-9]/.test(this.value))this.value=this.value.replace(/[^0-9]/g,'');updateCalcPreview()" onkeydown="handleAmountKeydown(event)" />
       <button type="button" class="amt-clear" onclick="clearAmount(this)" aria-label="清除金額">✕</button>
@@ -4588,16 +4661,6 @@ button{-webkit-tap-highlight-color:transparent}
 
     <div class="sheet-section-label" id="catSectionLabel">分類</div>
     <div class="cat-grid" id="categoryGrid"></div>
-
-    <div class="sheet-section-label">營業日／備註</div>
-    <div class="meta-inputs">
-      <input type="date" id="inputDate" aria-label="營業日" oninput="validateTxForm()" onchange="validateTxForm()" />
-      <input type="text" id="inputNote" aria-label="備註" placeholder="備註 (如: 趟數、地點)" onkeydown="handleNoteKeydown(event)" />
-    </div>
-    <div class="biz-chips" id="bizChips"></div>
-    <div class="business-date-hint" id="businessDateHint" aria-live="polite" hidden></div>
-    <div class="tx-date-warn" id="txDateWarn" aria-live="polite" hidden></div>
-    <div class="tx-validation" id="txDateValidation" role="alert" aria-live="polite" hidden></div>
 
     <div class="sheet-footer-actions">
       <button type="button" class="cancel-sheet-btn" onclick="closeModal()">取消</button>
@@ -5043,6 +5106,8 @@ button{-webkit-tap-highlight-color:transparent}
   let selectedDateStr = getBusinessDateStr(new Date());
   let currentYear = parseDateYMD(selectedDateStr).getFullYear();
   let currentMonth = parseDateYMD(selectedDateStr).getMonth();
+  let calExpanded = false;
+  let calWeekAnchor = parseDateYMD(selectedDateStr);
   let weekAnchorDate = parseDateYMD(selectedDateStr);
   let viewMode = 'month';
   let expenseViewMode = 'op';
@@ -5085,6 +5150,7 @@ button{-webkit-tap-highlight-color:transparent}
   let currentCalcMode = 'opt1';
   let calcModeTouched = false; // 本次記一筆已手動選過回金方式 → 之後換分類不再被分類預設覆蓋
   let editingTxId = null;
+  let txAmountErrorShown = false; // 總金額錯誤只在嘗試儲存/清除/明確輸入0後顯示，開窗不先紅框
   let manageCatType = 'income';
   let categoryStatusFilter = 'active';
   let editingCatIndex = null;
@@ -5292,15 +5358,20 @@ button{-webkit-tap-highlight-color:transparent}
   }
 
   function formatTxSubtitle(tx) {
+    // v18.7.10 副標縮短：時間 · 原850 回20（回金 0 不顯示）；備註與小費保留
     const cleanNote = extractCleanNote(tx);
-    let base = cleanNote;
-    if (!base && tx.type === 'income') {
+    const parts = [];
+    if (tx.type === 'income') {
+      const ret = getTxReturnTotal(tx);
       const tip = getTxTipAmount(tx);
-      const parts = [];
-      if (tx.rawAmount && tx.rawAmount !== tx.amount) parts.push(`原 $${Number(tx.rawAmount).toLocaleString()}`);
-      if (tip > 0) parts.push(`小費 +$${tip.toLocaleString()}`);
-      base = parts.join(' · ');
+      let raw = Number(tx.rawAmount) || 0;
+      if (!raw && ret > 0) raw = (Number(tx.amount) || 0) + ret - tip;
+      if (ret > 0 && raw > 0) parts.push(`原${raw.toLocaleString()}`);
+      if (ret > 0) parts.push(`回${ret.toLocaleString()}`);
+      if (tip > 0) parts.push(`小費${tip.toLocaleString()}`);
     }
+    if (cleanNote) parts.push(cleanNote);
+    const base = parts.join(' ');
     const time = formatTxTime(tx);
     if (time) return base ? `${time} · ${base}` : time;
     return base || tx.date || '';
@@ -5675,6 +5746,7 @@ button{-webkit-tap-highlight-color:transparent}
     const todayStr = getBusinessDateStr(new Date());
     const businessToday = parseDateYMD(todayStr);
     selectedDateStr = todayStr;
+    calWeekAnchor = businessToday;
     weekAnchorDate = businessToday;
     currentYear = businessToday.getFullYear();
     currentMonth = businessToday.getMonth();
@@ -5685,6 +5757,7 @@ button{-webkit-tap-highlight-color:transparent}
   function selectDate(dateStr) {
     dayTransactionFilter = 'all';
     selectedDateStr = dateStr;
+    calWeekAnchor = parseDateYMD(dateStr);
     weekAnchorDate = parseDateYMD(dateStr);
     const parts = dateStr.split('-');
     const y = parseInt(parts[0], 10);
@@ -6191,14 +6264,41 @@ button{-webkit-tap-highlight-color:transparent}
     }
   }
 
+  function calMondayOf(d) {
+    const x = new Date(d.getFullYear(), d.getMonth(), d.getDate());
+    x.setDate(x.getDate() - ((x.getDay() + 6) % 7));
+    return x;
+  }
+  function toggleCalExpand() {
+    calExpanded = !calExpanded;
+    const wrap = document.getElementById('calMonthWrap');
+    const btn = document.getElementById('calExpandBtn');
+    if (wrap) wrap.hidden = !calExpanded;
+    if (btn) { btn.textContent = calExpanded ? '收合月曆 ⌃' : '展開月曆 ⌄'; btn.setAttribute('aria-expanded', String(calExpanded)); }
+    if (calExpanded) renderCalendar();
+  }
+  function changeCalWeek(delta) {
+    calWeekAnchor = new Date(calWeekAnchor.getFullYear(), calWeekAnchor.getMonth(), calWeekAnchor.getDate() + delta * 7);
+    const mid = new Date(calWeekAnchor.getFullYear(), calWeekAnchor.getMonth(), calWeekAnchor.getDate() + 3);
+    if (viewMode === 'month' && (mid.getFullYear() !== currentYear || mid.getMonth() !== currentMonth)) {
+      currentYear = mid.getFullYear(); currentMonth = mid.getMonth(); updatePeriodLabel();
+    }
+    renderCalendar();
+  }
+  function bindCalSwipe(el) {
+    if (!el || el.dataset.swipeBound) return;
+    el.dataset.swipeBound = '1';
+    let sx = 0, sy = 0;
+    el.addEventListener('touchstart', e => { const t = e.changedTouches[0]; sx = t.clientX; sy = t.clientY; }, { passive: true });
+    el.addEventListener('touchend', e => {
+      const t = e.changedTouches[0]; const dx = t.clientX - sx, dy = t.clientY - sy;
+      if (Math.abs(dx) > 48 && Math.abs(dx) > Math.abs(dy) * 1.6) changeCalWeek(dx < 0 ? 1 : -1);
+    }, { passive: true });
+  }
   function renderCalendar() {
     const grid = document.getElementById('calendarGrid');
-    if (!grid) return;
-    grid.innerHTML = '';
-
-    const firstDay = new Date(currentYear, currentMonth, 1);
-    const startOffset = (firstDay.getDay() + 6) % 7;
-    const startDate = new Date(currentYear, currentMonth, 1 - startOffset);
+    const strip = document.getElementById('calWeekStrip');
+    if (!grid && !strip) return;
     const todayStr = getBusinessDateStr(new Date());
     const dailyIncMap = {};
     const dailyExpMap = {};
@@ -6207,55 +6307,74 @@ button{-webkit-tap-highlight-color:transparent}
       if (t.type === 'income') dailyIncMap[t.date] = (dailyIncMap[t.date] || 0) + (Number(t.amount) || 0);
       else dailyExpMap[t.date] = (dailyExpMap[t.date] || 0) + (Number(t.amount) || 0);
     });
+    // 熱度基準：本月最高收入（週條與月曆共用）
     const monthPrefix = `${currentYear}-${String(currentMonth + 1).padStart(2, '0')}`;
     const monthMaxIncome = Math.max(0, ...Object.entries(dailyIncMap)
       .filter(([date]) => date.startsWith(monthPrefix))
       .map(([, amount]) => amount));
-
-    const daysInMonth = new Date(currentYear, currentMonth + 1, 0).getDate();
-    const calCells = Math.ceil((startOffset + daysInMonth) / 7) * 7;
-    for (let i = 0; i < calCells; i++) {
-      const d = new Date(startDate.getFullYear(), startDate.getMonth(), startDate.getDate() + i);
+    const makeCell = (d, inMonth, weekdayLabel) => {
       const dStr = formatDateYMD(d);
-      const isCurrentMonth = d.getMonth() === currentMonth;
       const isToday = dStr === todayStr;
       const isSelected = dStr === selectedDateStr;
       const isWeekend = d.getDay() === 0 || d.getDay() === 6;
       const dayInc = dailyIncMap[dStr] || 0;
       const dayExp = dailyExpMap[dStr] || 0;
       let incomeLevel = 0;
-      if (isCurrentMonth && dayInc > 0 && monthMaxIncome > 0) {
+      if (dayInc > 0 && monthMaxIncome > 0) {
         const ratio = dayInc / monthMaxIncome;
         incomeLevel = ratio >= .75 ? 4 : ratio >= .5 ? 3 : ratio >= .25 ? 2 : 1;
-      }
-
+      } else if (dayInc > 0) incomeLevel = 2;
       const cell = document.createElement('div');
       cell.className = 'cal-cell'
-        + (isCurrentMonth ? '' : ' other-month')
+        + (inMonth ? '' : ' other-month')
         + (isToday ? ' today' : '')
         + (isSelected ? ' selected' : '')
         + (isWeekend ? ' weekend' : '')
         + (incomeLevel ? ` income-lvl-${incomeLevel}` : '');
+      cell.dataset.date = dStr;
       cell.onclick = () => selectDate(dStr);
       const incomeLabel = `$${dayInc.toLocaleString()}`;
-      if (incomeLevel) cell.title = `當日收入 ${incomeLabel} · 本月色階 ${incomeLevel}/4`;
-
-      let badgeHtml = '';
-      if (dayInc > 0 || dayExp > 0) {
-        // v18.6：日曆金額直接顯示純數字（完整 5 位數，不加 $ 與千分位）；只有支出時顯示 0。
-        badgeHtml = `<div class="cal-badge-inc" title="當日收入 ${incomeLabel}" aria-label="當日收入 ${incomeLabel}">${dayInc}</div>`;
-      }
-      const expDotHtml = dayExp > 0 ? '<span class="cal-exp-dot"></span>' : '';
+      if (incomeLevel) cell.title = `當日收入 ${incomeLabel} · 熱度 ${incomeLevel}/4`;
+      const badgeHtml = (dayInc > 0 || dayExp > 0)
+        ? `<div class="cal-badge-inc" title="當日收入 ${incomeLabel}" aria-label="當日收入 ${incomeLabel}">${dayInc}</div>`
+        : '<div class="cal-badge-empty" aria-hidden="true"></div>';
+      const expDotHtml = dayExp > 0 ? '<span class="cal-exp-dot" aria-label="有支出"></span>' : '';
       const moonHtml = hasCrossMidnight(dStr, true) ? '<span class="cal-moon" aria-label="含跨午夜收入">🌙</span>' : '';
-      cell.innerHTML = `
-        <div class="cal-day-top">
-          <div class="cal-day-num">${d.getDate()}</div>
-          ${expDotHtml}${moonHtml}
-        </div>
-        ${badgeHtml}
-      `;
-      grid.appendChild(cell);
+      const todayDot = isToday ? '<span class="cal-today-dot" aria-label="今天"></span>' : '';
+      cell.innerHTML = `${weekdayLabel ? `<div class="cal-wd">${weekdayLabel}</div>` : ''}
+        <div class="cal-day-top"><div class="cal-day-num">${d.getDate()}</div></div>
+        ${badgeHtml}${expDotHtml}${moonHtml}${todayDot}`;
+      return cell;
+    };
+    // 週條：calWeekAnchor 所在週（週一至週日）
+    if (strip) {
+      strip.innerHTML = '';
+      const mon = calMondayOf(calWeekAnchor);
+      const wd = ['一', '二', '三', '四', '五', '六', '日'];
+      for (let i = 0; i < 7; i++) {
+        const d = new Date(mon.getFullYear(), mon.getMonth(), mon.getDate() + i);
+        strip.appendChild(makeCell(d, d.getMonth() === currentMonth, wd[i]));
+      }
+      const sun = new Date(mon.getFullYear(), mon.getMonth(), mon.getDate() + 6);
+      const lab = document.getElementById('calWeekLabel');
+      if (lab) lab.textContent = `${mon.getMonth() + 1}/${mon.getDate()} – ${sun.getMonth() + 1}/${sun.getDate()}`;
+      bindCalSwipe(strip);
     }
+    // 整月（展開時才需要，但一律渲染保持同步）
+    if (grid) {
+      grid.innerHTML = '';
+      const firstDay = new Date(currentYear, currentMonth, 1);
+      const startOffset = (firstDay.getDay() + 6) % 7;
+      const startDate = new Date(currentYear, currentMonth, 1 - startOffset);
+      const daysInMonth = new Date(currentYear, currentMonth + 1, 0).getDate();
+      const calCells = Math.ceil((startOffset + daysInMonth) / 7) * 7;
+      for (let i = 0; i < calCells; i++) {
+        const d = new Date(startDate.getFullYear(), startDate.getMonth(), startDate.getDate() + i);
+        grid.appendChild(makeCell(d, d.getMonth() === currentMonth, ''));
+      }
+    }
+    const wrap = document.getElementById('calMonthWrap');
+    if (wrap) wrap.hidden = !calExpanded;
   }
 
   function updateDaySelectedLabel() {
@@ -6319,7 +6438,7 @@ button{-webkit-tap-highlight-color:transparent}
     if (dayList.length === 0) {
       const empty = document.createElement('div');
       empty.className = 'empty-state';
-      empty.innerHTML = '<span class="empty-icon">🧾</span><span class="empty-title">這一天尚無收支紀錄</span><span class="empty-sub">開始記錄第一筆吧</span><button class="btn-primary-x empty-cta" onclick="openModal()">＋ 記一筆</button>';
+      empty.innerHTML = '<span class="empty-icon">🌙</span><span class="empty-title">這天還沒有紀錄</span><span class="empty-sub">開始記錄第一筆吧</span><button class="btn-primary-x empty-cta" onclick="openModal()">＋ 記一筆</button>';
       listEl.appendChild(empty);
       return;
     }
@@ -6340,9 +6459,7 @@ button{-webkit-tap-highlight-color:transparent}
       if (!crossSepDone && isCrossMidnightTx(t)) { const sep=document.createElement('div'); sep.className='cross-midnight-sep'; sep.textContent=`🌙 ${new Date(validTxTime(t)).getMonth()+1}/${new Date(validTxTime(t)).getDate()} 凌晨`; listEl.appendChild(sep); crossSepDone=true; }
       const cat = findCategoryInfo(t.type, t.category);
       const isInc = t.type === 'income';
-      const deductBadge = (isInc && getTxReturnTotal(t) > 0)
-        ? `<span class="tx-deduct-sub">回金 -$${getTxReturnTotal(t).toLocaleString()}</span>`
-        : '';
+      const deductBadge = ''; // v18.7.10：副標已顯示回金，右側不再重複
       const cleanSubtitle = formatTxSubtitle(t);
       const swipe = document.createElement('div');
       swipe.className = 'tx-swipe' + (isCrossMidnightTx(t) ? ' late' : '');
@@ -7121,6 +7238,7 @@ button{-webkit-tap-highlight-color:transparent}
     const prevVal = quickAmountHistory.pop();
     const amtInput = document.getElementById('inputAmount');
     amtInput.value = prevVal;
+    if (!parseFloat(prevVal)) txAmountErrorShown = true;
     updateUndoQuickBtnState();
     updateCalcPreview();
   }
@@ -7154,6 +7272,7 @@ button{-webkit-tap-highlight-color:transparent}
       quickAmountHistory.push(amtInput.value);
     }
     amtInput.value = '';
+    txAmountErrorShown = true; // 清除後總金額為空，立即顯示錯誤提示
     updateUndoQuickBtnState();
     updateCalcPreview();
   }
@@ -7185,7 +7304,7 @@ button{-webkit-tap-highlight-color:transparent}
           open.style.bottom = 'auto';
           open.style.height = vv.height + 'px';
           const sh = open.querySelector('.bottom-sheet');
-          if (sh) sh.style.maxHeight = Math.min(vv.height - 6, window.innerHeight * (sh.id === 'txBottomSheet' ? 0.7 : 0.6)) + 'px';
+          if (sh) sh.style.maxHeight = Math.min(vv.height - 6, window.innerHeight * (sh.id === 'txBottomSheet' ? 0.92 : 0.6)) + 'px';
         }
       } catch (_) {}
     }
@@ -7254,6 +7373,7 @@ button{-webkit-tap-highlight-color:transparent}
 
   function openModal() {
     editingTxId = null;
+    txAmountErrorShown = false;
     quickAmountHistory = [];
     tipHistory = [];
     setQuickTarget('amount');
@@ -7289,6 +7409,7 @@ button{-webkit-tap-highlight-color:transparent}
     if (!tx) return;
 
     editingTxId = String(tx.id);
+    txAmountErrorShown = false;
     calcModeTouched = true;
     quickAmountHistory = [];
     tipHistory = [];
@@ -7528,7 +7649,7 @@ button{-webkit-tap-highlight-color:transparent}
     const dateMsg = document.getElementById('txDateValidation');
     const msg = document.getElementById('txValidationMsg');
     if (!amountEl || !dateEl) return true;
-    const raw = parseFloat(amountEl.value);
+    const raw = amountEl.value.trim() === '' ? 0 : parseFloat(amountEl.value);
     const errors = [];
     let firstInvalid = null;
     const mark = (box, input, bad) => {
@@ -7541,8 +7662,16 @@ button{-webkit-tap-highlight-color:transparent}
     };
 
     const amountBad = !Number.isSafeInteger(raw) || raw <= 0;
-    mark(amountBox, amountEl, amountBad);
-    if (amountBad) errors.push('請輸入大於 0 的總金額');
+    if (opts.showErrors) txAmountErrorShown = true;
+    if (amountEl.value.trim() !== '' && raw === 0) txAmountErrorShown = true; // 明確輸入 0 立即提示
+    const showAmountError = amountBad && txAmountErrorShown;
+    mark(amountBox, amountEl, showAmountError);
+    if (showAmountError) errors.push('總金額不能為 0，請輸入金額');
+    if (opts.showErrors && amountBad && amountBox) {
+      amountBox.classList.remove('shake'); void amountBox.offsetWidth; amountBox.classList.add('shake');
+      setTimeout(() => amountBox.classList.remove('shake'), 360);
+      if (navigator.vibrate) { try { navigator.vibrate(30); } catch (e) {} }
+    }
 
     let fixedBad = false, otherBad = false, returnError = '';
     if (!amountBad && currentTxType === 'income') {
@@ -7594,10 +7723,11 @@ button{-webkit-tap-highlight-color:transparent}
       }
       warnEl.textContent=warn; warnEl.hidden=!warn;
     }
-    const valid = !dateError && errors.length === 0;
+    const valid = !amountBad && !dateError && errors.length === 0;
+    // 儲存按鈕保持可按：按了才觸發紅框+錯誤訊息+聚焦，使用者看得到不能存的原因
     ['submitTxBtn', 'txHeaderSaveBtn'].forEach(id => {
       const btn = document.getElementById(id);
-      if (btn) btn.disabled = !valid;
+      if (btn) btn.disabled = false;
     });
     if (!valid && opts.focus && firstInvalid && typeof firstInvalid.focus === 'function') firstInvalid.focus();
     return valid;
@@ -7645,11 +7775,11 @@ button{-webkit-tap-highlight-color:transparent}
   }
 
   function saveTransaction() {
-    const rawAmount = parseFloat(document.getElementById('inputAmount').value);
+    const rawAmount = parseFloat(document.getElementById('inputAmount').value) || 0;
     const date = document.getElementById('inputDate').value;
     const userNote = document.getElementById('inputNote').value.trim();
 
-    if (!validateTxForm({ focus: true })) return;
+    if (!validateTxForm({ focus: true, showErrors: true })) return;
     if (!(categories[currentTxType] || []).some(c => String(c.id) === String(selectedCategory) && !c.archived)) {
       uiAlert('請先選擇有效分類。');
       return;
