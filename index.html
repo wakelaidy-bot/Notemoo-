@@ -4148,6 +4148,50 @@ button{-webkit-tap-highlight-color:transparent}
 @keyframes txShake{0%,100%{transform:translateX(0)}20%{transform:translateX(-6px)}40%{transform:translateX(6px)}60%{transform:translateX(-4px)}80%{transform:translateX(4px)}}
 #txBottomSheet .amount-input-box.shake{animation:txShake .32s ease}
 @media (prefers-reduced-motion:reduce){#txBottomSheet .amount-input-box.shake{animation:none}}
+/* ===== v18.7.14 記一筆標題列：標題／收入支出／關閉同一行，填入中標籤縮小靠右 ===== */
+#txBottomSheet .tx-titlebar{display:grid;grid-template-columns:76px minmax(0,1fr) 40px;align-items:center;gap:8px;margin-bottom:6px;min-height:44px}
+#txBottomSheet #txSheetTitle{font-size:17px;font-weight:850;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#txBottomSheet .tx-titlebar .type-toggle{display:grid;grid-template-columns:1fr 1fr;width:100%;max-width:230px;justify-self:center;margin:0;padding:3px;border-radius:12px}
+#txBottomSheet .tx-titlebar .type-toggle button{min-height:40px!important;height:40px;padding:0 8px;font-size:15px}
+#txBottomSheet .tx-titlebar .sheet-x{width:40px;height:40px;justify-self:end}
+#txBottomSheet .tx-titlebar .sheet-head-actions{display:none!important}
+#txBottomSheet #amountInputBox .amt-qt-tag{left:auto;right:104px;top:-8px;font-size:9px;padding:1px 6px}
+#txBottomSheet .qt-tag{font-size:9px;padding:1px 6px}
+@media (max-width:380px){
+  #txBottomSheet .tx-titlebar{grid-template-columns:64px minmax(0,1fr) 38px;gap:6px}
+  #txBottomSheet #txSheetTitle{font-size:15px}
+  #txBottomSheet .tx-titlebar .sheet-x{width:38px;height:38px}
+}
+
+/* ===== v18.7.15 上線狀態＋當日KPI合併卡：預設收合、圖示開關 ===== */
+.shift-kpi-card{background:linear-gradient(180deg,rgba(255,255,255,.02),transparent),var(--card);border:1px solid var(--border);border-radius:20px;box-shadow:var(--card-shadow);padding:10px}
+[data-theme="light"] .shift-kpi-card{background:var(--card)}
+.shift-kpi-card .shift-card{background:transparent;border:0;box-shadow:none;border-radius:0;padding:1px 2px}
+.shift-kpi-card .shift-card.online{border-color:transparent}
+.shift-kpi-card .shift-row{gap:6px}
+.shift-kpi-card .shift-status{flex:1 1 auto;min-width:0}
+.shift-kpi-card .shift-status-txt{min-width:0}
+.shift-kpi-card .shift-status-txt small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.shift-kpi-card .shift-metrics-pair{flex:0 1 118px;min-width:104px}
+.shift-kpi-card .shift-card .shift-btn{flex:0 0 auto;min-width:82px;min-height:48px}
+.shift-kpi-toggle{flex:0 0 40px;width:40px;height:48px;min-width:40px;min-height:40px;border:1px solid var(--border);border-radius:13px;background:var(--card-elevated);color:var(--text-muted);font-size:19px;font-weight:850;line-height:1;cursor:pointer;padding:0}
+.shift-kpi-toggle:active{transform:scale(.96)}
+.shift-kpi-toggle:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.shift-kpi-card .day-kpi-grid{margin-top:10px}
+.shift-kpi-card .day-kpi-grid[hidden]{display:none!important}
+@media (max-width:380px){
+  .shift-kpi-card{padding:8px}
+  .shift-kpi-card .shift-metrics-pair{min-width:96px;padding:2px 8px}
+  .shift-kpi-card .shift-card .shift-btn{min-width:76px;padding:0 10px}
+}
+@media (max-width:360px){
+  .shift-kpi-card .shift-row{grid-template-columns:minmax(0,1fr) auto auto 40px}
+  .shift-kpi-card .shift-status{grid-column:1 / -1}
+  .shift-kpi-card .shift-metrics-pair{grid-column:1 / span 2;min-width:0}
+  .shift-kpi-card .shift-card .shift-btn{grid-column:3}
+  .shift-kpi-toggle{grid-column:4;justify-self:end}
+}
+
 </style>
 </head>
 <body data-tab="calendar">
@@ -4203,6 +4247,7 @@ button{-webkit-tap-highlight-color:transparent}
           <button type="button" class="day-summary-btn header-btn btn-sm" id="daySummaryBtn" onclick="openDaySummary()" aria-label="開啟營業日摘要">🌙 摘要</button>
         </div>
       </div>
+      <div class="shift-kpi-card" id="shiftKpiCard">
       <div class="shift-card" id="shiftCard">
         <div class="shift-row">
           <div class="shift-status" onclick="openShiftModal()">
@@ -4218,9 +4263,10 @@ button{-webkit-tap-highlight-color:transparent}
             <div class="shift-pair-row"><span>時薪</span><strong class="shift-rate" id="shiftRate">--</strong></div>
           </div>
           <button type="button" class="shift-btn" id="shiftBtn" onclick="toggleShift()">上線</button>
+          <button type="button" class="shift-kpi-toggle" id="shiftKpiToggle" onclick="toggleShiftKpi()" aria-expanded="false" aria-controls="dayKpiGrid" aria-label="展開收入回金資訊"><span aria-hidden="true">⌄</span></button>
         </div>
       </div>
-      <div class="day-kpi-grid">
+      <div class="day-kpi-grid" id="dayKpiGrid" hidden>
         <div class="day-kpi-item kpi-income">
           <span class="day-kpi-label">收入</span>
           <strong class="day-kpi-val day-inc-color" id="dayTotalIncome">$0</strong>
@@ -4240,6 +4286,7 @@ button{-webkit-tap-highlight-color:transparent}
             <strong class="kpi-pair-value tip-color" id="dayTotalTip">$0</strong>
           </div>
         </div>
+      </div>
       </div>
     </div>
 
@@ -4511,7 +4558,7 @@ button{-webkit-tap-highlight-color:transparent}
       </label>
       <div class="cutoff-axis" id="cutoffAxis" aria-hidden="true"></div>
     </div>
-    <div class="app-version">運轉帳本 v18.7.13</div>
+    <div class="app-version">運轉帳本 v18.7.15</div>
     <div class="set-card">
       <div class="set-sync-info" id="settingsSyncInfo">同步狀態讀取中…</div>
       <div class="set-sync-actions"><button type="button" class="btn-primary-x" onclick="syncWithCloud(true)">立即完整同步</button></div>
@@ -4568,13 +4615,14 @@ button{-webkit-tap-highlight-color:transparent}
 <div class="modal-backdrop" id="modalBackdrop" aria-hidden="true" inert onclick="closeModalOnBg(event)">
   <div class="bottom-sheet" id="txBottomSheet" role="dialog" aria-modal="true" aria-label="新增或編輯帳目">
     <div class="sheet-grabber"></div>
-    <div class="tx-titlebar"><strong id="txSheetTitle">記一筆</strong><button type="button" class="sheet-x" aria-label="關閉" onclick="closeModal()">✕</button></div>
-    <div class="sheet-header">
+    <div class="tx-titlebar">
+      <strong id="txSheetTitle">記一筆</strong>
       <div class="type-toggle">
         <button id="btnTypeInc" class="active-inc" onclick="setTxType('income')">收入</button>
         <button id="btnTypeExp" onclick="setTxType('expense')">支出</button>
       </div>
-      <div class="sheet-head-actions">
+      <button type="button" class="sheet-x" aria-label="關閉" onclick="closeModal()">✕</button>
+      <div class="sheet-head-actions" hidden>
         <button type="button" class="btn-text muted" onclick="closeModal()">取消</button>
         <button type="button" class="btn-text strong" id="txHeaderSaveBtn" onclick="saveTransaction()">儲存</button>
       </div>
@@ -5557,8 +5605,32 @@ button{-webkit-tap-highlight-color:transparent}
     }
   }
 
+  const SHIFT_KPI_EXPANDED_KEY = 'driver_shift_kpi_expanded_v1';
+  function applyShiftKpiExpanded(expanded) {
+    const grid = document.getElementById('dayKpiGrid');
+    const btn = document.getElementById('shiftKpiToggle');
+    if (!grid || !btn) return;
+    grid.hidden = !expanded;
+    btn.setAttribute('aria-expanded', expanded ? 'true' : 'false');
+    btn.setAttribute('aria-label', expanded ? '收合收入回金資訊' : '展開收入回金資訊');
+    const icon = btn.querySelector('span');
+    if (icon) icon.textContent = expanded ? '⌃' : '⌄';
+  }
+  function initShiftKpi() {
+    // 未操作過預設收合；只有存過 '1' 才展開
+    applyShiftKpiExpanded(safeGetRaw(SHIFT_KPI_EXPANDED_KEY, '0') === '1');
+  }
+  function toggleShiftKpi() {
+    const grid = document.getElementById('dayKpiGrid');
+    if (!grid) return;
+    const expanded = grid.hidden;
+    applyShiftKpiExpanded(expanded);
+    safeSetStorage(SHIFT_KPI_EXPANDED_KEY, expanded ? '1' : '0');
+  }
+
   function init() {
     initTheme();
+    initShiftKpi();
     try {
       ensureDefaultCategories();
       initTipSelect();
