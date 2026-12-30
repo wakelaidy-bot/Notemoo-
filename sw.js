@@ -1,6 +1,6 @@
 // 運轉帳本離線快取；API 請求不經過 Service Worker。
-// v18.7.9：時間與防呆、營業日切點、回金率。
-const CACHE = 'driver-ledger-cache-v18-7-9';
+// v18.8.0：夜間設計統一。
+const CACHE = 'driver-ledger-cache-v18-8-0';
 const CACHE_PREFIX = 'driver-ledger-cache-';
 const LEGACY_CACHE = 'ledger-v1';
 
