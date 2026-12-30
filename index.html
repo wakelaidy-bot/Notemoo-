@@ -4332,9 +4332,25 @@ button:active{transform:scale(.98)}
 #targetPlan .target-plan-gap b{color:var(--accent)}
 .target-rest-slider-row{display:grid;grid-template-columns:44px 1fr 44px;gap:10px;align-items:center}
 .target-rest-step{width:44px;height:44px;border-radius:50%;border:1px solid var(--border);background:var(--card-elevated);color:var(--text);font-size:22px;font-weight:800}
+/* v18.8.1 上線卡：狀態與按鈕同列，三欄儀表整寬不擠 */
+.shift-row{grid-template-columns:minmax(0,1fr) auto 40px!important;row-gap:10px}
+.shift-status{grid-column:1!important;grid-row:1;min-height:40px}
+.shift-btn{grid-column:2;grid-row:1;min-height:44px;padding:0 20px}
+.shift-kpi-toggle{grid-column:3;grid-row:1;min-height:44px}
+.shift-metrics-trio{grid-column:1/-1!important;grid-row:2;grid-template-columns:42% 29% 29%;padding:12px 6px;border-radius:16px}
+.shift-metric{padding:0 12px;gap:4px}
+.shift-metric-label{font-size:11.5px}
+.shift-metric strong{font-size:20px;font-variant-numeric:tabular-nums;letter-spacing:-.2px}
+.shift-take strong{font-size:28px}
+.shift-take strong small{font-size:16px}
+/* v18.8.1 記一筆 ✎⌄ 縮小美化 */
+#txBottomSheet .combo-wrap{gap:5px}
+#txBottomSheet .combo-wrap input{width:54px;font-size:18px}
+#txBottomSheet .qt-manual,#txBottomSheet .combo-drop{width:34px;min-width:34px;height:34px;border-radius:10px;font-size:14px;color:var(--text-muted);background:color-mix(in srgb,var(--card-elevated) 72%,transparent)}
+#txBottomSheet .amt-manual{width:36px;min-width:36px;height:36px}
 @media (max-width:380px){
  .header-actions .vmp-btn{min-width:30px;padding:0 6px}
- .shift-take strong{font-size:23px}.shift-metric{padding:0 7px}.shift-metric strong{font-size:16px}
+ .shift-take strong{font-size:24px}.shift-metric{padding:0 9px}.shift-metric strong{font-size:17px}
  .day-kpi-val{font-size:15px}
  #txBottomSheet .combo-wrap input{width:40px}
  #txBottomSheet .qt-manual,#txBottomSheet .combo-drop{width:38px;min-width:38px}
@@ -4687,7 +4703,7 @@ button:active{transform:scale(.98)}
       </label>
       <div class="cutoff-axis" id="cutoffAxis" aria-hidden="true"></div>
     </div>
-    <div class="app-version">運轉帳本 v18.8.0</div>
+    <div class="app-version">運轉帳本 v18.8.1</div>
     <div class="set-card">
       <div class="set-sync-info" id="settingsSyncInfo">同步狀態讀取中…</div>
       <div class="set-sync-actions"><button type="button" class="btn-primary-x" onclick="syncWithCloud(true)">立即完整同步</button></div>
