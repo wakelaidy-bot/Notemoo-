@@ -4978,7 +4978,7 @@ body{background:radial-gradient(340px 240px at 88% -60px,rgba(242,193,78,.075),t
       </label>
       <div class="cutoff-axis" id="cutoffAxis" aria-hidden="true"></div>
     </div>
-    <div class="app-version">運轉帳本 v18.11.3</div>
+    <div class="app-version">運轉帳本 v18.11.4</div>
     <div class="set-card">
       <div class="set-sync-info" id="settingsSyncInfo">同步狀態讀取中…</div>
       <div class="set-sync-actions"><button type="button" class="btn-primary-x" onclick="syncWithCloud(true)">立即完整同步</button></div>
@@ -6008,12 +6008,13 @@ body{background:radial-gradient(340px 240px at 88% -60px,rgba(242,193,78,.075),t
   }
   function planStatus(plan, now) {
     if (!plan || plan.deleted) return 'deleted';
-    if (!plan.enabled) return 'disabled';
     const start = parsePlanDateTime(plan.start), end = parsePlanDateTime(plan.end);
-    if (!start && !end) return 'unscheduled';
     const t = (now || new Date()).getTime();
-    if (start && t < start.getTime()) return 'soon';
+    // v18.11.4：期間已結束優先於啟用狀態，不論啟用/停用都歸已結束（下區收合）
     if (end && t > end.getTime()) return 'ended';
+    if (!plan.enabled) return 'disabled';
+    if (!start && !end) return 'unscheduled';
+    if (start && t < start.getTime()) return 'soon';
     return 'active';
   }
   const PLAN_STATUS_ORDER = { active: 0, soon: 1, unscheduled: 2, ended: 3, disabled: 4, deleted: 5 };
@@ -6219,7 +6220,7 @@ body{background:radial-gradient(340px 240px at 88% -60px,rgba(242,193,78,.075),t
         .map(c => `${c.icon || ''}${c.name}`).join('、') || '（分類已不存在）';
       const remain = fmtPlanRemain(p);
       return `<div class="fest-plan-card st-${st}">
-        <div class="fest-plan-top"><span class="fest-plan-icon">${safeHtml(p.icon)}</span><span class="fest-plan-name">${safeHtml(p.name)}</span><span class="fest-plan-status">${PLAN_STATUS_LABEL[st]}</span></div>
+        <div class="fest-plan-top"><span class="fest-plan-icon">${safeHtml(p.icon)}</span><span class="fest-plan-name">${safeHtml(p.name)}</span><span class="fest-plan-status">${st === 'ended' && !p.enabled ? '已結束 · 已停用' : PLAN_STATUS_LABEL[st]}</span></div>
         <div class="fest-plan-meta">${safeHtml(fmtPlanPeriod(p))}${remain ? ` · ${remain}` : ''}<br>預設加成 <b style="color:var(--cross)">$${p.amount.toLocaleString()}</b> · 套用：${safeHtml(cats)}</div>
         <div class="fest-plan-actions">
           <button type="button" onclick="openFestPlanEdit('${p.id}')">${st === 'ended' ? '✎ 編輯／沿用' : '✎ 編輯'}</button>
@@ -6227,7 +6228,7 @@ body{background:radial-gradient(340px 240px at 88% -60px,rgba(242,193,78,.075),t
           <label>啟用<input type="checkbox" ${p.enabled ? 'checked' : ''} onchange="toggleFestPlan('${p.id}', this.checked)" aria-label="啟用${safeHtml(p.name)}方案"></label>
         </div></div>`;
     };
-    // v18.11.3：上區進行中/即將開始/未排程/已停用展開，下區已結束收合
+    // v18.11.4：上區進行中/即將開始/未排程/未結束已停用展開，下區已結束收合（不論啟用/停用）
     const upper = plans.filter(p => planStatus(p) !== 'ended');
     const ended = plans.filter(p => planStatus(p) === 'ended');
     const counts = { active: 0, soon: 0, unscheduled: 0 };
