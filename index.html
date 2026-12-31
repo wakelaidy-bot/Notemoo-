@@ -4982,7 +4982,7 @@ body{background:radial-gradient(340px 240px at 88% -60px,rgba(242,193,78,.075),t
         <span class="set-chev">›</span>
       </button>
     </div>
-    <div class="app-version">運轉帳本 v18.14.2</div>
+    <div class="app-version">運轉帳本 v18.15.0</div>
     <div class="set-card">
       <div class="set-sync-info" id="settingsSyncInfo">同步狀態讀取中…</div>
       <div class="set-sync-actions"><button type="button" class="btn-primary-x" onclick="syncWithCloud(true)">立即完整同步</button></div>
@@ -5183,6 +5183,7 @@ body{background:radial-gradient(340px 240px at 88% -60px,rgba(242,193,78,.075),t
       <div class="cat-icon-hint">跨午夜照實際時間填，例如 12/31 18:00 – 1/1 06:00。兩邊都留空＝未排程。</div>
       <label>套用收入分類</label>
       <div class="plan-cats" id="planCats"></div>
+      <label class="fest-toggle-row"><span>跳錶金額已含加成<small style="display:block;font-weight:600;color:var(--text-muted)">開啟後總金額照跳錶輸入，系統自動拆出加成，不用自己先減</small></span><input type="checkbox" id="planAmountIncluded" aria-label="跳錶金額已含加成"></label>
       <label class="fest-toggle-row"><span>啟用方案</span><input type="checkbox" id="planEnabled" checked aria-label="啟用方案"></label>
       <div class="plan-err" id="planErr" role="alert" hidden></div>
     </div>
@@ -5792,8 +5793,8 @@ body{background:radial-gradient(340px 240px at 88% -60px,rgba(242,193,78,.075),t
     if (!categories || typeof categories!=='object' || Array.isArray(categories)) categories=JSON.parse(JSON.stringify(DEFAULT_CATEGORIES));
     ['income','expense'].forEach(type=>{ if(!Array.isArray(categories[type])) categories[type]=JSON.parse(JSON.stringify(DEFAULT_CATEGORIES[type])); const seenCat=new Set(); categories[type]=categories[type].filter(c=>c&&typeof c==='object'&&c.id!=null&&!seenCat.has(String(c.id))&&seenCat.add(String(c.id))).map(c=>({...c,id:String(c.id),name:String(c.name||'未命名分類'),icon:sanitizeIcon(c.icon),fixedReturn:capMoney(c.fixedReturn,1000000,20),archived:parseBoolValue(c.archived,false),festivalEnabled:parseBoolValue(c.festivalEnabled,false),festivalShowRow:parseBoolValue(c.festivalShowRow,true),festivalDefault:capMoney(c.festivalDefault,10000,0),updatedAt:Math.max(0,moneyInt(c.updatedAt,0))})); });
     if (!Array.isArray(transactions)) transactions=[];
-    transactions=transactions.filter(t=>t&&typeof t==='object'&&t.id!=null&&['income','expense'].includes(t.type)&&isRealDateStr(String(t.date||''))).map(t0=>{ const t=backfillNoteAmounts(t0); return {...t,id:String(t.id),amount:capMoney(t.amount,2000000,0),rawAmount:t.rawAmount==null?null:capMoney(t.rawAmount,1000000,0),deduction:capMoney(t.deduction,1000000,0),otherReturnAmount:capMoney(t.otherReturnAmount,1000000,0),tipFee:capMoney(t.tipFee,1000000,0),festivalBonus:capMoney(t.festivalBonus,10000,0),fixedReturn:t.fixedReturn==null?null:capMoney(t.fixedReturn,1000000,0),note:String(t.note||'').slice(0,500),updatedAt:Math.min(Date.now()+300000,Math.max(0,moneyInt(t.updatedAt,0)))}; });
-    transactions.forEach(t=>{ if(t.type==='expense'){ t.deduction=0; t.otherReturnAmount=0; t.tipFee=0; t.festivalBonus=0; t.fixedReturn=0; t.calcMode=null; }
+    transactions=transactions.filter(t=>t&&typeof t==='object'&&t.id!=null&&['income','expense'].includes(t.type)&&isRealDateStr(String(t.date||''))).map(t0=>{ const t=backfillNoteAmounts(t0); return {...t,id:String(t.id),amount:capMoney(t.amount,2000000,0),rawAmount:t.rawAmount==null?null:capMoney(t.rawAmount,1000000,0),deduction:capMoney(t.deduction,1000000,0),otherReturnAmount:capMoney(t.otherReturnAmount,1000000,0),tipFee:capMoney(t.tipFee,1000000,0),festivalBonus:capMoney(t.festivalBonus,10000,0),festivalAmountIncluded:parseBoolValue(t.festivalAmountIncluded,false),fixedReturn:t.fixedReturn==null?null:capMoney(t.fixedReturn,1000000,0),note:String(t.note||'').slice(0,500),updatedAt:Math.min(Date.now()+300000,Math.max(0,moneyInt(t.updatedAt,0)))}; });
+    transactions.forEach(t=>{ if(t.type==='expense'){ t.deduction=0; t.otherReturnAmount=0; t.tipFee=0; t.festivalBonus=0; t.festivalAmountIncluded=false; t.fixedReturn=0; t.calcMode=null; }
       else if(t.calcMode==='opt3'){ if(t.deduction){ t.otherReturnAmount=(Number(t.otherReturnAmount)||0)+t.deduction; t.deduction=0; } t.fixedReturn=0; }
       else if(t.calcMode==='opt1'||t.calcMode==='opt2'){ if(t.otherReturnAmount){ t.deduction=(Number(t.deduction)||0)+t.otherReturnAmount; t.otherReturnAmount=0; } } }); // 隱藏欄殘值清理，總回金不變
     { const _seenTx=new Map(); transactions.forEach(t=>{ const prev=_seenTx.get(t.id); if(!prev||(Number(t.updatedAt)||0)>=(Number(prev.updatedAt)||0)) _seenTx.set(t.id,t); }); transactions=[..._seenTx.values()]; } // 本機重複 ID 去重（較新者勝）
@@ -6210,6 +6211,7 @@ body{background:radial-gradient(340px 240px at 88% -60px,rgba(242,193,78,.075),t
       start, end,
       amount: Math.min(10000, Math.max(0, Math.round(Number(p.amount) || 0))),
       categoryIds: Array.isArray(p.categoryIds) ? [...new Set(p.categoryIds.map(String))] : [],
+      amountIncluded: parseBoolValue(p.amountIncluded, false),
       enabled: parseBoolValue(p.enabled, true),
       deleted: parseBoolValue(p.deleted, false),
       updatedAt: Math.min(Date.now(), Math.max(0, Number(p.updatedAt) || 0))
@@ -6225,7 +6227,7 @@ body{background:radial-gradient(340px 240px at 88% -60px,rgba(242,193,78,.075),t
     });
     const semantic=new Map();
     // 只清遷移產生的重複（migrated_ id）；使用者刻意建的雙方案即使內容相同也保留。
-    [...map.values()].forEach(p=>{ const key=String(p.id).startsWith('migrated_')?[p.name,p.start,p.end,p.amount,p.categoryIds.slice().sort().join(',')].join('|'):p.id; const prev=semantic.get(key); if(!prev||p.updatedAt>=prev.updatedAt) semantic.set(key,p); });
+    [...map.values()].forEach(p=>{ const key=String(p.id).startsWith('migrated_')?[p.name,p.start,p.end,p.amount,p.amountIncluded,p.categoryIds.slice().sort().join(',')].join('|'):p.id; const prev=semantic.get(key); if(!prev||p.updatedAt>=prev.updatedAt) semantic.set(key,p); });
     return [...semantic.values()];
   }
   function saveFestivalPlans() { return safeSetStorage('driver_festival_plans_v1', festivalPlans); }
@@ -6327,15 +6329,27 @@ body{background:radial-gradient(340px 240px at 88% -60px,rgba(242,193,78,.075),t
     if (row && !row.hidden) return Math.max(0, moneyInt(document.getElementById('inputFestivalBonus')?.value,0));
     return 0;
   }
+  // v18.15.0 跳錶金額已含加成：總金額欄是含加成總額，儲存拆成車資 rawAmount＋加成快照。
+  function festivalIncludedMode() {
+    if (currentTxType !== 'income' || festivalCandidatePending) return false;
+    const row = document.getElementById('festivalRow');
+    if (!row || row.hidden) return false;
+    if (festivalSnapshot && String(selectedCategory) === festivalSnapshot.categoryId) return !!festivalSnapshot.amountIncluded;
+    const plan = currentFestivalPlan();
+    return !!(plan && plan.amountIncluded);
+  }
+  function festivalFareAmount(enteredTotal, fest) {
+    return festivalIncludedMode() ? enteredTotal - fest : enteredTotal;
+  }
   function festivalIdentity() {
     // 儲存快照身分：有金額才存方案名；候選未套用/金額0不存無名加成
-    if (getFestivalValue() <= 0) return { festivalPlanId: '', festivalPlanName: '', festivalPlanIcon: '' };
+    if (getFestivalValue() <= 0) return { festivalPlanId: '', festivalPlanName: '', festivalPlanIcon: '', festivalAmountIncluded: false };
     if (festivalSnapshot && String(selectedCategory) === festivalSnapshot.categoryId) {
-      return { festivalPlanId: festivalSnapshot.id || '', festivalPlanName: festivalSnapshot.name || '節日加成', festivalPlanIcon: festivalSnapshot.icon || '🎉' };
+      return { festivalPlanId: festivalSnapshot.id || '', festivalPlanName: festivalSnapshot.name || '節日加成', festivalPlanIcon: festivalSnapshot.icon || '🎉', festivalAmountIncluded: festivalIncludedMode() };
     }
     const plan = currentFestivalPlan();
-    if (plan) return { festivalPlanId: plan.id, festivalPlanName: plan.name, festivalPlanIcon: plan.icon };
-    return { festivalPlanId: '', festivalPlanName: '節日加成', festivalPlanIcon: '🎉' };
+    if (plan) return { festivalPlanId: plan.id, festivalPlanName: plan.name, festivalPlanIcon: plan.icon, festivalAmountIncluded: festivalIncludedMode() };
+    return { festivalPlanId: '', festivalPlanName: '節日加成', festivalPlanIcon: '🎉', festivalAmountIncluded: festivalIncludedMode() };
   }
   function captureFestivalOpenedPlan() {
     const fp = currentFestivalPlan();
@@ -6391,7 +6405,7 @@ body{background:radial-gradient(340px 240px at 88% -60px,rgba(242,193,78,.075),t
       const icon = snapHere ? festivalSnapshot.icon : (plan ? plan.icon : '🎉');
       document.getElementById('festivalBadge').textContent = icon || '🎉';
       document.getElementById('festivalTitle').textContent = `${name || '節日加成'}加成`;
-      document.getElementById('festivalState').textContent = stateText;
+      document.getElementById('festivalState').textContent = stateText + ((snapHere ? !!festivalSnapshot.amountIncluded : !!(plan && plan.amountIncluded)) && !festivalCandidatePending && amount > 0 ? ' · 已含在總金額' : '');
       const sw = document.getElementById('festivalSwitch');
       const overlap = festivalCandidates.length;
       sw.hidden = !(overlap > 1 || festivalCandidatePending);
@@ -6424,7 +6438,7 @@ body{background:radial-gradient(340px 240px at 88% -60px,rgba(242,193,78,.075),t
       if (input2) input2.value = String(next.amount);
       document.getElementById('festivalBadge').textContent = next.icon || '🎉';
       document.getElementById('festivalTitle').textContent = `${next.name}加成`;
-      document.getElementById('festivalState').textContent = next.end ? `至 ${fmtPlanDT(next.end)}` : '進行中';
+      document.getElementById('festivalState').textContent = (next.end ? `至 ${fmtPlanDT(next.end)}` : '進行中') + (next.amountIncluded ? ' · 已含在總金額' : '');
     }
     festivalHistory = [];
     updateUndoQuickBtnState();
@@ -6478,7 +6492,7 @@ body{background:radial-gradient(340px 240px at 88% -60px,rgba(242,193,78,.075),t
       const remain = fmtPlanRemain(p);
       return `<div class="fest-plan-card st-${st}">
         <div class="fest-plan-top"><span class="fest-plan-icon">${safeHtml(p.icon)}</span><span class="fest-plan-name">${safeHtml(p.name)}</span><span class="fest-plan-status">${st === 'ended' && !p.enabled ? '已結束 · 已停用' : PLAN_STATUS_LABEL[st]}</span></div>
-        <div class="fest-plan-meta">${safeHtml(fmtPlanPeriod(p))}${remain ? ` · ${remain}` : ''}<br>預設加成 <b style="color:var(--cross)">$${p.amount.toLocaleString()}</b> · 套用：${safeHtml(cats)}</div>
+        <div class="fest-plan-meta">${safeHtml(fmtPlanPeriod(p))}${remain ? ` · ${remain}` : ''}<br>預設加成 <b style="color:var(--cross)">$${p.amount.toLocaleString()}</b>${p.amountIncluded ? ' · 跳錶已含加成' : ''} · 套用：${safeHtml(cats)}</div>
         <div class="fest-plan-actions">
           <button type="button" data-plan-action="edit" data-plan-id="${safeHtml(String(p.id))}">${st === 'ended' ? '✎ 編輯／沿用' : '✎ 編輯'}</button>
           <button type="button" class="danger" data-plan-action="delete" data-plan-id="${safeHtml(String(p.id))}">刪除</button>
@@ -6557,6 +6571,7 @@ body{background:radial-gradient(340px 240px at 88% -60px,rgba(242,193,78,.075),t
     document.getElementById('planStart').value = plan ? plan.start : '';
     document.getElementById('planEnd').value = plan ? plan.end : '';
     document.getElementById('planEnabled').checked = plan ? plan.enabled : true;
+    document.getElementById('planAmountIncluded').checked = plan ? !!plan.amountIncluded : false;
     planEditCats = new Set(plan ? plan.categoryIds : ((categories.income || []).filter(c => !c.archived).slice(0, 1).map(c => String(c.id))));
     renderPlanCatChips();
     const err = document.getElementById('planErr');
@@ -6607,10 +6622,10 @@ body{background:radial-gradient(340px 240px at 88% -60px,rgba(242,193,78,.075),t
     const prevPlans=JSON.parse(JSON.stringify(festivalPlans));
     let plan = editingPlanId ? festivalPlans.find(p => p.id === editingPlanId) : null;
     if (!plan) {
-      plan = normalizeFestivalPlan({ id: planUuid(), name, icon, start, end, amount, categoryIds: [...planEditCats], enabled: document.getElementById('planEnabled').checked, updatedAt: Date.now() });
+      plan = normalizeFestivalPlan({ id: planUuid(), name, icon, start, end, amount, categoryIds: [...planEditCats], amountIncluded: document.getElementById('planAmountIncluded').checked, enabled: document.getElementById('planEnabled').checked, updatedAt: Date.now() });
       festivalPlans.push(plan);
     } else {
-      Object.assign(plan, { name, icon, start, end, amount, categoryIds: [...planEditCats], enabled: document.getElementById('planEnabled').checked, deleted: false });
+      Object.assign(plan, { name, icon, start, end, amount, categoryIds: [...planEditCats], amountIncluded: document.getElementById('planAmountIncluded').checked, enabled: document.getElementById('planEnabled').checked, deleted: false });
       touchPlan(plan);
     }
     if (persistPlansAndSync(prevPlans)) { closeFestPlanEdit(); uiToast(`已儲存「${name}」方案`, 'ok'); }
@@ -9166,7 +9181,7 @@ body{background:radial-gradient(340px 240px at 88% -60px,rgba(242,193,78,.075),t
     setTxType(tx.type); festivalSavedIncomeState=null;
     selectCategory(tx.category);
 
-    document.getElementById('inputAmount').value = tx.rawAmount != null ? tx.rawAmount : (tx.type==='expense' ? tx.amount : getTxGrossRevenue(tx));
+    document.getElementById('inputAmount').value = tx.type==='income' && parseBoolValue(tx.festivalAmountIncluded,false) && getTxFestival(tx) > 0 ? getTxGrossRevenue(tx) + getTxFestival(tx) : (tx.rawAmount != null ? tx.rawAmount : (tx.type==='expense' ? tx.amount : getTxGrossRevenue(tx)));
     document.getElementById('inputDate').value = tx.date;
     updateBusinessDateHint();
 
@@ -9196,7 +9211,7 @@ body{background:radial-gradient(340px 240px at 88% -60px,rgba(242,193,78,.075),t
       if (otherEl) otherEl.value = _other ? String(_other) : '';
       const festVal = getTxFestival(tx);
       if (festVal > 0) {
-        festivalSnapshot = { id: tx.festivalPlanId || '', name: tx.festivalPlanName || '節日加成', icon: tx.festivalPlanIcon || '🎉', amount: festVal, categoryId: String(tx.category) };
+        festivalSnapshot = { id: tx.festivalPlanId || '', name: tx.festivalPlanName || '節日加成', icon: tx.festivalPlanIcon || '🎉', amount: festVal, amountIncluded: parseBoolValue(tx.festivalAmountIncluded,false), categoryId: String(tx.category) };
       }
       syncFestivalRow('default');
       syncReturnInputs();
@@ -9468,19 +9483,24 @@ body{background:radial-gradient(340px 240px at 88% -60px,rgba(242,193,78,.075),t
     }
 
     let fixedBad = false, otherBad = false, returnError = '';
-    if (!amountBad && currentTxType === 'income') {
+    if (currentTxType === 'income' && typeof syncFestivalRow === 'function' && document.getElementById('modalBackdrop')?.classList.contains('open')) syncFestivalRow('preserve');
+    const festForFare = currentTxType === 'income' ? getFestivalValue() : 0;
+    const festIncluded = festForFare > 0 && festivalIncludedMode();
+    const fareRaw = festIncluded ? raw - festForFare : raw;
+    if (!amountBad && festIncluded && fareRaw <= 0) errors.push(`總金額 $${raw.toLocaleString()} 已含加成 $${festForFare.toLocaleString()}，車資不能為 0，請輸入大於加成的跳錶金額`);
+    if (!amountBad && fareRaw > 0 && currentTxType === 'income') {
       const fixedFee = Math.max(0, Math.max(0,moneyInt(document.getElementById('inputFixedReturn')?.value,0)));
-      if (currentCalcMode === 'opt1' && fixedFee > raw) {
-        fixedBad = true; returnError = `固定回金 $${fixedFee.toLocaleString()} 大於總金額 $${raw.toLocaleString()}`;
+      if (currentCalcMode === 'opt1' && fixedFee > fareRaw) {
+        fixedBad = true; returnError = `固定回金 $${fixedFee.toLocaleString()} 大於車資 $${fareRaw.toLocaleString()}`;
       } else if (currentCalcMode === 'opt2') {
-        const totalReturn = fixedFee + calculateHundredReturn(raw, fixedFee);
-        if (totalReturn > raw) {
-          fixedBad = true; returnError = `回金 $${totalReturn.toLocaleString()}（固定＋百回）大於總金額 $${raw.toLocaleString()}`;
+        const totalReturn = fixedFee + calculateHundredReturn(fareRaw, fixedFee);
+        if (totalReturn > fareRaw) {
+          fixedBad = true; returnError = `回金 $${totalReturn.toLocaleString()}（固定＋百回）大於車資 $${fareRaw.toLocaleString()}`;
         }
       } else if (currentCalcMode === 'opt3') {
         const otherReturn = getOtherReturnValue();
-        if (otherReturn > raw) {
-          otherBad = true; returnError = `其他回金 $${otherReturn.toLocaleString()} 大於總金額 $${raw.toLocaleString()}`;
+        if (otherReturn > fareRaw) {
+          otherBad = true; returnError = `其他回金 $${otherReturn.toLocaleString()} 大於車資 $${fareRaw.toLocaleString()}`;
         }
       }
     }
@@ -9506,9 +9526,9 @@ body{background:radial-gradient(340px 240px at 88% -60px,rgba(242,193,78,.075),t
     mark(document.getElementById('festivalRow'), document.getElementById('inputFestivalBonus'), festBad);
     if (festBad) errors.push(`節日加成 $${festVal.toLocaleString()} 超過上限 $10,000，請確認金額`);
     // 實拿上限與後端/匯入一致（$2,000,000）：總金額+小費+加成扣回金後不可超過。
-    if (!amountBad && currentTxType === 'income') {
+    if (!amountBad && fareRaw > 0 && currentTxType === 'income') {
       const _fixedFee2 = currentCalcMode === 'opt3' ? 0 : Math.max(0, moneyInt(document.getElementById('inputFixedReturn')?.value,0));
-      const _calc2 = calculateIncomeValues(raw, currentCalcMode, _fixedFee2, tipVal, festVal);
+      const _calc2 = calculateIncomeValues(Math.max(0,fareRaw), currentCalcMode, _fixedFee2, tipVal, festVal);
       const _take2 = Math.max(0, _calc2.finalAmount - getOtherReturnValue());
       if (_take2 > 2000000) errors.push(`實拿 $${_take2.toLocaleString()} 超過上限 $2,000,000，請確認總金額/小費是否多打一個 0`);
     }
@@ -9562,10 +9582,13 @@ body{background:radial-gradient(340px 240px at 88% -60px,rgba(242,193,78,.075),t
       validateTxForm();
       return;
     }
-    const raw = Math.max(0,moneyInt(document.getElementById('inputAmount').value,0));
+    if (document.getElementById('modalBackdrop')?.classList.contains('open')) syncFestivalRow('preserve');
+    const enteredTotal = Math.max(0,moneyInt(document.getElementById('inputAmount').value,0));
     const fixedFee = Math.max(0,moneyInt(document.getElementById('inputFixedReturn').value,0));
     const tipFee = Math.max(0,moneyInt(document.getElementById('inputTipFee').value,0));
     const festFee = getFestivalValue();
+    const festIncluded = festFee > 0 && festivalIncludedMode();
+    const raw = festIncluded ? Math.max(0, enteredTotal - festFee) : enteredTotal;
     const formulaEl = document.getElementById('calcFormulaText');
     const resultEl = document.getElementById('calcResultText');
 
@@ -9582,7 +9605,7 @@ body{background:radial-gradient(340px 240px at 88% -60px,rgba(242,193,78,.075),t
         : `公式：總金額 + 小費$${tipFee} − 其他回金`;
     }
 
-    if (festFee > 0) formulaEl.textContent += ` + 節日加成$${festFee}`;
+    if (festFee > 0) formulaEl.textContent += festIncluded ? `（跳錶$${enteredTotal}＝車資$${raw}＋加成$${festFee}，已含不重複加）` : ` + 節日加成$${festFee}`;
     const { finalAmount, deduction } = calculateIncomeValues(raw, currentCalcMode, fixedFee, tipFee, festFee);
     const otherReturn = getOtherReturnValue();
     const orBox = document.getElementById('otherReturnBox');
@@ -9603,7 +9626,7 @@ body{background:radial-gradient(340px 240px at 88% -60px,rgba(242,193,78,.075),t
     try { await saveTransactionCore(); } finally { saveTxInFlight = false; btns.forEach(b=>{ b.disabled = false; b.removeAttribute('aria-busy'); }); }
   }
   async function saveTransactionCore() {
-    const rawAmount = Math.max(0,moneyInt(document.getElementById('inputAmount').value,0));
+    const enteredTotal = Math.max(0,moneyInt(document.getElementById('inputAmount').value,0));
     const date = document.getElementById('inputDate').value;
     const userNote = document.getElementById('inputNote').value.trim();
 
@@ -9619,12 +9642,13 @@ body{background:radial-gradient(340px 240px at 88% -60px,rgba(242,193,78,.075),t
       if (festNow > 0 && festivalPlanWasActiveAtOpen && festivalOpenedPlanEnd && Date.now() > festivalOpenedPlanEnd && endedPlan && endedPlan.end && parsePlanDateTime(endedPlan.end).getTime() === festivalOpenedPlanEnd) {
         if (!(await uiConfirm(`「${endedPlan.name}」方案已於 ${fmtPlanDT(endedPlan.end)} 結束，仍要加上加成 $${festNow.toLocaleString()}？`, { title: '方案剛結束', okText: '仍要加上', danger: false }))) return;
       }
-      if (festNow > rawAmount) {
-        if (!(await uiConfirm(`節日加成 $${festNow.toLocaleString()} 大於總金額 $${rawAmount.toLocaleString()}，確定沒填錯？`, { title: '加成大於總金額', okText: '確定儲存', danger: false }))) return;
+      if (!festivalIncludedMode() && festNow > enteredTotal) {
+        if (!(await uiConfirm(`節日加成 $${festNow.toLocaleString()} 大於總金額 $${enteredTotal.toLocaleString()}，確定沒填錯？`, { title: '加成大於總金額', okText: '確定儲存', danger: false }))) return;
       }
     }
     const nextTransactions = transactions.slice();
 
+    const rawAmount = currentTxType === 'income' ? festivalFareAmount(enteredTotal, getFestivalValue()) : enteredTotal;
     let finalAmount = rawAmount;
     let deduction = 0;
     let finalNote = userNote;
@@ -10220,7 +10244,7 @@ body{background:radial-gradient(340px 240px at 88% -60px,rgba(242,193,78,.075),t
     return {
       id, type: t.type, category: String(t.category ?? '未分類').trim().slice(0, 100) || '未分類',
       amount, rawAmount, deduction: deduction0, tipFee: tip0,
-      otherReturnAmount: other0, festivalBonus: fest0,
+      otherReturnAmount: other0, festivalBonus: fest0, festivalAmountIncluded: t.type==='income' && fest0 > 0 && parseBoolValue(t.festivalAmountIncluded,false),
       festivalPlanId: String(t.festivalPlanId || '').slice(0, 64), festivalPlanName: String(t.festivalPlanName || '').slice(0, 20), festivalPlanIcon: t.festivalPlanIcon ? sanitizeIcon(t.festivalPlanIcon,'🎉') : '',
       calcMode, fixedReturn: (t.type==='expense' || calcMode==='opt3') ? 0 : (t.fixedReturn == null ? null : Math.min(1000000, numeric(t.fixedReturn))),
       date: t.date, note: String(t.note ?? '').slice(0, 500),
@@ -10427,6 +10451,7 @@ body{background:radial-gradient(340px 240px at 88% -60px,rgba(242,193,78,.075),t
     if (cloudAt < expectedAt) return false;
     const textFields = ['type', 'category', 'date', 'note', 'calcMode', 'festivalPlanId', 'festivalPlanName', 'festivalPlanIcon'];
     if (textFields.some(k => String(expected[k] || '') !== String(cloud[k] || ''))) return false;
+    if (parseBoolValue(expected.festivalAmountIncluded,false) !== parseBoolValue(cloud.festivalAmountIncluded,false)) return false;
     const numberFields = ['amount', 'deduction', 'tipFee', 'otherReturnAmount', 'txTime', 'festivalBonus'];
     if (numberFields.some(k => (Number(expected[k]) || 0) !== (Number(cloud[k]) || 0))) return false;
     const _derivedRaw = t => t.rawAmount == null ? (Number(t.amount)||0)+(Number(t.deduction)||0)+(Number(t.otherReturnAmount)||0)-(Number(t.tipFee)||0)-(Number(t.festivalBonus)||0) : t.rawAmount;
@@ -10468,7 +10493,7 @@ body{background:radial-gradient(340px 240px at 88% -60px,rgba(242,193,78,.075),t
       const saved=(data.festivalPlans||[]).find(x=>String(x.id)===String(pl.id));
       if(!saved) return false;
       if((Number(saved.updatedAt)||0)>=(Number(pl.updatedAt)||0)) return true; // 同 ts 方案以雲端為準收斂
-      return ['name','icon','start','end'].every(k=>String(pl[k]||'')===String(saved[k]||'')) && (Number(pl.amount)||0)===(Number(saved.amount)||0) && !!pl.enabled===!!saved.enabled && !!pl.deleted===!!saved.deleted && JSON.stringify([...(pl.categoryIds||[])].map(String).sort())===JSON.stringify([...(saved.categoryIds||[])].map(String).sort());
+      return ['name','icon','start','end'].every(k=>String(pl[k]||'')===String(saved[k]||'')) && (Number(pl.amount)||0)===(Number(saved.amount)||0) && !!pl.enabled===!!saved.enabled && !!pl.deleted===!!saved.deleted && !!pl.amountIncluded===!!saved.amountIncluded && JSON.stringify([...(pl.categoryIds||[])].map(String).sort())===JSON.stringify([...(saved.categoryIds||[])].map(String).sort());
     }));
     const shiftsMatch = !Array.isArray(payload.shifts) || (Array.isArray(data.shifts) && payload.shifts.every(sh => {
       const saved=(data.shifts||[]).find(x=>String(x.id)===String(sh.id));
