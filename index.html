@@ -4585,6 +4585,10 @@ body{background:radial-gradient(340px 240px at 88% -60px,rgba(242,193,78,.075),t
 .heat-grid2{grid-template-columns:24px repeat(12,minmax(0,1fr))!important;gap:3px!important}
 .heat-hour{font-size:9.5px;color:var(--text-muted);text-align:center;font-variant-numeric:tabular-nums}
 .heat-grid2 .heat-cell{height:27px;border-radius:6px;font-size:12px;line-height:1;color:#06281a;display:grid;place-items:center}
+/* v18.11.2 熱力圖四時段（與時段分布一致） */
+.heat-grid4{grid-template-columns:24px repeat(4,minmax(0,1fr))!important;gap:5px!important}
+.heat-grid4 .heat-cell{height:38px;border-radius:9px;font-size:14px;line-height:1;color:#06281a;display:grid;place-items:center}
+.heat-slot{font-size:11.5px;font-weight:800;color:var(--text-muted);text-align:center;font-variant-numeric:tabular-nums;padding-bottom:2px}
 .heat-cell.lv0{background:color-mix(in srgb,var(--text) 6%,transparent)}
 .heat-cell.lv1,.heat-legend i.lv1{background:rgba(62,213,152,.18)}
 .heat-cell.lv2,.heat-legend i.lv2{background:rgba(62,213,152,.36)}
@@ -4965,7 +4969,7 @@ body{background:radial-gradient(340px 240px at 88% -60px,rgba(242,193,78,.075),t
       </label>
       <div class="cutoff-axis" id="cutoffAxis" aria-hidden="true"></div>
     </div>
-    <div class="app-version">運轉帳本 v18.11.1</div>
+    <div class="app-version">運轉帳本 v18.11.2</div>
     <div class="set-card">
       <div class="set-sync-info" id="settingsSyncInfo">同步狀態讀取中…</div>
       <div class="set-sync-actions"><button type="button" class="btn-primary-x" onclick="syncWithCloud(true)">立即完整同步</button></div>
@@ -7292,16 +7296,23 @@ body{background:radial-gradient(340px 240px at 88% -60px,rgba(242,193,78,.075),t
       <div><span>🎉 節日加成</span><strong style="color:var(--cross)">$${st.fest.toLocaleString()}</strong><small>${bestMonth ? '最佳月份 ' + Number(bestMonth.m.slice(5)) + ' 月' : ''}</small></div>
     </div>`;
   }
+  const HEAT_SLOTS = [
+    { label: '18–22', test: h => h >= 18 && h < 22 },
+    { label: '22–02', test: h => h >= 22 || h < 2 },
+    { label: '02–06', test: h => h >= 2 && h < 6 },
+    { label: '06–18', test: h => h >= 6 && h < 18 }
+  ];
   function heatmapData(prefix) {
-    // 2 小時一格：00-02 … 22-24 共 12 欄 × 星期 7 列
-    const grid = Array.from({ length: 7 }, () => Array.from({ length: 12 }, () => ({ take: 0, count: 0 })));
+    // 四時段（與時段分布一致）：18–22 / 22–02 / 02–06 / 06–18，4 欄 × 星期 7 列
+    const grid = Array.from({ length: 7 }, () => Array.from({ length: 4 }, () => ({ take: 0, count: 0 })));
     let timed = 0, max = 0;
     transactions.forEach(t => {
       if (t.type !== 'income' || !t.date || !t.date.startsWith(prefix)) return;
       const txTime = validTxTime(t);
       if (!txTime) return;
       const wd = (parseDateYMD(t.date).getDay() + 6) % 7;
-      const bin = Math.floor(new Date(txTime).getHours() / 2);
+      const bin = HEAT_SLOTS.findIndex(x => x.test(new Date(txTime).getHours()));
+      if (bin < 0) return;
       const take = getTxGrossRevenue(t) - getTxReturnTotal(t) + getTxTipAmount(t) + getTxFestival(t);
       grid[wd][bin].take += take; grid[wd][bin].count += 1;
       timed += 1;
@@ -7314,9 +7325,9 @@ body{background:radial-gradient(340px 240px at 88% -60px,rgba(242,193,78,.075),t
     if (!box) return;
     const { grid, timed, max } = heatmapData(prefix);
     const wk = ['一', '二', '三', '四', '五', '六', '日'];
-    const range = bin => `${String(bin * 2).padStart(2, '0')}:00–${String(bin * 2 + 2).padStart(2, '0')}:00`;
+    const range = bin => HEAT_SLOTS[bin].label;
     if (!timed) {
-      box.innerHTML = '<div class="heat-box"><div class="heat-title"><span>🔥 最賺時段</span><small>星期×2小時 · 依實拿</small></div><div class="heat-empty">🌙 尚無帶時間的收入紀錄，累積幾天後這裡會顯示哪個星期幾點最賺，方便排班。</div></div>';
+      box.innerHTML = '<div class="heat-box"><div class="heat-title"><span>🔥 最賺時段</span><small>星期×時段 · 依實拿</small></div><div class="heat-empty">🌙 尚無帶時間的收入紀錄，累積幾天後這裡會顯示哪個星期幾點最賺，方便排班。</div></div>';
       return;
     }
     const ranked = [];
@@ -7328,7 +7339,7 @@ body{background:radial-gradient(340px 240px at 88% -60px,rgba(242,193,78,.075),t
       const r = take / max;
       return r <= 0.2 ? 1 : r <= 0.4 ? 2 : r <= 0.6 ? 3 : r <= 0.8 ? 4 : 5;
     };
-    const head = '<span></span>' + Array.from({ length: 12 }, (_, bin) => `<span class="heat-hour">${bin * 2}</span>`).join('');
+    const head = '<span></span>' + HEAT_SLOTS.map(x => `<span class="heat-slot">${x.label}</span>`).join('');
     const cells = grid.map((row, wd) =>
       `<span class="heat-day">${wk[wd]}</span>` + row.map((c, bin) => {
         const isBest = best && best.wd === wd && best.bin === bin;
@@ -7337,8 +7348,8 @@ body{background:radial-gradient(340px 240px at 88% -60px,rgba(242,193,78,.075),t
     ).join('');
     const top3 = ranked.slice(0, 3).map((c, i) =>
       `<div class="heat-top-row"><span class="heat-rank">${i + 1}</span><span>週${wk[c.wd]} ${range(c.bin)}</span><b>$${Math.round(c.take).toLocaleString()}</b><small>${c.count} 趟</small></div>`).join('');
-    box.innerHTML = `<div class="heat-box"><div class="heat-title"><span>🔥 最賺時段</span><small>星期×2小時 · 依實拿</small></div>
-      <div class="heat-grid heat-grid2">${head}${cells}</div>
+    box.innerHTML = `<div class="heat-box"><div class="heat-title"><span>🔥 最賺時段</span><small>星期×時段 · 依實拿</small></div>
+      <div class="heat-grid heat-grid4">${head}${cells}</div>
       <div class="heat-legend"><span>少</span>${[1,2,3,4,5].map(l => `<i class="lv${l}"></i>`).join('')}<span>多</span><span class="heat-legend-star">★ 最賺</span></div>
       <div class="heat-top"><div class="heat-top-title">最賺 TOP3 時段</div>${top3}</div>
       <div class="heat-detail" id="heatDetail">${best ? `★ 週${wk[best.wd]} ${range(best.bin)} · 實拿 <b>$${Math.round(best.take).toLocaleString()}</b> · ${best.count} 趟（點格子看其他時段）` : ''}</div></div>`;
