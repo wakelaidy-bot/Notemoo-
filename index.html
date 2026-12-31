@@ -4509,6 +4509,26 @@ body.syncing .calendar-card::after,body.syncing .summary-card::after{content:'';
  #txBottomSheet .combo-wrap input{width:40px}
  #txBottomSheet .qt-manual,#txBottomSheet .combo-drop{width:38px;min-width:38px}
 }
+
+/* v18.10.2 三修：趨勢加成融入兩排、方案日期分開、上線五格金額 */
+.kpi-mosaic .m-festival{display:none}
+.kpi-mosaic.has-fest{grid-template-columns:repeat(12,minmax(0,1fr)) !important}
+.kpi-mosaic.has-fest .m-inc{grid-column:span 4 !important}
+.kpi-mosaic.has-fest .m-expded{grid-column:span 8 !important}
+.kpi-mosaic.has-fest .m-avg,.kpi-mosaic.has-fest .m-rev,.kpi-mosaic.has-fest .m-trips,.kpi-mosaic.has-fest .m-festival{grid-column:span 3 !important;display:flex !important;flex-direction:column !important;align-items:center !important;justify-content:center !important;gap:5px !important;min-width:0 !important;padding:10px 2px !important;text-align:center !important}
+.kpi-mosaic.has-fest .m-festival span{margin:0 !important;font-size:10px;white-space:nowrap;color:var(--cross)}
+.kpi-mosaic.has-fest .m-festival strong{font-size:clamp(11px,3.3vw,14px);max-width:100%;color:var(--cross);font-variant-numeric:tabular-nums}
+.kpi-mosaic.has-fest .m-festival{border-color:color-mix(in srgb,var(--cross) 40%,var(--border));background:color-mix(in srgb,var(--cross) 8%,var(--card-elevated))}
+.plan-form .plan-dates{display:grid;grid-template-columns:1fr;gap:2px}
+.plan-form .plan-dates label{margin-top:10px}
+.plan-form .plan-dates input[type=datetime-local]{width:100%;box-sizing:border-box}
+.day-kpi-grid{grid-template-columns:repeat(6,minmax(0,1fr)) !important;gap:7px}
+.day-kpi-grid>.day-kpi-item{min-width:0;overflow:visible;padding:9px 6px}
+.day-kpi-grid>.kpi-net,.day-kpi-grid>.kpi-expense,.day-kpi-grid>.kpi-deduct{grid-column:span 2}
+.day-kpi-grid>.kpi-tip,.day-kpi-grid>.kpi-festival{grid-column:span 3}
+.day-kpi-label{white-space:nowrap;font-size:11px}
+.day-kpi-val{display:block;font-size:16px;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:visible;text-overflow:clip}
+@media (max-width:380px){.day-kpi-grid{grid-template-columns:repeat(6,minmax(0,1fr)) !important}.day-kpi-val{font-size:14.5px}.day-kpi-label{font-size:10.5px}}
 </style>
 </head>
 <body data-tab="calendar">
@@ -4869,7 +4889,7 @@ body.syncing .calendar-card::after,body.syncing .summary-card::after{content:'';
       </label>
       <div class="cutoff-axis" id="cutoffAxis" aria-hidden="true"></div>
     </div>
-    <div class="app-version">運轉帳本 v18.10.1</div>
+    <div class="app-version">運轉帳本 v18.10.2</div>
     <div class="set-card">
       <div class="set-sync-info" id="settingsSyncInfo">同步狀態讀取中…</div>
       <div class="set-sync-actions"><button type="button" class="btn-primary-x" onclick="syncWithCloud(true)">立即完整同步</button></div>
@@ -7094,6 +7114,7 @@ body.syncing .calendar-card::after,body.syncing .summary-card::after{content:'';
       byPlan.set(key, cur);
     });
     const rows = [...byPlan.entries()].sort((a, b) => b[1].total - a[1].total);
+    if (rows.length <= 1) { host.hidden = true; host.innerHTML = ''; return; }
     const max = rows.length ? rows[0][1].total : 1;
     host.hidden = false;
     host.innerHTML = `<h4>🎉 節日加成分方案（均價不含加成）</h4>` + rows.map(([name, v]) =>
@@ -7134,6 +7155,7 @@ body.syncing .calendar-card::after,body.syncing .summary-card::after{content:'';
     animNum(document.getElementById('totalExpense'), opExp, _fmtD);
     animNum(document.getElementById('totalDeduction'), totalDeduction, _fmtD);
     animNum(document.getElementById('statFestivalTotal'), festivalTotal, _fmtD);
+    document.querySelector('.kpi-mosaic')?.classList.toggle('has-fest', festivalTotal > 0);
     renderFestBreakdown(periodList, festivalTotal);
     const returnRateEl = document.getElementById('totalReturnRate');
     if (returnRateEl) {
