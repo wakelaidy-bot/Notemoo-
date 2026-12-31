@@ -1,6 +1,6 @@
 // 運轉帳本離線快取；API 請求不經過 Service Worker。
-// v18.12.0：試算表收支年度分頁（前端僅版本號）。
-const CACHE = 'driver-ledger-cache-v18-12-0';
+// v18.13.0：全面檢查修復。
+const CACHE = 'driver-ledger-cache-v18-13-0';
 const CACHE_PREFIX = 'driver-ledger-cache-';
 const LEGACY_CACHE = 'ledger-v1';
 
