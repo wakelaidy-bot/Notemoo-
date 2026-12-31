@@ -1,6 +1,6 @@
 // 運轉帳本離線快取；API 請求不經過 Service Worker。
-// v18.10.3：上線展開KPI無加成一行四格。
-const CACHE = 'driver-ledger-cache-v18-10-3';
+// v18.11.0：呼吸燈/金額滾動/月亮漸層/同步失敗提示/本月對照/熱力圖/年度回顧。
+const CACHE = 'driver-ledger-cache-v18-11-0';
 const CACHE_PREFIX = 'driver-ledger-cache-';
 const LEGACY_CACHE = 'ledger-v1';
 
