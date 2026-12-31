@@ -4529,6 +4529,12 @@ body.syncing .calendar-card::after,body.syncing .summary-card::after{content:'';
 .day-kpi-label{white-space:nowrap;font-size:11px}
 .day-kpi-val{display:block;font-size:16px;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:visible;text-overflow:clip}
 @media (max-width:380px){.day-kpi-grid{grid-template-columns:repeat(6,minmax(0,1fr)) !important}.day-kpi-val{font-size:14.5px}.day-kpi-label{font-size:10.5px}}
+/* v18.10.3 上線展開KPI：無加成一行四格 */
+.day-kpi-grid.no-fest{grid-template-columns:repeat(4,minmax(0,1fr)) !important}
+.day-kpi-grid.no-fest>.kpi-net,.day-kpi-grid.no-fest>.kpi-expense,.day-kpi-grid.no-fest>.kpi-deduct,.day-kpi-grid.no-fest>.kpi-tip{grid-column:span 1}
+.day-kpi-grid.no-fest>.kpi-festival{display:none !important}
+.day-kpi-grid.no-fest .day-kpi-val{font-size:15px}
+@media (max-width:380px){.day-kpi-grid.no-fest .day-kpi-val{font-size:13.5px}.day-kpi-grid.no-fest>.day-kpi-item{padding:9px 4px}}
 </style>
 </head>
 <body data-tab="calendar">
@@ -4609,7 +4615,7 @@ body.syncing .calendar-card::after,body.syncing .summary-card::after{content:'';
           <button type="button" class="shift-kpi-toggle" id="shiftKpiToggle" onclick="toggleShiftKpi()" aria-expanded="false" aria-controls="dayKpiGrid" aria-label="展開收入回金資訊"><span aria-hidden="true">⌄</span></button>
         </div>
       </div>
-      <div class="day-kpi-grid" id="dayKpiGrid" hidden>
+      <div class="day-kpi-grid no-fest" id="dayKpiGrid" hidden>
         <div class="day-kpi-item kpi-net"><span class="day-kpi-label">當日淨利</span><strong class="day-kpi-val" id="dayNetProfit">$0</strong></div>
         <div class="day-kpi-item kpi-expense"><span class="day-kpi-label">支出</span><strong class="day-kpi-val exp-color" id="dayExpenseTotal">$0</strong></div>
         <div class="day-kpi-item kpi-deduct"><span class="day-kpi-label">回金</span><strong class="day-kpi-val deduct-color" id="dayReturnTotal">$0</strong></div>
@@ -4889,7 +4895,7 @@ body.syncing .calendar-card::after,body.syncing .summary-card::after{content:'';
       </label>
       <div class="cutoff-axis" id="cutoffAxis" aria-hidden="true"></div>
     </div>
-    <div class="app-version">運轉帳本 v18.10.2</div>
+    <div class="app-version">運轉帳本 v18.10.3</div>
     <div class="set-card">
       <div class="set-sync-info" id="settingsSyncInfo">同步狀態讀取中…</div>
       <div class="set-sync-actions"><button type="button" class="btn-primary-x" onclick="syncWithCloud(true)">立即完整同步</button></div>
@@ -7396,8 +7402,10 @@ body.syncing .calendar-card::after,body.syncing .summary-card::after{content:'';
     animNum(document.getElementById('dayReturnTotal'), dayDeduct, kpiMoney, true);
     animNum(document.getElementById('dayTipTotal'), dayTip, kpiMoney, true);
     animNum(document.getElementById('dayFestivalTotal'), dayFest, kpiMoney, true);
+    const dayKpiGridEl = document.getElementById('dayKpiGrid');
+    if (dayKpiGridEl) { dayKpiGridEl.classList.toggle('no-fest', !(dayFest > 0)); dayKpiGridEl.classList.toggle('has-fest', dayFest > 0); }
     const formulaEl = document.getElementById('dayKpiFormula');
-    if (formulaEl) formulaEl.textContent = `營收 $${dayGross.toLocaleString()} − 回金 $${dayDeduct.toLocaleString()} ＋ 小費 $${dayTip.toLocaleString()} ＋ 節日加成 $${dayFest.toLocaleString()} ＝ 實拿 $${dayTake.toLocaleString()}；實拿 − 支出 $${dayExpense.toLocaleString()} ＝ 淨利 $${dayNet.toLocaleString()} · 均價 $${dayAvgPrice.toLocaleString()}`;
+    if (formulaEl) formulaEl.textContent = `營收 $${dayGross.toLocaleString()} − 回金 $${dayDeduct.toLocaleString()} ＋ 小費 $${dayTip.toLocaleString()}${dayFest > 0 ? ` ＋ 節日加成 $${dayFest.toLocaleString()}` : ''} ＝ 實拿 $${dayTake.toLocaleString()}；實拿 − 支出 $${dayExpense.toLocaleString()} ＝ 淨利 $${dayNet.toLocaleString()} · 均價 $${dayAvgPrice.toLocaleString()}`;
     renderShiftCard();
 
     const listEl = document.getElementById('listView');
