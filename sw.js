@@ -1,6 +1,6 @@
 // 運轉帳本離線快取；API 請求不經過 Service Worker。
-// v18.11.3：節日方案清單整理（小結＋已結束收合）。
-const CACHE = 'driver-ledger-cache-v18-11-3';
+// v18.11.4：已結束方案不論啟用/停用都歸下區收合。
+const CACHE = 'driver-ledger-cache-v18-11-4';
 const CACHE_PREFIX = 'driver-ledger-cache-';
 const LEGACY_CACHE = 'ledger-v1';
 
