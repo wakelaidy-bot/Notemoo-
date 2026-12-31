@@ -1,6 +1,6 @@
 // 運轉帳本離線快取；API 請求不經過 Service Worker。
-// v18.11.2：熱力圖改四時段，與時段分布一致。
-const CACHE = 'driver-ledger-cache-v18-11-2';
+// v18.11.3：節日方案清單整理（小結＋已結束收合）。
+const CACHE = 'driver-ledger-cache-v18-11-3';
 const CACHE_PREFIX = 'driver-ledger-cache-';
 const LEGACY_CACHE = 'ledger-v1';
 
