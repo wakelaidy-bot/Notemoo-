@@ -1,6 +1,6 @@
 // 運轉帳本離線快取；API 請求不經過 Service Worker。
-// v18.11.1：年度回顧僅年度檢視、時段標題同行、流水帳篩選一行。
-const CACHE = 'driver-ledger-cache-v18-11-1';
+// v18.11.2：熱力圖改四時段，與時段分布一致。
+const CACHE = 'driver-ledger-cache-v18-11-2';
 const CACHE_PREFIX = 'driver-ledger-cache-';
 const LEGACY_CACHE = 'ledger-v1';
 
