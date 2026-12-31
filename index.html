@@ -4366,7 +4366,7 @@ button:active{transform:scale(.98)}
 .fest-settings-title{font-size:13px;font-weight:850;color:var(--cross);margin-bottom:6px}
 .fest-toggle-row{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:42px;font-size:14px;font-weight:750;color:var(--text)}
 .fest-toggle-row input[type=checkbox]{width:46px;height:28px;flex:none;accent-color:var(--cross)}
-.fest-fields{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:4px}
+.fest-fields{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:8px}.fest-fields label:first-child{grid-column:1/-1}.fest-settings .cat-icon-hint{margin:8px 2px 0}
 .fest-fields label{display:flex;flex-direction:column;gap:4px;font-size:11.5px;font-weight:750;color:var(--text-muted)}
 .fest-fields input{min-height:42px;border:1px solid var(--border);border-radius:10px;background:var(--card-elevated);color:var(--text);padding:0 10px;font:inherit;font-size:15px;min-width:0}
 .fest-off{opacity:.42;pointer-events:none}
@@ -4740,7 +4740,7 @@ button:active{transform:scale(.98)}
       </label>
       <div class="cutoff-axis" id="cutoffAxis" aria-hidden="true"></div>
     </div>
-    <div class="app-version">運轉帳本 v18.9.1</div>
+    <div class="app-version">運轉帳本 v18.9.2</div>
     <div class="set-card">
       <div class="set-sync-info" id="settingsSyncInfo">同步狀態讀取中…</div>
       <div class="set-sync-actions"><button type="button" class="btn-primary-x" onclick="syncWithCloud(true)">立即完整同步</button></div>
@@ -5553,15 +5553,15 @@ button:active{transform:scale(.98)}
   function initTipSelect() {
     const tipSelect = document.getElementById('tipFeeSelect');
     if (tipSelect) {
-      let html = '<option value="" selected>選擇金額（疊加）</option><option value="0">+0</option>';
-      for (let i = 10; i <= 300; i += 10) html += `<option value="${i}">+$${i}</option>`;
+      let html = '<option value="" selected>選擇金額</option><option value="0">$0</option>';
+      for (let i = 10; i <= 300; i += 10) html += `<option value="${i}">$${i}</option>`;
       tipSelect.innerHTML = html;
     }
     ['fixedReturnSelect', 'otherReturnSelect'].forEach(id => {
       const sel = document.getElementById(id);
       if (!sel) return;
-      let html = '<option value="" selected>選擇金額（疊加）</option>';
-      for (let i = 0; i <= 100; i += 10) html += `<option value="${i}">+$${i}</option>`;
+      let html = '<option value="" selected>選擇金額</option>';
+      for (let i = 0; i <= 100; i += 10) html += `<option value="${i}">$${i}</option>`;
       sel.innerHTML = html;
     });
   }
@@ -5571,12 +5571,12 @@ button:active{transform:scale(.98)}
   }
   function applyComboSelect(inputId, sel) {
     const input = document.getElementById(inputId);
-    const add = parseInt(sel.value, 10);
-    sel.value = ''; // 重置才能連點同一個金額疊加
-    if (!input || Number.isNaN(add)) return;
+    const picked = parseInt(sel.value, 10);
+    sel.value = ''; // 重置，下拉為直接設定不疊加
+    if (!input || Number.isNaN(picked)) return;
     const hist = inputId === 'inputOtherReturn' ? otherReturnHistory : inputId === 'inputTipFee' ? tipHistory : fixedHistory;
     hist.push(input.value);
-    input.value = String((parseInt(input.value, 10) || 0) + add);
+    input.value = String(picked);
     if (inputId === 'inputOtherReturn') { setQuickTarget('other'); updateUndoOtherReturnState(); }
     else if (inputId === 'inputTipFee') setQuickTarget('tip');
     else if (inputId === 'inputFixedReturn') setQuickTarget('fixed');
@@ -5631,7 +5631,7 @@ button:active{transform:scale(.98)}
     if (currentTxType !== 'income') return 0;
     const row = document.getElementById('festivalRow');
     if (row && !row.hidden) return Math.max(0, parseInt(document.getElementById('inputFestivalBonus')?.value, 10) || 0);
-    return Math.max(0, festivalAutoAmount || 0);
+    return 0;
   }
   // mode: 'default' 切分類帶預設；'preserve' 日期變動時保留手動金額，進出期間才切換
   function syncFestivalRow(mode) {
@@ -5643,21 +5643,15 @@ button:active{transform:scale(.98)}
     const dateStr = document.getElementById('inputDate')?.value || '';
     const active = !!cat && catFestivalInPeriod(cat, dateStr);
     const def = active ? Math.max(0, Number(cat.festivalDefault) || 0) : 0;
-    const showRow = currentTxType === 'income' && ((active && cat.festivalShowRow !== false) || festivalEditOverride);
+    const showRow = currentTxType === 'income' && (active || festivalEditOverride); // 啟用即顯示
     const prevValue = getFestivalValue();
+    festivalAutoAmount = 0;
     if (mode === 'default') {
-      festivalAutoAmount = active && !showRow ? def : 0;
       input.value = String(showRow ? (festivalEditOverride && !active ? prevValue : def) : 0);
     } else {
-      if (!active && !festivalEditOverride) { festivalAutoAmount = 0; input.value = '0'; }
-      else if (active && !festivalWasActive) {
-        festivalAutoAmount = showRow ? 0 : def;
-        if (showRow) input.value = String(def);
-      } else if (active && showRow && row.hidden) {
-        input.value = String(prevValue || def); festivalAutoAmount = 0;
-      } else if (active && !showRow) {
-        festivalAutoAmount = prevValue;
-      }
+      if (!active && !festivalEditOverride) input.value = '0';
+      else if (active && !festivalWasActive) input.value = String(def);
+      else if (active && row.hidden) input.value = String(prevValue || def);
     }
     row.hidden = !showRow;
     if (!showRow && quickTarget === 'festival') setQuickTarget('amount');
@@ -5678,7 +5672,7 @@ button:active{transform:scale(.98)}
     if (def > 10000) return { error: '節日加成預設金額不可超過 $10,000' };
     if (start && end && start > end) return { error: '節日期間起日不可晚於迄日' };
     return { festivalEnabled: !!g('FestEnabled').checked, festivalDefault: def,
-      festivalShowRow: g('FestShowRow') ? !!g('FestShowRow').checked : true,
+      festivalShowRow: true, // 相容舊欄位，啟用即顯示
       festivalStart: start, festivalEnd: end };
   }
   function festSettingsHtml(prefix, cat) {
@@ -5692,8 +5686,7 @@ button:active{transform:scale(.98)}
           <label>期間起日（可空）<input type="date" id="${prefix}FestStart" value="${safeHtml(c.festivalStart || '')}" aria-label="節日期間起日"></label>
           <label>期間迄日（可空）<input type="date" id="${prefix}FestEnd" value="${safeHtml(c.festivalEnd || '')}" aria-label="節日期間迄日"></label>
         </div>
-        <label class="fest-toggle-row"><span>記一筆顯示此列</span><input type="checkbox" id="${prefix}FestShowRow" ${c.festivalShowRow !== false ? 'checked' : ''} aria-label="記一筆顯示節日加成列"></label>
-        <div class="cat-icon-hint">未填期間＝一直有效；期間外自動不顯示、不加入。不顯示此列時，預設金額會自動加進實拿。</div>
+        <div class="cat-icon-hint">啟用後記一筆會顯示節日加成列並帶入預設金額；未填期間＝一直有效，期間外自動不顯示、不加入。</div>
       </div></div>`;
   }
 
@@ -7984,7 +7977,6 @@ button:active{transform:scale(.98)}
       if (festVal > 0) {
         const festRowEl = document.getElementById('festivalRow');
         if (festRowEl && !festRowEl.hidden) document.getElementById('inputFestivalBonus').value = String(festVal);
-        else festivalAutoAmount = festVal;
       }
       syncReturnInputs();
       updateCalcPreview();
@@ -8336,10 +8328,7 @@ button:active{transform:scale(.98)}
     resultEl.textContent = `$${shownAmount.toLocaleString()}`;
     const retEl = document.getElementById('calcReturnText');
     const shownReturn = deduction + otherReturn;
-    const festRowEl = document.getElementById('festivalRow');
-    if (retEl) retEl.textContent = festFee > 0 && festRowEl && festRowEl.hidden
-      ? `實拿・含節日加成 $${festFee.toLocaleString()}`
-      : (shownReturn > 0 ? `實拿・回金$${shownReturn.toLocaleString()}` : '實拿');
+    if (retEl) retEl.textContent = shownReturn > 0 ? `實拿・回金$${shownReturn.toLocaleString()}` : '實拿';
     validateTxForm();
   }
 
