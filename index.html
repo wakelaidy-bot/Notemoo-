@@ -3829,9 +3829,9 @@ body{background:radial-gradient(120% 420px at 50% 0%,rgba(91,140,255,.08),transp
 .avg-color,#dayAvgPrice{color:var(--avg)!important}
 .tip-color,#dayTotalTip{color:var(--tip)!important}
 /* 分析 KPI 顏色 */
-.kpi-mosaic .m-avg strong{color:#B99AFF!important}
+.kpi-mosaic .m-avg strong{color:var(--avg)!important}
 .kpi-mosaic .m-rev strong{color:#4FD8C4!important}
-.kpi-mosaic .m-trips strong{color:#72C8FF!important}
+.kpi-mosaic .m-trips strong{color:var(--trip)!important}
 [data-theme="light"] .kpi-mosaic .m-avg strong{color:#7C3AED!important}
 [data-theme="light"] .kpi-mosaic .m-rev strong{color:#0F766E!important}
 [data-theme="light"] .kpi-mosaic .m-trips strong{color:#0284C7!important}
@@ -3950,18 +3950,18 @@ button{-webkit-tap-highlight-color:transparent}
 .day-date-label .ddl-dot{width:6px;height:6px;border-radius:50%;background:#3ED598;display:inline-block}
 .day-filter-group{border-radius:14px!important;padding:3px!important;min-height:46px}
 .day-filter-btn{min-height:38px!important;font-size:13px!important}
-.day-filter-btn b{color:#72C8FF!important;opacity:1!important;font-size:11px!important}
+.day-filter-btn b{color:var(--trip)!important;opacity:1!important;font-size:11px!important}
 .mini-copy-btn{min-height:46px!important;width:46px;padding:0!important;border-radius:14px!important;font-size:18px!important;color:var(--text)!important}
 #analysisPaneWork .work-hero{display:grid!important;grid-template-columns:minmax(0,1.12fr) minmax(132px,.88fr);gap:10px;padding:0!important;border:0!important;background:transparent!important}
 #analysisPaneWork .work-hero-main{border:1px solid rgba(62,213,152,.35);border-radius:18px;padding:14px;background:linear-gradient(145deg,rgba(62,213,152,.13),var(--card-elevated) 72%)}
 #analysisPaneWork .work-hero-label{font-size:12px;color:var(--text-muted);font-weight:750}
-#analysisPaneWork .work-hero-val{font-size:clamp(32px,9vw,40px)!important;line-height:1.08;color:#3ED598!important}
+#analysisPaneWork .work-hero-val{font-size:clamp(32px,9vw,40px)!important;line-height:1.08;color:var(--income)!important}
 #analysisPaneWork .work-hero-sub{margin-top:5px;color:var(--text-muted);font-size:11.5px;font-weight:700;font-variant-numeric:tabular-nums}
 #analysisPaneWork .work-hero-side{display:grid!important;grid-template-columns:1fr!important;gap:7px;min-width:0}
 #analysisPaneWork .work-hero-side>div{min-height:42px;padding:8px 11px!important;border:1px solid var(--border);border-radius:14px!important;background:var(--card-elevated)!important}
 #analysisPaneWork .work-hero-side span{font-size:12px!important}
 #analysisPaneWork .work-hero-side strong{font-size:15px!important;white-space:nowrap}
-#analysisPaneWork .work-total-trips{color:#72C8FF}
+#analysisPaneWork .work-total-trips{color:var(--trip)}
 #analysisPaneWork .weekday-eff-box{margin-top:12px;padding:12px;border:1px solid var(--border);border-radius:16px;background:var(--card-elevated)}
 #analysisPaneWork .weekday-eff-title{margin-bottom:7px}
 #analysisPaneWork .wk-eff-row{grid-template-columns:42px minmax(0,1fr) 76px!important;gap:9px;padding:5px 0!important}
@@ -3974,14 +3974,14 @@ button{-webkit-tap-highlight-color:transparent}
 .time-slot-card.hot{border-color:rgba(62,213,152,.5);background:rgba(62,213,152,.08)}
 .time-slot-card>span{display:block;color:var(--text-muted);font-size:12px;font-weight:800}
 .time-slot-card>strong{display:block;margin-top:3px;font-size:17px;font-variant-numeric:tabular-nums}
-.time-slot-card.hot>strong{color:#3ED598}
+.time-slot-card.hot>strong{color:var(--income)}
 .time-slot-card>small{display:block;margin-top:2px;color:var(--text-muted);font-size:11px;font-variant-numeric:tabular-nums}
 #analysisPaneCategories .category-stat-card{grid-template-columns:minmax(0,1fr) auto!important;gap:12px!important;min-height:62px}
 #analysisPaneCategories .category-stat-name{min-width:0}
 #analysisPaneCategories .category-stat-meta{display:block;margin-top:3px;color:var(--text-muted);font-size:11.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #analysisPaneCategories .category-stat-amount{text-align:right;white-space:nowrap}
 #analysisPaneCategories .category-stat-amount strong{display:block;font-size:15px!important;font-variant-numeric:tabular-nums}
-#analysisPaneCategories .category-stat-pct{display:block;margin-top:2px;color:#72C8FF;font-size:11px;font-weight:850}
+#analysisPaneCategories .category-stat-pct{display:block;margin-top:2px;color:var(--trip);font-size:11px;font-weight:850}
 @media(max-width:380px){.day-count-heading{grid-template-columns:76px minmax(0,1fr) 44px!important;gap:5px!important}.day-date-label .ddl-main{font-size:15px!important}.day-filter-btn{font-size:12px!important}#analysisPaneWork .work-hero{grid-template-columns:minmax(0,1.05fr) minmax(122px,.95fr)}}
 /* ===== v18.7.3 日曆中段單行工具列 ===== */
 .day-count-heading{grid-template-columns:88px minmax(0,1fr) 46px!important;gap:6px!important;background:rgba(255,255,255,.025);border:1px solid var(--border);border-radius:18px;padding:5px;box-shadow:inset 0 1px 0 rgba(255,255,255,.03)}
@@ -4020,8 +4020,8 @@ button{-webkit-tap-highlight-color:transparent}
 .quick-target-seg{flex:1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:3px;background:var(--card-elevated);border:1px solid var(--border);border-radius:14px;padding:3px}
 .quick-target-seg button{min-height:42px;border:0;border-radius:11px;background:transparent;color:var(--text-muted);font:inherit;font-size:14px;font-weight:850;white-space:nowrap;padding:0 2px;cursor:pointer}
 .quick-target-seg button.on[data-target="amount"]{background:rgba(62,213,152,.20);color:#63E6AE;box-shadow:inset 0 0 0 1px rgba(62,213,152,.45)}
-.quick-target-seg button.on[data-target="other"]{background:rgba(242,193,78,.20);color:#F2C14E;box-shadow:inset 0 0 0 1px rgba(242,193,78,.5)}
-.quick-target-seg button.on[data-target="tip"]{background:rgba(255,158,203,.20);color:#FF9ECB;box-shadow:inset 0 0 0 1px rgba(255,158,203,.5)}
+.quick-target-seg button.on[data-target="other"]{background:rgba(242,193,78,.20);color:var(--deduct);box-shadow:inset 0 0 0 1px rgba(242,193,78,.5)}
+.quick-target-seg button.on[data-target="tip"]{background:rgba(255,158,203,.20);color:var(--tip);box-shadow:inset 0 0 0 1px rgba(255,158,203,.5)}
 .quick-target-seg button:disabled{opacity:.32;cursor:not-allowed}
 [data-theme="light"] .quick-target-seg button.on[data-target="amount"]{color:#15803D}
 [data-theme="light"] .quick-target-seg button.on[data-target="other"]{color:#B45309}
@@ -4035,8 +4035,8 @@ button{-webkit-tap-highlight-color:transparent}
 .quick-target-seg button{width:100%;min-height:50px;height:50px;border:2px solid var(--border-strong,rgba(154,166,184,.26));border-radius:14px;background:var(--card-elevated);color:var(--text);font-size:16px;font-weight:900;letter-spacing:.02em;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 .quick-target-seg button:active{transform:scale(.98)}
 .quick-target-seg button.on[data-target="amount"]{background:#2FBF8F!important;color:#05241A!important;border-color:#2FBF8F;box-shadow:0 4px 14px rgba(47,191,143,.35)}
-.quick-target-seg button.on[data-target="other"]{background:#F2C14E!important;color:#3A2A00!important;border-color:#F2C14E;box-shadow:0 4px 14px rgba(242,193,78,.35)}
-.quick-target-seg button.on[data-target="tip"]{background:#FF9ECB!important;color:#4A1030!important;border-color:#FF9ECB;box-shadow:0 4px 14px rgba(255,158,203,.35)}
+.quick-target-seg button.on[data-target="other"]{background:#F2C14E!important;color:#3A2A00!important;border-color:var(--deduct);box-shadow:0 4px 14px rgba(242,193,78,.35)}
+.quick-target-seg button.on[data-target="tip"]{background:#FF9ECB!important;color:#4A1030!important;border-color:var(--tip);box-shadow:0 4px 14px rgba(255,158,203,.35)}
 [data-theme="light"] .quick-target-seg button.on[data-target="amount"]{color:#05241A!important}
 [data-theme="light"] .quick-target-seg button.on[data-target="other"]{color:#3A2A00!important}
 [data-theme="light"] .quick-target-seg button.on[data-target="tip"]{color:#4A1030!important}
@@ -4061,26 +4061,26 @@ button{-webkit-tap-highlight-color:transparent}
 #tipBox.quick-target .qt-tag{display:inline-block;background:#FF9ECB}
 #otherReturnBox .combo-wrap input,#tipBox .combo-wrap input{font-size:22px!important;font-weight:850}
 #txBottomSheet .qt-manual{flex:none;width:36px;height:36px;border-radius:10px;border:1px solid var(--border);background:var(--card-elevated);color:var(--text-muted);font:inherit;font-size:15px;cursor:pointer;display:flex;align-items:center;justify-content:center}
-#txBottomSheet .business-date-hint{margin:5px 2px 2px;font-size:12px;font-weight:750;color:#F2C14E;line-height:1.45}
+#txBottomSheet .business-date-hint{margin:5px 2px 2px;font-size:12px;font-weight:750;color:var(--deduct);line-height:1.45}
 [data-theme="light"] #txBottomSheet .business-date-hint{color:#B45309}
 
 /* ===== v18.7.9 營業日整包 ===== */
 .day-count-heading{grid-template-columns:92px minmax(0,1fr) 68px!important}
 .day-count-heading>.day-date-label{flex-direction:column!important;justify-content:center!important;gap:0!important;line-height:1.15}
 .day-count-heading>.day-date-label .ddl-row{display:flex;align-items:center;gap:3px}
-.day-count-heading>.day-date-label .ddl-biz{color:#B99AFF;font-size:10px;font-weight:850}
-.day-summary-btn{width:68px!important;min-width:68px!important;justify-self:stretch!important;margin:0!important;background:rgba(185,154,255,.16)!important;border:1px solid rgba(185,154,255,.45)!important;color:#B99AFF!important;border-radius:12px;font-weight:850;font-size:13px;white-space:nowrap}
+.day-count-heading>.day-date-label .ddl-biz{color:var(--avg);font-size:10px;font-weight:850}
+.day-summary-btn{width:68px!important;min-width:68px!important;justify-self:stretch!important;margin:0!important;background:rgba(185,154,255,.16)!important;border:1px solid rgba(185,154,255,.45)!important;color:var(--avg)!important;border-radius:12px;font-weight:850;font-size:13px;white-space:nowrap}
 @media(max-width:380px){.day-count-heading{grid-template-columns:84px minmax(0,1fr) 62px!important}.day-summary-btn{width:62px!important;min-width:62px!important;font-size:12px}}
-.cross-midnight-sep{display:flex;align-items:center;gap:8px;margin:10px 2px 4px;color:#B99AFF;font-size:12px;font-weight:850}
+.cross-midnight-sep{display:flex;align-items:center;gap:8px;margin:10px 2px 4px;color:var(--avg);font-size:12px;font-weight:850}
 .cross-midnight-sep:before,.cross-midnight-sep:after{content:"";flex:1;height:1px;background:rgba(185,154,255,.35)}
 .tx-swipe.late .tx-item,.dt-swipe.late .dt-main{border-left:3px solid #B99AFF;background:rgba(185,154,255,.06)}
 .cal-cell{position:relative}
 .cal-moon{position:absolute;top:2px;right:4px;font-size:9px;line-height:1}
 .biz-chips{display:flex;gap:6px;margin-top:8px}
 .biz-chips button{flex:1;min-height:40px;border-radius:11px;background:var(--card-elevated,#151B26);border:1px solid var(--border);color:var(--text);font-size:13px;font-weight:800}
-.biz-chips button.on{background:rgba(185,154,255,.18);border-color:#B99AFF;color:#B99AFF}
-.business-date-hint{color:#B99AFF!important}
-.tx-date-warn{color:#F2C14E;font-size:12px;font-weight:700;margin-top:6px}
+.biz-chips button.on{background:rgba(185,154,255,.18);border-color:var(--avg);color:var(--avg)}
+.business-date-hint{color:var(--avg)!important}
+.tx-date-warn{color:var(--deduct);font-size:12px;font-weight:700;margin-top:6px}
 .day-summary-grid{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:10px}
 .day-summary-grid div{background:var(--card-elevated,#151B26);border:1px solid var(--border);border-radius:13px;padding:9px}
 .day-summary-grid small{color:var(--muted,#9AA6B8);font-size:11px;font-weight:700}
@@ -4094,7 +4094,7 @@ button{-webkit-tap-highlight-color:transparent}
 .cal-weeknav{display:flex;align-items:center;gap:6px;margin-bottom:8px}
 .cal-weeknav button{min-height:38px;border-radius:11px;border:1px solid var(--border);background:var(--card-elevated,#151B26);color:var(--text);font:inherit;font-size:13px;font-weight:800;padding:0 10px;cursor:pointer}
 .cal-weeknav .cal-week-label{flex:1;text-align:center;font-size:12.5px;font-weight:800;color:var(--text-muted);font-variant-numeric:tabular-nums;white-space:nowrap}
-.cal-weeknav #calExpandBtn{color:#72C8FF;border-color:rgba(114,200,255,.4)}
+.cal-weeknav #calExpandBtn{color:var(--trip);border-color:rgba(114,200,255,.4)}
 .cal-week-strip{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;touch-action:pan-y}
 .cal-week-strip .cal-cell{height:66px;padding:5px 1px 4px}
 .cal-wd{font-size:10px;font-weight:700;color:var(--text-muted);line-height:1.2}
@@ -4106,7 +4106,7 @@ button{-webkit-tap-highlight-color:transparent}
 .cal-today-dot{position:absolute;left:50%;bottom:3px;transform:translateX(-50%);width:6px;height:6px;border-radius:50%;background:#3ED598}
 .cal-cell.selected{border-color:#5B8CFF!important;box-shadow:0 0 0 1.5px #5B8CFF!important;background:rgba(91,140,255,.14)!important}
 /* 金額熱度：賺多亮、少淡 */
-.cal-cell .cal-badge-inc{color:#3ED598;background:rgba(62,213,152,.10)}
+.cal-cell .cal-badge-inc{color:var(--income);background:rgba(62,213,152,.10)}
 .cal-cell.income-lvl-1 .cal-badge-inc{opacity:.55}
 .cal-cell.income-lvl-2 .cal-badge-inc{opacity:.75}
 .cal-cell.income-lvl-3 .cal-badge-inc{opacity:.92;background:rgba(62,213,152,.18)}
@@ -4456,6 +4456,52 @@ button:active{transform:scale(.97);filter:brightness(.92)}
 .tx-fest-tag,.dt-fest-tag{display:inline-block;padding:1px 7px;border-radius:999px;font-size:10.5px;font-weight:850;color:var(--cross);background:color-mix(in srgb,var(--cross) 15%,transparent);vertical-align:1px;white-space:nowrap}
 .toast .toast-undo{margin-left:8px;padding:2px 10px;border-radius:999px;border:1px solid var(--cross);background:transparent;color:var(--cross);font-weight:850;cursor:pointer}
 
+
+/* v18.10.1 細部美化（只動樣式） */
+/* 1 標題字距 */
+.header-title,.period-label{letter-spacing:.04em}
+.section-title,.cal-section-head,.chart-card h3,.summary-card h3,.fest-plan-name,.fest-breakdown h4,.dt-day h3{letter-spacing:.03em}
+.tx-info h4,.dt-name{letter-spacing:.015em}
+.day-kpi-label,.shift-metric-label,.kpi-cell small{letter-spacing:.06em}
+/* 2 分隔線兩端漸層淡出 */
+.set-row,.stat-row{border-bottom:0;position:relative}
+.set-row::after,.stat-row::after{content:'';position:absolute;left:14px;right:14px;bottom:0;height:1px;background:linear-gradient(90deg,transparent,var(--border-strong),transparent);pointer-events:none}
+.set-row:last-child::after,.stat-row:last-child::after{display:none}
+.dt-row{position:relative}
+.dt-swipe:not(:last-child) .dt-row::after{content:'';position:absolute;left:14px;right:14px;bottom:0;height:1px;background:linear-gradient(90deg,transparent,var(--border),transparent);pointer-events:none}
+.fest-bd-row+.fest-bd-row{border-top:0;background-image:linear-gradient(90deg,transparent,var(--border),transparent);background-size:100% 1px;background-repeat:no-repeat;background-position:top left}
+/* 3 語意色統一（收入綠/支出珊瑚/回金琥珀/小費粉/加成紫） */
+.inc-color{color:var(--income)!important}.exp-color{color:var(--expense)!important}
+.deduct-color{color:var(--deduct)!important}.tip-color{color:var(--tip)!important}
+.fest-tag,.dt-fest,.kpi-fest{color:var(--cross)}
+/* 4 功能圖示線寬統一 */
+svg[fill="none"]{stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.shift-metric-label svg,.set-ico svg,.bt-ico svg,.tab-nav-btn svg{stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+/* 5 同步/切頁骨架淡色閃爍（克制） */
+@keyframes skelShimmer{0%{background-position:180% 0}100%{background-position:-80% 0}}
+body.syncing .calendar-card,body.syncing .summary-card{position:relative;overflow:hidden}
+body.syncing .calendar-card::after,body.syncing .summary-card::after{content:'';position:absolute;inset:0;pointer-events:none;background:linear-gradient(100deg,transparent 35%,color-mix(in srgb,var(--text) 5%,transparent) 50%,transparent 65%);background-size:220% 100%;animation:skelShimmer 1.6s ease-in-out infinite}
+.tab-view.skel-flash{position:relative}
+.tab-view.skel-flash::before{content:'';position:absolute;left:0;right:0;top:0;height:120px;pointer-events:none;z-index:1;border-radius:18px;background:linear-gradient(100deg,transparent 35%,color-mix(in srgb,var(--text) 4%,transparent) 50%,transparent 65%);background-size:220% 100%;animation:skelShimmer .7s ease-out 1}
+@media (prefers-reduced-motion:reduce){body.syncing .calendar-card::after,body.syncing .summary-card::after,.tab-view.skel-flash::before{animation:none}}
+/* 6 同步月亮旋轉指示 */
+.sync-moon{display:inline-block;margin-right:4px;animation:moonSpin 1.1s linear infinite}
+@keyframes moonSpin{0%{transform:rotate(0)}100%{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.sync-moon{animation:none}}
+/* 7 篩選 chip 選中勾勾+底色加深 */
+.dt-chips button.on::before,.dt-seg button.on::before,.plan-cat-chip.on::before{content:'✓ ';font-weight:900}
+.dt-chips button.on,.dt-seg button.on{box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--accent) 55%,transparent),0 2px 8px rgba(0,0,0,.22)}
+.day-filter-btn.on{box-shadow:inset 0 0 0 1px rgba(114,200,255,.45)!important}
+.analysis-subtab.active{box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--accent) 50%,transparent),0 2px 8px rgba(0,0,0,.2)}
+/* 8 帳務列備註斜體淡色 */
+.tx-note{font-style:italic;color:var(--text-muted);opacity:.85}
+.dt-name small{font-style:normal}
+.dt-name small .tx-note{font-style:italic}
+/* 9 底部安全邊距 */
+.container{padding-bottom:calc(var(--tabbar-h,72px) + 36px + env(safe-area-inset-bottom,0px))}
+.tabbar{padding-bottom:calc(10px + env(safe-area-inset-bottom,0px))}
+.bottom-sheet{padding-bottom:calc(14px + env(safe-area-inset-bottom,0px))}
+.toast{margin-bottom:env(safe-area-inset-bottom,0px)}
 @media (max-width:380px){
  .header-actions .vmp-btn{min-width:30px;padding:0 6px}
  .shift-take strong{font-size:24px}.shift-metric{padding:0 9px}.shift-metric strong{font-size:17px}
@@ -4823,7 +4869,7 @@ button:active{transform:scale(.97);filter:brightness(.92)}
       </label>
       <div class="cutoff-axis" id="cutoffAxis" aria-hidden="true"></div>
     </div>
-    <div class="app-version">運轉帳本 v18.10.0</div>
+    <div class="app-version">運轉帳本 v18.10.1</div>
     <div class="set-card">
       <div class="set-sync-info" id="settingsSyncInfo">同步狀態讀取中…</div>
       <div class="set-sync-actions"><button type="button" class="btn-primary-x" onclick="syncWithCloud(true)">立即完整同步</button></div>
@@ -5598,9 +5644,10 @@ button:active{transform:scale(.97);filter:brightness(.92)}
     if (!btn) return;
     clearTimeout(_syncBtnTimer);
     btn.classList.remove('busy', 'done');
+    document.body.classList.toggle('syncing', !!isBusy);
     if (isBusy) {
       btn.classList.add('busy');
-      btn.innerHTML = '<span class="sync-spinner"></span><span class="sync-btn-txt">同步中</span>';
+      btn.innerHTML = '<span class="sync-moon" aria-hidden="true">🌙</span><span class="sync-btn-txt">同步中</span>';
     } else if (stateText === '已同步') {
       btn.classList.add('done');
       btn.innerHTML = '<span class="sync-btn-txt">已同步 ✓</span>';
@@ -6190,6 +6237,15 @@ button:active{transform:scale(.97);filter:brightness(.92)}
     return base || tx.date || '';
   }
 
+  // v18.10.1 美化：副標中備註段斜體淡色（其餘資訊維持原樣）
+  function formatTxSubtitleHtml(tx) {
+    const cleanNote = extractCleanNote(tx);
+    const plain = formatTxSubtitle(tx);
+    if (!cleanNote || !plain.includes(cleanNote)) return safeHtml(plain);
+    const idx = plain.lastIndexOf(cleanNote);
+    return safeHtml(plain.slice(0, idx)) + '<span class="tx-note">' + safeHtml(cleanNote) + '</span>' + safeHtml(plain.slice(idx + cleanNote.length));
+  }
+
   function isOtherDeductExpense(tx) {
     if (tx.type !== 'expense') return false;
     if (tx.category === 'other_deduct_fee') return true;
@@ -6291,9 +6347,9 @@ button:active{transform:scale(.97);filter:brightness(.92)}
     document.getElementById('daySummaryTitle').textContent=`🌙 ${d.getMonth()+1}/${d.getDate()}（${wk}）營業日摘要`;
     document.getElementById('daySummarySub').textContent=`${period} · 工時 ${formatDuration(ms)}${cross?` · 含跨午夜 ${cross} 筆`:''}`;
     document.getElementById('daySummaryGrid').innerHTML=
-      `<div><small>淨利</small><b style="color:#3ED598">$${net.toLocaleString()}</b></div><div><small>時薪</small><b>${rate?`$${rate.toLocaleString()}/h`:'--'}</b></div>`+
-      `<div><small>趟數／均價</small><b><span style="color:#72C8FF">${trips} 趟</span> · <span style="color:#B99AFF">$${avg.toLocaleString()}</span></b></div><div><small>回金／小費</small><b><span style="color:#F2C14E">$${ded.toLocaleString()}</span> / <span style="color:#FF9ECB">$${tip.toLocaleString()}</span></b></div>`+
-      `<div><small>${festNames.size?[...festNames.keys()].map(safeHtml).join('、'):'🎉 節日加成'}</small><b style="color:var(--cross)">$${fest.toLocaleString()}</b></div><div><small>實拿</small><b style="color:#3ED598">$${inc.toLocaleString()}</b></div>`;
+      `<div><small>淨利</small><b style="color:var(--income)">$${net.toLocaleString()}</b></div><div><small>時薪</small><b>${rate?`$${rate.toLocaleString()}/h`:'--'}</b></div>`+
+      `<div><small>趟數／均價</small><b><span style="color:var(--trip)">${trips} 趟</span> · <span style="color:var(--avg)">$${avg.toLocaleString()}</span></b></div><div><small>回金／小費</small><b><span style="color:var(--deduct)">$${ded.toLocaleString()}</span> / <span style="color:var(--tip)">$${tip.toLocaleString()}</span></b></div>`+
+      `<div><small>${festNames.size?[...festNames.keys()].map(safeHtml).join('、'):'🎉 節日加成'}</small><b style="color:var(--cross)">$${fest.toLocaleString()}</b></div><div><small>實拿</small><b style="color:var(--income)">$${inc.toLocaleString()}</b></div>`;
     setModalOpen('daySummaryBackdrop',true);
   }
   function closeDaySummary(){ setModalOpen('daySummaryBackdrop',false); }
@@ -6884,7 +6940,7 @@ button:active{transform:scale(.97);filter:brightness(.92)}
 
   function dtRow(t) {
     const cat = findCategoryInfo(t.type, t.category), inc = t.type === 'income';
-    const note = [formatTxTime(t), extractCleanNote(t) || (getTxTipAmount(t) ? `小費 +$${getTxTipAmount(t)}` : ''), getTxFestival(t) > 0 ? txFestivalLabel(t) : ''].filter(Boolean).join(' · ');
+    const _cn = extractCleanNote(t); const noteHtml = [safeHtml(formatTxTime(t)), _cn ? '<span class="tx-note">' + safeHtml(_cn) + '</span>' : (getTxTipAmount(t) ? safeHtml(`小費 +$${getTxTipAmount(t)}`) : ''), getTxFestival(t) > 0 ? safeHtml(txFestivalLabel(t)) : ''].filter(Boolean).join(' · ');
     const id = safeHtml(String(t.id));
     const expanded = detailOpen.has(String(t.id));
     const detailRowsHtml = [
@@ -6902,7 +6958,7 @@ button:active{transform:scale(.97);filter:brightness(.92)}
     ].map(([k,v]) => `<div class="dt-detail-cell"><small>${safeHtml(k)}</small><strong>${safeHtml(String(v))}</strong></div>`).join('');
     return `<div class="dt-swipe ${expanded ? 'expanded' : ''}${isCrossMidnightTx(t) ? ' late' : ''}" data-txid="${id}"><div class="dt-main"><div class="dt-row" role="button" tabindex="0" aria-expanded="${expanded}" aria-label="${expanded ? '收合' : '展開'}${safeHtml(cat.name)}帳目詳細資訊">
       <span class="dt-ico" style="--cat:${safeCategoryColor(cat.color)}">${safeHtml(cat.icon)}</span>
-      <span class="dt-name">${safeHtml(cat.name)}<small>${safeHtml(note)}</small></span>
+      <span class="dt-name">${safeHtml(cat.name)}<small>${noteHtml}</small></span>
       <span class="dt-amt ${inc ? 'inc-color' : 'exp-color'}">${inc ? '+' : '-'}$${Number(t.amount || 0).toLocaleString()}${inc && getTxReturnTotal(t) > 0 ? `<small>回金 -$${getTxReturnTotal(t).toLocaleString()}</small>` : ''}${inc && getTxFestival(t) > 0 ? `<small class="dt-fest">${safeHtml(txFestivalLabel(t))}</small>` : ''}</span>
     </div><div class="dt-detail-panel" ${expanded ? '' : 'hidden'}>${detailRowsHtml}</div></div><button type="button" class="dt-act dt-edit" data-id="${id}">修改</button><button type="button" class="dt-act dt-del" data-id="${id}">刪除</button></div>`;
   }
@@ -7374,7 +7430,7 @@ button:active{transform:scale(.97);filter:brightness(.92)}
             <div class="tx-icon" style="--cat:${safeCategoryColor(cat.color)}">${safeHtml(cat.icon)}</div>
             <div class="tx-info">
               <h4>${safeHtml(cat.name)}</h4>
-              <p>${safeHtml(cleanSubtitle || '無備註')}</p>
+              <p>${cleanSubtitle ? formatTxSubtitleHtml(t) : '無備註'}</p>
             </div>
           </div>
           <div class="tx-right">
@@ -7603,12 +7659,12 @@ button:active{transform:scale(.97);filter:brightness(.92)}
           },
           {
             type: 'bar', label: '回金', data: rows.map(row => row ? row.returns : 0),
-            backgroundColor: 'rgba(245,158,11,.78)', borderColor: 'rgba(245,158,11,.95)', borderWidth: 1,
+            backgroundColor: 'rgba(242,193,78,.78)', borderColor: 'rgba(242,193,78,.95)', borderWidth: 1,
             borderRadius: 5, maxBarThickness: isWeek ? 25 : viewMode === 'month' ? 18 : 28, yAxisID: 'y'
           },
           {
             type: 'line', label: '趟數', data: rows.map(row => row ? row.count : 0), yAxisID: 'yTrips',
-            borderColor: '#34D399', backgroundColor: 'rgba(52,211,153,.14)', pointBackgroundColor: '#34D399', pointBorderColor: '#10251E',
+            borderColor: '#72C8FF', backgroundColor: 'rgba(114,200,255,.14)', pointBackgroundColor: '#72C8FF', pointBorderColor: '#10251E',
             pointRadius: ctx => { const vals = rows.map(r => r ? r.count : 0); return ctx.raw > 0 && ctx.raw === Math.max(...vals) ? 4.5 : (isWeek ? 3 : 2); }, pointHoverRadius: 5, borderWidth: 2, tension: .32, fill: false
           }
         ] },
@@ -7923,7 +7979,7 @@ button:active{transform:scale(.97);filter:brightness(.92)}
     if (!targetItem) { if (drillEl) drillEl.innerHTML=''; if (selectedDrillCategoryId) selectedDrillCategoryId=null; }
     else {
       const matched = periodList.filter(tx => isReturn ? (targetItem.catId === 'fixed' ? ((tx.type==='income' && (Number(tx.deduction)||0)>0) || isFixedDeductExpense(tx)) : ((tx.type==='income' && (Number(tx.otherReturnAmount)||0)>0) || isOtherDeductExpense(tx))) : isIncome ? tx.type==='income' && normalizeCategoryKey('income',tx.category)===targetItem.catId : tx.type==='expense' && !isFixedDeductExpense(tx) && !isOtherDeductExpense(tx) && normalizeCategoryKey('expense',tx.category)===targetItem.catId).sort((a,b)=>String(b.date).localeCompare(String(a.date)));
-      drillEl.innerHTML = `<div class="cat-drilldown-box"><div class="cat-drilldown-header"><span>${safeHtml(targetItem.icon)} ${safeHtml(targetItem.name)} 明細（${matched.length} 筆）</span><button type="button" class="header-btn btn-sm" data-drill-collapse>收合 ✕</button></div><div class="cat-drilldown-list">${matched.map(tx=>`<div class="cat-drilldown-item"><div class="min0"><div class="drill-date">${safeHtml(tx.date)}</div><div class="drill-sub">${safeHtml(formatTxSubtitle(tx)||'無備註')}</div></div><strong class="drill-amt ${isIncome?'inc-color':isReturn?'deduct-color':'exp-color'}">$${Number(tx.amount||0).toLocaleString()}</strong></div>`).join('')}</div></div>`;
+      drillEl.innerHTML = `<div class="cat-drilldown-box"><div class="cat-drilldown-header"><span>${safeHtml(targetItem.icon)} ${safeHtml(targetItem.name)} 明細（${matched.length} 筆）</span><button type="button" class="header-btn btn-sm" data-drill-collapse>收合 ✕</button></div><div class="cat-drilldown-list">${matched.map(tx=>`<div class="cat-drilldown-item"><div class="min0"><div class="drill-date">${safeHtml(tx.date)}</div><div class="drill-sub">${formatTxSubtitle(tx) ? formatTxSubtitleHtml(tx) : '無備註'}</div></div><strong class="drill-amt ${isIncome?'inc-color':isReturn?'deduct-color':'exp-color'}">$${Number(tx.amount||0).toLocaleString()}</strong></div>`).join('')}</div></div>`;
       drillEl.querySelector('[data-drill-collapse]')?.addEventListener('click', () => toggleDrillCategory(targetItem.catId));
     }
   }
@@ -7989,6 +8045,8 @@ button:active{transform:scale(.97);filter:brightness(.92)}
     target.classList.remove('fade-in');
     void target.offsetWidth;
     target.classList.add('fade-in');
+    target.classList.remove('skel-flash'); void target.offsetWidth; target.classList.add('skel-flash');
+    setTimeout(() => target.classList.remove('skel-flash'), 750);
     document.getElementById('tabCalendar').classList.toggle('active', tab === 'calendar');
     document.getElementById('tabChart').classList.toggle('active', tab === 'chart');
     if (tab !== 'settings') lastMainTab = tab;
