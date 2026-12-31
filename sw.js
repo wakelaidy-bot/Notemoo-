@@ -1,6 +1,6 @@
 // 運轉帳本離線快取；API 請求不經過 Service Worker。
-// v18.13.0：全面檢查修復。
-const CACHE = 'driver-ledger-cache-v18-13-0';
+// v18.14.0：全面檢查修復。
+const CACHE = 'driver-ledger-cache-v18-14-0';
 const CACHE_PREFIX = 'driver-ledger-cache-';
 const LEGACY_CACHE = 'ledger-v1';
 
@@ -44,6 +44,7 @@ self.addEventListener('fetch', event => {
           } catch (_) {}
         }
         await cache.put(request, response.clone());
+        if (request.mode === 'navigate') { try { await cache.put('./', response.clone()); await cache.put('./index.html', response.clone()); } catch (_) {} }
       }
       return response;
     }).catch(() => null);
