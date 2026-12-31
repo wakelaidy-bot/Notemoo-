@@ -4570,6 +4570,37 @@ body{background:radial-gradient(340px 240px at 88% -60px,rgba(242,193,78,.075),t
 .heat-detail{margin-top:9px;font-size:12px;color:var(--text-muted);font-variant-numeric:tabular-nums}
 .heat-detail b{color:var(--income)}
 .heat-empty{font-size:12px;color:var(--text-muted);line-height:1.6;padding:8px 2px}
+
+/* v18.11.1 標題同行 + 流水帳篩選一行 */
+.heat-title,.time-slot-title{flex-wrap:nowrap!important;white-space:nowrap;align-items:baseline}
+.heat-title>span,.time-slot-title>span{flex:none;white-space:nowrap}
+.heat-title small,.time-slot-title small{flex:1;min-width:0;text-align:right;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:10px}
+.dt-seg{grid-template-columns:repeat(5,minmax(0,1fr))!important;gap:3px!important;padding:3px!important}
+.dt-seg button{min-width:0;padding:0 1px!important;font-size:12.5px!important;font-weight:800;white-space:nowrap;overflow:hidden}
+.dt-seg button b{font-size:9.5px;font-weight:800;opacity:.75;font-variant-numeric:tabular-nums;margin-left:1px;vertical-align:1px}
+.dt-seg button.on{border-radius:10px}
+@media(max-width:380px){.dt-seg button{font-size:11.5px!important}.dt-seg button b{font-size:9px}}
+
+/* v18.11.1 熱力圖 2 小時一格 */
+.heat-grid2{grid-template-columns:24px repeat(12,minmax(0,1fr))!important;gap:3px!important}
+.heat-hour{font-size:9.5px;color:var(--text-muted);text-align:center;font-variant-numeric:tabular-nums}
+.heat-grid2 .heat-cell{height:27px;border-radius:6px;font-size:12px;line-height:1;color:#06281a;display:grid;place-items:center}
+.heat-cell.lv0{background:color-mix(in srgb,var(--text) 6%,transparent)}
+.heat-cell.lv1,.heat-legend i.lv1{background:rgba(62,213,152,.18)}
+.heat-cell.lv2,.heat-legend i.lv2{background:rgba(62,213,152,.36)}
+.heat-cell.lv3,.heat-legend i.lv3{background:rgba(62,213,152,.55)}
+.heat-cell.lv4,.heat-legend i.lv4{background:rgba(62,213,152,.76)}
+.heat-cell.lv5,.heat-legend i.lv5{background:rgba(62,213,152,1)}
+.heat-cell.best{outline:2px solid #FFD60A;outline-offset:-2px;font-weight:900}
+.heat-legend{display:flex;align-items:center;gap:4px;margin-top:8px;font-size:10px;color:var(--text-muted)}
+.heat-legend i{width:16px;height:10px;border-radius:3px;display:block}
+.heat-legend-star{margin-left:auto;color:#FFD60A;font-weight:800}
+.heat-top{margin-top:10px;border-top:1px solid var(--border);padding-top:9px}
+.heat-top-title{font-size:12px;font-weight:850;margin-bottom:6px}
+.heat-top-row{display:grid;grid-template-columns:20px 1fr auto 44px;gap:8px;align-items:center;padding:5px 2px;font-size:12.5px;font-variant-numeric:tabular-nums}
+.heat-top-row b{color:var(--income);text-align:right}
+.heat-top-row small{color:var(--text-muted);text-align:right}
+.heat-rank{width:18px;height:18px;border-radius:50%;display:grid;place-items:center;background:color-mix(in srgb,var(--income) 18%,transparent);color:var(--income);font-size:10.5px;font-weight:900}
 </style>
 </head>
 <body data-tab="calendar">
@@ -4885,7 +4916,7 @@ body{background:radial-gradient(340px 240px at 88% -60px,rgba(242,193,78,.075),t
       </div>
     </div>
     <div class="dt-seg" id="dtSeg">
-      <button type="button" data-f="all" class="on">全部</button><button type="button" data-f="income">收入</button><button type="button" data-f="expense">支出</button><button type="button" data-f="return">回金</button><button type="button" data-f="festival">🎉 節日加成</button>
+      <button type="button" data-f="all" class="on">全部</button><button type="button" data-f="income">收入</button><button type="button" data-f="expense">支出</button><button type="button" data-f="return">回金</button><button type="button" data-f="festival">🎉加成</button>
     </div>
     <div class="dt-tools">
       <span class="dt-search-wrap"><input type="search" id="dtSearch" placeholder="搜尋分類、備註、金額" aria-label="搜尋流水帳"><button type="button" id="dtSearchClear" aria-label="清除搜尋" hidden>✕</button></span>
@@ -4934,7 +4965,7 @@ body{background:radial-gradient(340px 240px at 88% -60px,rgba(242,193,78,.075),t
       </label>
       <div class="cutoff-axis" id="cutoffAxis" aria-hidden="true"></div>
     </div>
-    <div class="app-version">運轉帳本 v18.11.0</div>
+    <div class="app-version">運轉帳本 v18.11.1</div>
     <div class="set-card">
       <div class="set-sync-info" id="settingsSyncInfo">同步狀態讀取中…</div>
       <div class="set-sync-actions"><button type="button" class="btn-primary-x" onclick="syncWithCloud(true)">立即完整同步</button></div>
@@ -7083,7 +7114,7 @@ body{background:radial-gradient(340px 240px at 88% -60px,rgba(242,193,78,.075),t
     const segCounts = { all: baseRows.length, income: baseRows.filter(t=>t.type==='income').length, expense: baseRows.filter(t=>t.type==='expense'&&!dtIsReturn(t)).length, return: baseRows.filter(t=>dtIsReturn(t)||getTxReturnTotal(t)>0).length, festival: baseRows.filter(t=>getTxFestival(t)>0).length };
     document.querySelectorAll('#dtSeg button').forEach(b => {
       b.classList.toggle('on', b.dataset.f === detailFilter);
-      const labels = { all:'全部', income:'收入', expense:'支出', return:'回金', festival:'🎉 節日加成' };
+      const labels = { all:'全部', income:'收入', expense:'支出', return:'回金', festival:'🎉加成' };
       b.innerHTML = `${labels[b.dataset.f]} <b>${segCounts[b.dataset.f] || 0}</b>`;
     });
     const q = document.getElementById('dtSearch').value.trim();
@@ -7234,6 +7265,7 @@ body{background:radial-gradient(340px 240px at 88% -60px,rgba(242,193,78,.075),t
   function renderYearReview() {
     const el = document.getElementById('yearReview');
     if (!el) return;
+    if (viewMode !== 'year') { el.hidden = true; el.innerHTML = ''; return; }
     const y = String(currentYear);
     const st = periodStats(y);
     const byDay = {}, byMonthNet = {};
@@ -7261,18 +7293,19 @@ body{background:radial-gradient(340px 240px at 88% -60px,rgba(242,193,78,.075),t
     </div>`;
   }
   function heatmapData(prefix) {
-    const grid = Array.from({ length: 7 }, () => Array.from({ length: 24 }, () => ({ take: 0, count: 0 })));
+    // 2 小時一格：00-02 … 22-24 共 12 欄 × 星期 7 列
+    const grid = Array.from({ length: 7 }, () => Array.from({ length: 12 }, () => ({ take: 0, count: 0 })));
     let timed = 0, max = 0;
     transactions.forEach(t => {
       if (t.type !== 'income' || !t.date || !t.date.startsWith(prefix)) return;
       const txTime = validTxTime(t);
       if (!txTime) return;
       const wd = (parseDateYMD(t.date).getDay() + 6) % 7;
-      const hr = new Date(txTime).getHours();
+      const bin = Math.floor(new Date(txTime).getHours() / 2);
       const take = getTxGrossRevenue(t) - getTxReturnTotal(t) + getTxTipAmount(t) + getTxFestival(t);
-      grid[wd][hr].take += take; grid[wd][hr].count += 1;
+      grid[wd][bin].take += take; grid[wd][bin].count += 1;
       timed += 1;
-      if (grid[wd][hr].take > max) max = grid[wd][hr].take;
+      if (grid[wd][bin].take > max) max = grid[wd][bin].take;
     });
     return { grid, timed, max };
   }
@@ -7281,30 +7314,41 @@ body{background:radial-gradient(340px 240px at 88% -60px,rgba(242,193,78,.075),t
     if (!box) return;
     const { grid, timed, max } = heatmapData(prefix);
     const wk = ['一', '二', '三', '四', '五', '六', '日'];
+    const range = bin => `${String(bin * 2).padStart(2, '0')}:00–${String(bin * 2 + 2).padStart(2, '0')}:00`;
     if (!timed) {
-      box.innerHTML = '<div class="heat-box"><div class="heat-title"><span>🔥 最賺時段</span><small>星期 × 小時</small></div><div class="heat-empty">🌙 尚無帶時間的收入紀錄，累積幾天後這裡會顯示哪個星期幾點最賺，方便排班。</div></div>';
+      box.innerHTML = '<div class="heat-box"><div class="heat-title"><span>🔥 最賺時段</span><small>星期×2小時 · 依實拿</small></div><div class="heat-empty">🌙 尚無帶時間的收入紀錄，累積幾天後這裡會顯示哪個星期幾點最賺，方便排班。</div></div>';
       return;
     }
-    let best = null;
-    grid.forEach((row, wd) => row.forEach((c, hr) => { if (c.count && (!best || c.take > best.take)) best = { wd, hr, ...c }; }));
+    const ranked = [];
+    grid.forEach((row, wd) => row.forEach((c, bin) => { if (c.count) ranked.push({ wd, bin, ...c }); }));
+    ranked.sort((a, b) => b.take - a.take);
+    const best = ranked[0] || null;
+    const level = take => {
+      if (!(take > 0) || !(max > 0)) return 0;
+      const r = take / max;
+      return r <= 0.2 ? 1 : r <= 0.4 ? 2 : r <= 0.6 ? 3 : r <= 0.8 ? 4 : 5;
+    };
+    const head = '<span></span>' + Array.from({ length: 12 }, (_, bin) => `<span class="heat-hour">${bin * 2}</span>`).join('');
     const cells = grid.map((row, wd) =>
-      `<span class="heat-day">${wk[wd]}</span>` + row.map((c, hr) => {
-        const a = max > 0 && c.take > 0 ? (0.14 + 0.86 * (c.take / max)).toFixed(2) : 0;
-        const bg = c.take > 0 ? ` style="background:rgba(62,213,152,${a})"` : '';
-        return `<button type="button" class="heat-cell" data-wd="${wd}" data-hr="${hr}"${bg} aria-label="週${wk[wd]} ${hr}點 實拿 $${Math.round(c.take).toLocaleString()} ${c.count}趟"></button>`;
+      `<span class="heat-day">${wk[wd]}</span>` + row.map((c, bin) => {
+        const isBest = best && best.wd === wd && best.bin === bin;
+        return `<button type="button" class="heat-cell lv${level(c.take)}${isBest ? ' best' : ''}" data-wd="${wd}" data-bin="${bin}" aria-label="週${wk[wd]} ${range(bin)} 實拿 $${Math.round(c.take).toLocaleString()} ${c.count}趟">${isBest ? '★' : ''}</button>`;
       }).join('')
     ).join('');
-    box.innerHTML = `<div class="heat-box"><div class="heat-title"><span>🔥 最賺時段</span><small>星期（營業日）× 小時 · 依實拿著色</small></div>
-      <div class="heat-grid">${cells}</div>
-      <div class="heat-hours"><span></span>${[0,3,6,9,12,15,18,21].map(h => `<span>${h}</span>`).join('')}</div>
-      <div class="heat-detail" id="heatDetail">${best ? `最賺：週${wk[best.wd]} ${best.hr}:00–${best.hr + 1}:00 · 實拿 <b>$${Math.round(best.take).toLocaleString()}</b> · ${best.count} 趟（點格子看其他時段）` : ''}</div></div>`;
+    const top3 = ranked.slice(0, 3).map((c, i) =>
+      `<div class="heat-top-row"><span class="heat-rank">${i + 1}</span><span>週${wk[c.wd]} ${range(c.bin)}</span><b>$${Math.round(c.take).toLocaleString()}</b><small>${c.count} 趟</small></div>`).join('');
+    box.innerHTML = `<div class="heat-box"><div class="heat-title"><span>🔥 最賺時段</span><small>星期×2小時 · 依實拿</small></div>
+      <div class="heat-grid heat-grid2">${head}${cells}</div>
+      <div class="heat-legend"><span>少</span>${[1,2,3,4,5].map(l => `<i class="lv${l}"></i>`).join('')}<span>多</span><span class="heat-legend-star">★ 最賺</span></div>
+      <div class="heat-top"><div class="heat-top-title">最賺 TOP3 時段</div>${top3}</div>
+      <div class="heat-detail" id="heatDetail">${best ? `★ 週${wk[best.wd]} ${range(best.bin)} · 實拿 <b>$${Math.round(best.take).toLocaleString()}</b> · ${best.count} 趟（點格子看其他時段）` : ''}</div></div>`;
     box.querySelectorAll('.heat-cell').forEach(cell => cell.addEventListener('click', () => {
       box.querySelectorAll('.heat-cell.sel').forEach(x => x.classList.remove('sel'));
       cell.classList.add('sel');
-      const wd = Number(cell.dataset.wd), hr = Number(cell.dataset.hr);
-      const c = grid[wd][hr];
+      const wd = Number(cell.dataset.wd), bin = Number(cell.dataset.bin);
+      const c = grid[wd][bin];
       const d = document.getElementById('heatDetail');
-      if (d) d.innerHTML = `週${wk[wd]} ${hr}:00–${hr + 1}:00 · 實拿 <b>$${Math.round(c.take).toLocaleString()}</b> · ${c.count} 趟`;
+      if (d) d.innerHTML = `週${wk[wd]} ${range(bin)} · 實拿 <b>$${Math.round(c.take).toLocaleString()}</b> · ${c.count} 趟`;
     }));
   }
   function renderAll() {
@@ -10949,7 +10993,7 @@ body{background:radial-gradient(340px 240px at 88% -60px,rgba(242,193,78,.075),t
         timedCount += 1;
       });
       const maxSlotCount = Math.max(0, ...slots.map(slot => slot.count));
-      slotBox.innerHTML = `<div class="time-slot-box"><div class="time-slot-title"><span>🕘 時段分布</span><small>僅計有記錄時間的收入（${timedCount} 筆）</small></div>${
+      slotBox.innerHTML = `<div class="time-slot-box"><div class="time-slot-title"><span>🕘 時段分布</span><small>有時間收入 ${timedCount} 筆</small></div>${
         timedCount ? `<div class="time-slot-grid">${slots.map(slot => `<div class="time-slot-card${slot.count > 0 && slot.count === maxSlotCount ? ' hot' : ''}"><span>${slot.label}</span><strong>${slot.count.toLocaleString()} 趟</strong><small>均價 $${slot.count ? Math.round(slot.amount / slot.count).toLocaleString() : 0} · $${slot.amount.toLocaleString()}</small></div>`).join('')}</div>`
           : '<div class="time-slot-empty">尚無帶時間的收入紀錄；v18.7 起新紀錄會自動記錄時間，之後就能看 22–02 等時段效率。</div>'
       }</div>`;
