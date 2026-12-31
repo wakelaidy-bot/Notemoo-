@@ -4375,7 +4375,7 @@ button:active{transform:scale(.98)}
 .kpi-fest{color:var(--cross)}
 .day-kpi-grid{grid-template-columns:repeat(5,1fr)!important}
 @media (max-width:380px){.day-kpi-grid{grid-template-columns:repeat(3,1fr)!important}}
-#txBottomSheet{height:calc(100dvh - 10px);max-height:calc(100dvh - 10px)}
+#txBottomSheet{height:auto;max-height:calc(100dvh - 10px);transition:max-height .25s ease}
 #txBottomSheet .cat-grid{max-height:156px;overflow-y:auto}
 #txBottomSheet .cat-chip{min-height:72px}
 #txBottomSheet .cat-chip>div{font-size:24px;line-height:1.15}
@@ -4740,7 +4740,7 @@ button:active{transform:scale(.98)}
       </label>
       <div class="cutoff-axis" id="cutoffAxis" aria-hidden="true"></div>
     </div>
-    <div class="app-version">運轉帳本 v18.9.0</div>
+    <div class="app-version">運轉帳本 v18.9.1</div>
     <div class="set-card">
       <div class="set-sync-info" id="settingsSyncInfo">同步狀態讀取中…</div>
       <div class="set-sync-actions"><button type="button" class="btn-primary-x" onclick="syncWithCloud(true)">立即完整同步</button></div>
