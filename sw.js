@@ -1,6 +1,6 @@
 // 運轉帳本離線快取；API 請求不經過 Service Worker。
-// v18.10.2：趨勢加成融入兩排、方案日期分開、上線五格金額修正。
-const CACHE = 'driver-ledger-cache-v18-10-2';
+// v18.10.3：上線展開KPI無加成一行四格。
+const CACHE = 'driver-ledger-cache-v18-10-3';
 const CACHE_PREFIX = 'driver-ledger-cache-';
 const LEGACY_CACHE = 'ledger-v1';
 
