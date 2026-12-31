@@ -1,6 +1,6 @@
 // 運轉帳本離線快取；API 請求不經過 Service Worker。
-// v18.8.1：上線卡三欄整寬、記一筆圖示縮小。
-const CACHE = 'driver-ledger-cache-v18-8-1';
+// v18.9.0：節日加成。
+const CACHE = 'driver-ledger-cache-v18-9-0';
 const CACHE_PREFIX = 'driver-ledger-cache-';
 const LEGACY_CACHE = 'ledger-v1';
 
