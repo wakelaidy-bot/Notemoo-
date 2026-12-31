@@ -4436,6 +4436,15 @@ button:active{transform:scale(.97);filter:brightness(.92)}
 .fest-plan-actions .danger{color:var(--error)}
 .fest-plan-actions label{margin-left:auto;display:flex;align-items:center;gap:6px;font-size:12px;font-weight:750;color:var(--text-muted)}
 .fest-plan-actions input[type=checkbox]{width:44px;height:26px;accent-color:var(--cross)}
+/* v18.11.3 方案清單整理：頂部小結＋已結束收合 */
+.fest-plan-summary{margin:10px 2px 0;font-size:12.5px;font-weight:800;color:var(--text-muted);letter-spacing:.02em}
+.fest-plan-summary b{color:var(--cross);font-variant-numeric:tabular-nums}
+.fest-plan-ended-toggle{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:46px;margin:12px 0 2px;padding:0 14px;border:1px solid var(--border);border-radius:14px;background:var(--card-elevated);color:var(--text-muted);font:inherit;font-size:13.5px;font-weight:850;cursor:pointer}
+.fest-plan-ended-toggle .chev{display:inline-block;transition:transform .18s ease;font-size:16px;line-height:1}
+.fest-plan-ended-toggle[aria-expanded="true"] .chev{transform:rotate(90deg)}
+.fest-plan-ended-list[hidden]{display:none!important}
+.fest-plan-card.st-ended{opacity:.86}
+.fest-plan-upper-empty{margin:10px 2px 0;font-size:12.5px;color:var(--text-muted);line-height:1.5}
 .plan-form label{display:flex;flex-direction:column;gap:4px;font-size:12px;font-weight:750;color:var(--text-muted);margin-top:10px}
 .plan-form input[type=text],.plan-form input[type=number],.plan-form input[type=datetime-local]{min-height:46px;padding:0 12px;border:1px solid var(--border);border-radius:12px;background:var(--card-elevated);color:var(--text);font:inherit;font-size:15px;min-width:0;width:100%;box-sizing:border-box}
 .plan-form input.invalid{border-color:var(--error)!important;box-shadow:0 0 0 2px color-mix(in srgb,var(--error) 30%,transparent)}
@@ -4969,7 +4978,7 @@ body{background:radial-gradient(340px 240px at 88% -60px,rgba(242,193,78,.075),t
       </label>
       <div class="cutoff-axis" id="cutoffAxis" aria-hidden="true"></div>
     </div>
-    <div class="app-version">運轉帳本 v18.11.2</div>
+    <div class="app-version">運轉帳本 v18.11.3</div>
     <div class="set-card">
       <div class="set-sync-info" id="settingsSyncInfo">同步狀態讀取中…</div>
       <div class="set-sync-actions"><button type="button" class="btn-primary-x" onclick="syncWithCloud(true)">立即完整同步</button></div>
@@ -5934,6 +5943,7 @@ body{background:radial-gradient(340px 240px at 88% -60px,rgba(242,193,78,.075),t
   let festivalCandidateApplied = false;
   let festivalOpenedPlanEnd = 0;       // 開彈窗時套用方案的結束時間（跨界提醒）
   let editingPlanId = null;
+  let festPlanEndedOpen = false; // 已結束區展開狀態（本次開啟內記住）
   let planEditCats = new Set();
 
   function planUuid() {
@@ -6187,6 +6197,7 @@ body{background:radial-gradient(340px 240px at 88% -60px,rgba(242,193,78,.075),t
   }
   // ===== 方案列表 / 編輯 UI =====
   function openFestPlanModal() {
+    festPlanEndedOpen = false;
     renderFestPlanList();
     setModalOpen('festPlanBackdrop', true);
   }
@@ -6202,7 +6213,7 @@ body{background:radial-gradient(340px 240px at 88% -60px,rgba(242,193,78,.075),t
       host.innerHTML = '<div class="cat-empty-state"><strong>還沒有節日方案</strong><span>新增一個方案，填名稱、期間與金額，到了時間自動啟用。</span></div>';
       return;
     }
-    host.innerHTML = plans.map(p => {
+    const cardHtml = p => {
       const st = planStatus(p);
       const cats = p.categoryIds.map(id => (categories.income || []).find(c => String(c.id) === id)).filter(Boolean)
         .map(c => `${c.icon || ''}${c.name}`).join('、') || '（分類已不存在）';
@@ -6211,11 +6222,34 @@ body{background:radial-gradient(340px 240px at 88% -60px,rgba(242,193,78,.075),t
         <div class="fest-plan-top"><span class="fest-plan-icon">${safeHtml(p.icon)}</span><span class="fest-plan-name">${safeHtml(p.name)}</span><span class="fest-plan-status">${PLAN_STATUS_LABEL[st]}</span></div>
         <div class="fest-plan-meta">${safeHtml(fmtPlanPeriod(p))}${remain ? ` · ${remain}` : ''}<br>預設加成 <b style="color:var(--cross)">$${p.amount.toLocaleString()}</b> · 套用：${safeHtml(cats)}</div>
         <div class="fest-plan-actions">
-          <button type="button" onclick="openFestPlanEdit('${p.id}')">✎ 編輯</button>
+          <button type="button" onclick="openFestPlanEdit('${p.id}')">${st === 'ended' ? '✎ 編輯／沿用' : '✎ 編輯'}</button>
           <button type="button" class="danger" onclick="deleteFestPlan('${p.id}')">刪除</button>
           <label>啟用<input type="checkbox" ${p.enabled ? 'checked' : ''} onchange="toggleFestPlan('${p.id}', this.checked)" aria-label="啟用${safeHtml(p.name)}方案"></label>
         </div></div>`;
-    }).join('');
+    };
+    // v18.11.3：上區進行中/即將開始/未排程/已停用展開，下區已結束收合
+    const upper = plans.filter(p => planStatus(p) !== 'ended');
+    const ended = plans.filter(p => planStatus(p) === 'ended');
+    const counts = { active: 0, soon: 0, unscheduled: 0 };
+    plans.forEach(p => { const st = planStatus(p); if (st in counts) counts[st] += 1; });
+    const summaryParts = [
+      counts.active ? `進行中 <b>${counts.active}</b>` : '',
+      counts.soon ? `即將開始 <b>${counts.soon}</b>` : '',
+      counts.unscheduled ? `未排程 <b>${counts.unscheduled}</b>` : ''
+    ].filter(Boolean);
+    const summary = summaryParts.length
+      ? `<div class="fest-plan-summary">${summaryParts.join(' · ')}</div>`
+      : '<div class="fest-plan-summary">尚無進行中方案，新增一個，或沿用下方已結束方案改日期金額。</div>';
+    host.innerHTML = summary
+      + (upper.length ? upper.map(cardHtml).join('') : '<div class="fest-plan-upper-empty">目前沒有進行中／即將開始／未排程的方案。</div>')
+      + (ended.length
+        ? `<button type="button" class="fest-plan-ended-toggle" aria-expanded="${festPlanEndedOpen}" onclick="toggleFestPlanEnded()"><span>已結束 ${ended.length} 個</span><span class="chev" aria-hidden="true">›</span></button>
+           <div class="fest-plan-ended-list" ${festPlanEndedOpen ? '' : 'hidden'}>${ended.map(cardHtml).join('')}</div>`
+        : '');
+  }
+  function toggleFestPlanEnded() {
+    festPlanEndedOpen = !festPlanEndedOpen;
+    renderFestPlanList();
   }
   function touchPlan(plan) { plan.updatedAt = Math.max(Date.now(), (Number(plan.updatedAt) || 0) + 1); }
   function persistPlansAndSync() {
