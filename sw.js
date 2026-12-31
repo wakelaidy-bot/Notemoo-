@@ -1,6 +1,6 @@
 // 運轉帳本離線快取；API 請求不經過 Service Worker。
-// v18.11.0：呼吸燈/金額滾動/月亮漸層/同步失敗提示/本月對照/熱力圖/年度回顧。
-const CACHE = 'driver-ledger-cache-v18-11-0';
+// v18.11.1：年度回顧僅年度檢視、時段標題同行、流水帳篩選一行。
+const CACHE = 'driver-ledger-cache-v18-11-1';
 const CACHE_PREFIX = 'driver-ledger-cache-';
 const LEGACY_CACHE = 'ledger-v1';
 
