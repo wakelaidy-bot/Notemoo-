@@ -4555,6 +4555,16 @@ body{background:radial-gradient(340px 240px at 88% -60px,rgba(242,193,78,.075),t
 .sync-wrap .sync-status[data-state="error"]{background:#FF453A}
 .sync-fail-bar{display:flex;align-items:center;gap:8px;width:calc(100% - 24px);margin:8px auto 0;padding:9px 12px;border-radius:12px;border:1px solid color-mix(in srgb,#FF453A 55%,var(--border));background:color-mix(in srgb,#FF453A 12%,var(--card));color:var(--text);font-size:12.5px;font-weight:750;text-align:left;cursor:pointer}
 .sync-fail-bar[hidden]{display:none!important}
+/* v18.16.0 同步狀態 pill＋紀錄 */
+.header-actions .sync-btn{width:auto!important;min-width:42px;padding:0 10px!important;border-radius:999px!important}
+.header-actions .sync-btn .sync-btn-txt{display:inline!important;font-size:11px;font-weight:800;white-space:nowrap}
+.header-actions .sync-btn::before{content:none!important}
+.header-actions .sync-btn.busy .sync-moon{display:inline-block;animation:syncMoonSpin 1.1s linear infinite}
+@keyframes syncMoonSpin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.header-actions .sync-btn.busy .sync-moon{animation:none}}
+.sync-history{padding:2px 16px 8px;font-size:12px;line-height:1.65;color:var(--text-muted);white-space:pre-line;font-variant-numeric:tabular-nums}
+.sync-history .sh-ok{color:var(--income,#30D158)} .sync-history .sh-fail{color:#FF8A80}
+.set-sync-actions{display:flex;gap:8px;flex-wrap:wrap}
 .sync-fail-dot{width:9px;height:9px;flex:none;border-radius:50%;background:#FF453A;box-shadow:0 0 8px rgba(255,69,58,.7)}
 .sync-fail-bar .sf-reason{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--text-muted);font-weight:650}
 .sync-fail-bar .sf-retry{flex:none;color:#FF8A80;font-weight:850}
@@ -4982,10 +4992,11 @@ body{background:radial-gradient(340px 240px at 88% -60px,rgba(242,193,78,.075),t
         <span class="set-chev">›</span>
       </button>
     </div>
-    <div class="app-version">運轉帳本 v18.15.0</div>
+    <div class="app-version">運轉帳本 v18.16.0</div>
     <div class="set-card">
       <div class="set-sync-info" id="settingsSyncInfo">同步狀態讀取中…</div>
-      <div class="set-sync-actions"><button type="button" class="btn-primary-x" onclick="syncWithCloud(true)">立即完整同步</button></div>
+      <div class="sync-history" id="syncHistory">尚無同步紀錄</div>
+      <div class="set-sync-actions"><button type="button" class="btn-primary-x" onclick="syncWithCloud(true)">立即完整同步</button><button type="button" class="btn-ghost-x" onclick="restorePreSyncSnapshot()">還原同步前快照</button></div>
     </div>
     <!-- 資料管理 -->
     <div class="chart-card fold" id="backupCard">
@@ -5422,7 +5433,7 @@ body{background:radial-gradient(340px 240px at 88% -60px,rgba(242,193,78,.075),t
   }
   function uiConfirm(message, opts) {
     opts = opts || {};
-    return _uiSheetOpen({ title: opts.title || '請確認', message, okText: opts.okText || '確定', danger: opts.danger !== false });
+    return _uiSheetOpen({ title: opts.title || '請確認', message, okText: opts.okText || '確定', cancelText: opts.cancelText, danger: opts.danger !== false });
   }
   function uiPrompt(message, value, opts) {
     opts = opts || {};
@@ -5973,7 +5984,10 @@ body{background:radial-gradient(340px 240px at 88% -60px,rgba(242,193,78,.075),t
     if (/abort/i.test(msg) || (e && e.name === 'AbortError')) return '連線逾時，稍後自動重試';
     if (/HTTP \d+/.test(msg)) return `伺服器回應異常（${msg.match(/HTTP \d+/)[0]}）`;
     if (/ack/.test(msg)) return '雲端未確認收到，資料待補傳';
-    if (/不相容|格式/.test(msg)) return '同步回應格式不相容，請確認 Code.gs 已重新部署';
+    if (/不相容|格式/.test(msg)) return '同步回應格式不相容，請確認 Code.gs 已重新部署新版本';
+    if (/試算表|spreadsheet|SpreadsheetApp|openById/i.test(msg)) return '找不到試算表：請確認試算表未被刪除、Code.gs 的試算表 ID 正確';
+    if (/404|not found|網址|deployment|部署/i.test(msg)) return '同步網址失效：請確認 Apps Script 部署網址未變更，必要時重新部署後更新網址';
+    if (/403|permission|權限/i.test(msg)) return '權限不足：請確認 Apps Script 部署存取權與試算表共用權限';
     if (/fetch|network|load failed/i.test(msg)) return '網路連線失敗，資料待補傳';
     return msg ? msg.slice(0, 60) : '未知錯誤，資料待補傳';
   }
@@ -5991,11 +6005,74 @@ body{background:radial-gradient(340px 240px at 88% -60px,rgba(242,193,78,.075),t
     const bar = document.getElementById('syncFailBar');
     if (bar) bar.hidden = true;
   }
+  function recordSyncHistory(ok, count, reason) {
+    try {
+      const list = safeGetStorage('driver_sync_history_v1', []);
+      const arr = Array.isArray(list) ? list : [];
+      arr.unshift({ at: Date.now(), ok: !!ok, count: Number(count) || 0, reason: String(reason || '') });
+      safeSetStorage('driver_sync_history_v1', arr.slice(0, 10));
+    } catch (_) {}
+    renderSyncHistory();
+  }
+  function renderSyncHistory() {
+    const el = document.getElementById('syncHistory');
+    if (!el) return;
+    const list = safeGetStorage('driver_sync_history_v1', []);
+    if (!Array.isArray(list) || !list.length) { el.textContent = '尚無同步紀錄'; return; }
+    el.textContent = '最近同步\n' + list.map(h => {
+      const d = new Date(h.at);
+      const t = `${d.getMonth()+1}/${d.getDate()} ${formatShortClock(d)}`;
+      return h.ok ? `✓ ${t} · ${h.count} 項` : `⚠ ${t} · 失敗：${h.reason || '未知原因'}`;
+    }).join('\n');
+  }
+  function takePreSyncSnapshot() {
+    try {
+      safeSetStorage('driver_pre_sync_snapshot_v1', {
+        at: Date.now(),
+        transactions: (typeof transactions !== 'undefined' ? transactions : []),
+        categories: (typeof categories !== 'undefined' ? categories : null),
+        festivalPlans: (typeof festivalPlans !== 'undefined' ? festivalPlans : []),
+        shifts: (typeof shifts !== 'undefined' ? shifts : []),
+        targets: (typeof targets !== 'undefined' ? targets : null),
+        deletedIds: (typeof deletedIds !== 'undefined' ? deletedIds : {})
+      });
+    } catch (_) {}
+  }
+  async function restorePreSyncSnapshot() {
+    const snap = safeGetStorage('driver_pre_sync_snapshot_v1', null);
+    if (!snap || !Array.isArray(snap.transactions)) { uiAlert('目前沒有同步前快照可還原。'); return; }
+    const d = new Date(snap.at || Date.now());
+    const ok = await uiConfirm(`還原到 ${d.getMonth()+1}/${d.getDate()} ${formatShortClock(d)} 同步前的本機狀態（${snap.transactions.length} 筆帳目）？還原後會標記待同步，下次同步會上傳。`, { title: '還原同步前快照', okText: '還原', danger: true });
+    if (!ok) return;
+    transactions = normalizeList(snap.transactions);
+    if (snap.categories) { categories = snap.categories; safeSetStorage('driver_categories_v1', categories); }
+    if (Array.isArray(snap.festivalPlans)) { festivalPlans = normalizeFestivalPlans(snap.festivalPlans); saveFestivalPlans(); }
+    if (Array.isArray(snap.shifts)) { shifts = normalizeShifts(snap.shifts); safeSetStorage('driver_shifts_v1', shifts); }
+    if (snap.targets) { targets = cleanTargetsObject(snap.targets); safeSetStorage('driver_targets_v1', targets); }
+    if (snap.deletedIds && typeof snap.deletedIds === 'object') { deletedIds = snap.deletedIds; safeSetStorage('driver_deleted_ids_v1', deletedIds); }
+    safeSetStorage('driver_ledger_v1', transactions);
+    if (typeof requireFullPush === 'function') requireFullPush();
+    markLocalDirty();
+    renderAll();
+    uiToast('已還原同步前快照，待同步上傳', 'ok');
+  }
+  function verifyServerCounts(data) {
+    if (!data || !data.counts || typeof data.counts !== 'object') return true;
+    const checks = [['transactions', data.transactions], ['deletedIds', data.deletedIds], ['shifts', data.shifts], ['festivalPlans', data.festivalPlans]];
+    for (const [k, arr] of checks) {
+      if (Array.isArray(arr) && Number.isFinite(Number(data.counts[k])) && Number(data.counts[k]) !== arr.length) {
+        setSyncFailure(`雲端筆數核對不符（${k} 應 ${data.counts[k]}、實 ${arr.length}），請完整同步確認`);
+        return false;
+      }
+    }
+    return true;
+  }
   function updateSettingsInfo() {
     const info = document.getElementById('settingsSyncInfo');
     if (!info) return;
     const count = countPendingSyncItems();
     info.textContent = `目前狀態：${_lastSyncState}\n待補傳：${count} 項\n最後成功同步：${formatLastSyncFull()}`;
+    renderSyncHistory();
   }
 
   function renderSyncMeta(stateText = '準備中') {
@@ -6022,10 +6099,14 @@ body{background:radial-gradient(340px 240px at 88% -60px,rgba(242,193,78,.075),t
       btn.innerHTML = '<span class="sync-moon" aria-hidden="true">🌙</span><span class="sync-btn-txt">同步中</span>';
     } else if (stateText === '已同步') {
       btn.classList.add('done');
-      btn.innerHTML = '<span class="sync-btn-txt">已同步 ✓</span>';
-      _syncBtnTimer = setTimeout(() => { btn.classList.remove('done'); btn.innerHTML = '<span class="sync-btn-txt">同步</span>'; }, 2200);
+      btn.innerHTML = `<span class="sync-btn-txt">✓ ${formatLastSyncDisplay()}</span>`;
+    } else if (stateText === '待補傳') {
+      let n = 0; try { n = countPendingSyncItems(); } catch (_) {}
+      btn.innerHTML = `<span class="sync-btn-txt">⏳ 待同步${n ? ' ' + n + ' 筆' : ''}</span>`;
+    } else if (_syncFailReason) {
+      btn.innerHTML = '<span class="sync-btn-txt">⚠ 重試</span>';
     } else {
-      btn.innerHTML = '<span class="sync-btn-txt">同步</span>';
+      btn.innerHTML = `<span class="sync-btn-txt">${lastSyncedAt ? '✓ ' + formatLastSyncDisplay() : '同步'}</span>`;
     }
   }
 
@@ -6054,6 +6135,13 @@ body{background:radial-gradient(340px 240px at 88% -60px,rgba(242,193,78,.075),t
     safeSetStorage('driver_ledger_updated_at_v1', String(localUpdatedAt));
     safeSetStorage('driver_ledger_pending_push_v1', '1');
     renderSyncMeta('待補傳');
+    if (typeof updateSyncBtn === 'function') updateSyncBtn('待補傳', false);
+    scheduleAutoSync();
+  }
+  let _autoSyncTimer = null;
+  function scheduleAutoSync() {
+    if (_autoSyncTimer) clearTimeout(_autoSyncTimer);
+    _autoSyncTimer = setTimeout(() => { _autoSyncTimer = null; if (pendingCloudPush && navigator.onLine !== false) saveDataToCloud(); }, 2000);
   }
 
   function pendingChangedSince(ts) {
@@ -6546,9 +6634,14 @@ body{background:radial-gradient(340px 240px at 88% -60px,rgba(242,193,78,.075),t
     touchPlan(plan);
     if (persistPlansAndSync(prevPlans)) uiToast(on ? `已啟用「${plan.name}」方案` : `已停用「${plan.name}」方案`, 'ok');
   }
-  function deleteFestPlan(id) {
+  async function deleteFestPlan(id) {
     const plan = festivalPlans.find(p => p.id === id);
     if (!plan) return;
+    const period = (plan.start || plan.end) ? `${plan.start ? plan.start.replace('T',' ') : '未設定'} – ${plan.end ? plan.end.replace('T',' ') : '未設定'}` : '未排程';
+    const active = planStatus(plan) === 'active';
+    const msg = `確定刪除「${plan.icon || '🎉'} ${plan.name}」方案？\n期間：${period}\n預設加成：$${Number(plan.amount||0).toLocaleString()}${plan.amountIncluded ? '（跳錶已含）' : ''}\n\n已記的帳不受影響（名稱與金額快照保留）。${active ? '\n\n⚠️ 此方案正在進行中，刪除後記帳不再自動帶入加成。' : ''}`;
+    const ok = await uiConfirm(msg, { title: '刪除節日方案', okText: '確定刪除', danger: true });
+    if (!ok) return;
     const prevPlans=JSON.parse(JSON.stringify(festivalPlans));
     plan.deleted = true;
     touchPlan(plan);
@@ -10948,6 +11041,7 @@ body{background:radial-gradient(340px 240px at 88% -60px,rgba(242,193,78,.075),t
       });
       const data = await res.json();
       if (!data || data.success !== true || data.ack !== true) throw new Error(data&&data.message?data.message:'ack 格式不符');
+      verifyServerCounts(data);
       const skippedNonTx = [].concat(data.skippedShiftIds||[], data.skippedCategoryIds||[], data.skippedPlanIds||[], data.targetsSkipped ? ['targets'] : []);
       if ((Array.isArray(data.skippedIds) && data.skippedIds.length) || skippedNonTx.length) { requireFullPush(); setSyncFailure(`有 ${(data.skippedIds||[]).length + skippedNonTx.length} 項因版本較舊被雲端跳過，將完整同步拉回確認`); setSyncLabel('待補傳'); setTimeout(()=>syncWithCloud(true),0); return false; }
       const rev = Number(data.revision) || 0;
@@ -10958,11 +11052,13 @@ body{background:radial-gradient(340px 240px at 88% -60px,rgba(242,193,78,.075),t
       } else if (rev && lastSeenRev && rev > lastSeenRev + 1) {
         safeSetStorage('driver_last_full_load_v1','0'); // revision 跳躍：下次完整拉回舊資料修改
       }
+      recordSyncHistory(true, (data.appliedIds || []).length, '');
       if (!pendingChangedSince(snap)) { clearLocalDirty(); setSyncLabel('已同步'); }
       else pushAgain = true;
       return true;
     } catch (e) {
       console.warn('Delta push failed:', e);
+      recordSyncHistory(false, 0, friendlySyncReason(e));
       setSyncFailure(friendlySyncReason(e));
       setSyncLabel('待補傳');
       return false;
@@ -10998,7 +11094,7 @@ body{background:radial-gradient(340px 240px at 88% -60px,rgba(242,193,78,.075),t
   function scheduleSyncRetry() {
     if (syncRetryTimer) return;
     syncRetryCount = Math.min(syncRetryCount + 1, 6);
-    const delay = Math.min(60000, 2000 * Math.pow(2, syncRetryCount - 1));
+    const delay = [5000, 15000, 60000][Math.min(syncRetryCount - 1, 2)];
     syncRetryTimer = setTimeout(() => {
       syncRetryTimer = null;
       syncWithCloud();
@@ -11015,6 +11111,7 @@ body{background:radial-gradient(340px 240px at 88% -60px,rgba(242,193,78,.075),t
     if (syncInFlight || pushInFlight) { syncAgainAfter = true; return; }
     if (navigator.onLine === false) { if (pendingCloudPush) setSyncFailure('網路離線，資料先存本機待補傳'); setSyncLabel(pendingCloudPush ? '待補傳' : '離線暫存'); return; }
     syncInFlight = true;
+    takePreSyncSnapshot();
     setSyncLabel('同步中...');
     const snapUpdatedAt = localUpdatedAt;
     const syncStartTs = Date.now();
@@ -11037,6 +11134,7 @@ body{background:radial-gradient(340px 240px at 88% -60px,rgba(242,193,78,.075),t
       const data = await res.json();
       if (data && data.success === false) throw new Error(data.message || '雲端回應錯誤'); // 明確錯誤（如存取碼）直接呈現，不誤報格式/重部署
       if (data && data.success === true && data.notModified === true) {
+        recordSyncHistory(true, 0, '');
         setSyncLabel('已同步');
         completed = true;
         return;
@@ -11046,6 +11144,7 @@ body{background:radial-gradient(340px 240px at 88% -60px,rgba(242,193,78,.075),t
         throw new Error('伺服器版本或同步回應格式不相容');
       }
 
+      verifyServerCounts(data);
       // 若讀取期間使用者又編輯，不覆蓋新修改；下一輪會重新讀取後再合併。
       if (pendingChangedSince(snapUpdatedAt)) {
         syncAgainAfter = true;
@@ -11067,14 +11166,26 @@ body{background:radial-gradient(340px 240px at 88% -60px,rgba(242,193,78,.075),t
       // 合併墓碑後再合併內容，任何已刪 ID 都不會從舊手機復活。
       // 兩支手機（或離線期間）改到同一筆：以「較新的修改」為準，並提醒有幾筆被覆蓋。
       let conflictCount = 0;
+      const conflictIds = [];
       if (localWasPending) {
         const cb = new Map(normalizeList(cloudTxs).map(t => [String(t.id), t]));
         normalizeList(transactions).forEach(l => {
           const c = cb.get(String(l.id));
           const lt = Number(l.updatedAt) || 0, ct = Number(c && c.updatedAt) || 0;
           if (c && lt >= lastPushTs && ct > lastPushTs && lt !== ct &&
-              (Number(l.amount) !== Number(c.amount) || l.category !== c.category || l.date !== c.date)) conflictCount++;
+              (Number(l.amount) !== Number(c.amount) || l.category !== c.category || l.date !== c.date)) { conflictCount++; conflictIds.push(String(l.id)); }
         });
+      }
+      if (conflictIds.length) {
+        const useLocal = await uiConfirm(`有 ${conflictIds.length} 筆帳目在本機與雲端都被修改過。\n\n選「用本機」保留這支手機的版本並上傳；選「用雲端」採用雲端版本。`, { title: '同步衝突', okText: '用本機', cancelText: '用雲端', danger: false });
+        const cb2 = new Map(normalizeList(cloudTxs).map(t => [String(t.id), t]));
+        transactions = normalizeList(transactions).map(l => {
+          if (!conflictIds.includes(String(l.id))) return l;
+          const c = cb2.get(String(l.id));
+          if (useLocal) return { ...l, updatedAt: Math.max(Date.now(), (Number(c && c.updatedAt) || 0) + 1) };
+          return { ...l, updatedAt: Math.max(0, (Number(c && c.updatedAt) || 0) - 1) };
+        });
+        conflictCount = 0;
       }
       transactions = mergeTransactions(normalizeList(transactions), normalizeList(cloudTxs));
       const localShiftsBeforeMerge = shifts.slice();
@@ -11134,11 +11245,13 @@ body{background:radial-gradient(340px 240px at 88% -60px,rgba(242,193,78,.075),t
       } else {
         clearLocalDirty();
         markCleanSync(data.revision, syncStartTs);
+        recordSyncHistory(true, cloudTxs.length, '');
         setSyncLabel('已同步');
       }
       completed = true;
     } catch (e) {
       console.error('Cloud sync failed:', e);
+      recordSyncHistory(false, 0, friendlySyncReason(e));
       setSyncFailure(friendlySyncReason(e));
       setSyncLabel(pendingCloudPush ? '待補傳' : '離線暫存');
       retry = true;
@@ -11185,6 +11298,7 @@ body{background:radial-gradient(340px 240px at 88% -60px,rgba(242,193,78,.075),t
       }
       // 有回應但未完全驗證（含 skipped）：先把雲端版本合併回本機收斂，再回報待補傳。
 
+      verifyServerCounts(res.data);
       const cloudClean = normalizeList(res.data.transactions);
       const merged = mergeTransactions(normalizeList(transactions), cloudClean);
       const cloudById = new Map(cloudClean.map(t => [String(t.id), t]));
@@ -11210,6 +11324,7 @@ body{background:radial-gradient(340px 240px at 88% -60px,rgba(242,193,78,.075),t
       if (!localWritesOk) { setSyncFailure('本機儲存失敗，雲端已收到但本機未保存'); setSyncLabel('待補傳'); return false; }
       if (!res.verified || !allSaved || !allDeletesSaved) {
         const _sk=skippedCountOf(res.data);
+        recordSyncHistory(false, 0, _sk>0 ? `有 ${_sk} 項被雲端跳過` : '雲端未確認收到');
         setSyncFailure(_sk>0 ? `有 ${_sk} 項被雲端跳過（版本較舊或驗證不符），已拉回雲端版本；其餘待補傳` : '雲端未確認收到，資料待補傳');
         setSyncLabel('待補傳');
         return false;
@@ -11218,10 +11333,12 @@ body{background:radial-gradient(340px 240px at 88% -60px,rgba(242,193,78,.075),t
       // 刪除墓碑留在本機與雲端，防止尚未連線的舊裝置重送已刪帳目。
       clearLocalDirty();
       markCleanSync(res.data.revision, pushStartTs);
+      recordSyncHistory(true, cloudClean.length, '');
       setSyncLabel('已同步');
       return true;
     } catch (e) {
       console.error('Cloud push failed:', e);
+      recordSyncHistory(false, 0, friendlySyncReason(e));
       setSyncFailure(friendlySyncReason(e));
       setSyncLabel('待補傳');
       return false;
