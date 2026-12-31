@@ -1,6 +1,6 @@
 // 運轉帳本離線快取；API 請求不經過 Service Worker。
 // v18.9.0：節日加成。
-const CACHE = 'driver-ledger-cache-v18-9-0';
+const CACHE = 'driver-ledger-cache-v18-9-1';
 const CACHE_PREFIX = 'driver-ledger-cache-';
 const LEGACY_CACHE = 'ledger-v1';
 
