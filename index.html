@@ -4535,6 +4535,41 @@ body.syncing .calendar-card::after,body.syncing .summary-card::after{content:'';
 .day-kpi-grid.no-fest>.kpi-festival{display:none !important}
 .day-kpi-grid.no-fest .day-kpi-val{font-size:15px}
 @media (max-width:380px){.day-kpi-grid.no-fest .day-kpi-val{font-size:13.5px}.day-kpi-grid.no-fest>.day-kpi-item{padding:9px 4px}}
+
+/* v18.11.0 美化+同步提示+分析 */
+body{background:radial-gradient(340px 240px at 88% -60px,rgba(242,193,78,.075),transparent 70%),radial-gradient(120% 420px at 50% 0%,rgba(91,140,255,.08),transparent 68%),var(--bg)}
+[data-theme="light"] body{background:radial-gradient(340px 240px at 88% -60px,rgba(242,193,78,.14),transparent 70%),var(--bg)}
+@keyframes breatheDot{0%,100%{transform:scale(1);opacity:1;box-shadow:0 0 0 0 rgba(48,209,88,.45)}50%{transform:scale(1.18);opacity:.78;box-shadow:0 0 0 6px rgba(48,209,88,0)}}
+.shift-card.online .shift-dot{animation:breatheDot 2.4s ease-in-out infinite}
+.shift-card.online .take-dot{animation:breatheDot 2.4s ease-in-out infinite}
+@media (prefers-reduced-motion:reduce){.shift-card.online .shift-dot,.shift-card.online .take-dot{animation:none}}
+.sync-wrap .sync-status[data-state="error"]{background:#FF453A}
+.sync-fail-bar{display:flex;align-items:center;gap:8px;width:calc(100% - 24px);margin:8px auto 0;padding:9px 12px;border-radius:12px;border:1px solid color-mix(in srgb,#FF453A 55%,var(--border));background:color-mix(in srgb,#FF453A 12%,var(--card));color:var(--text);font-size:12.5px;font-weight:750;text-align:left;cursor:pointer}
+.sync-fail-bar[hidden]{display:none!important}
+.sync-fail-dot{width:9px;height:9px;flex:none;border-radius:50%;background:#FF453A;box-shadow:0 0 8px rgba(255,69,58,.7)}
+.sync-fail-bar .sf-reason{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--text-muted);font-weight:650}
+.sync-fail-bar .sf-retry{flex:none;color:#FF8A80;font-weight:850}
+.month-compare{margin:2px 0 10px;font-size:12px;color:var(--text-muted);font-variant-numeric:tabular-nums}
+.month-compare b.up{color:var(--income)}.month-compare b.down{color:var(--expense)}.month-compare b.flat{color:var(--text-muted)}
+.year-review{margin-top:10px;padding:12px;border:1px solid var(--border);border-radius:14px;background:color-mix(in srgb,var(--card-elevated) 72%,transparent)}
+.year-review h4{margin:0 0 9px;font-size:13px;letter-spacing:.03em}
+.year-review-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.year-review-grid>div{min-width:0;text-align:center;padding:8px 2px;border-radius:11px;background:color-mix(in srgb,var(--bg) 45%,var(--card))}
+.year-review-grid span{display:block;font-size:10.5px;color:var(--text-muted);font-weight:750;white-space:nowrap}
+.year-review-grid strong{display:block;margin-top:3px;font-size:15px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.year-review-grid small{display:block;margin-top:2px;font-size:10px;color:var(--text-muted);white-space:nowrap}
+.heat-box{margin-top:12px;padding:12px;border:1px solid var(--border);border-radius:16px;background:var(--card-elevated)}
+.heat-title{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:9px}
+.heat-title span{font-size:13px;font-weight:850}.heat-title small{font-size:10.5px;color:var(--text-muted)}
+.heat-grid{display:grid;grid-template-columns:22px repeat(24,minmax(0,1fr));gap:2px;align-items:center}
+.heat-day{font-size:10.5px;color:var(--text-muted);font-weight:750;text-align:center}
+.heat-cell{height:17px;border:0;border-radius:3px;padding:0;background:color-mix(in srgb,var(--text) 6%,transparent);cursor:pointer}
+.heat-cell.sel{outline:1.5px solid var(--text);outline-offset:-1px}
+.heat-hours{display:grid;grid-template-columns:22px repeat(24,minmax(0,1fr));gap:2px;margin-top:4px}
+.heat-hours span{font-size:9px;color:var(--text-muted);text-align:center;grid-column:span 3}
+.heat-detail{margin-top:9px;font-size:12px;color:var(--text-muted);font-variant-numeric:tabular-nums}
+.heat-detail b{color:var(--income)}
+.heat-empty{font-size:12px;color:var(--text-muted);line-height:1.6;padding:8px 2px}
 </style>
 </head>
 <body data-tab="calendar">
@@ -4565,6 +4600,7 @@ body.syncing .calendar-card::after,body.syncing .summary-card::after{content:'';
   </div>
 </header>
 
+<button type="button" class="sync-fail-bar" id="syncFailBar" hidden onclick="syncWithCloud(true)" aria-label="同步失敗，點此重試"><span class="sync-fail-dot"></span><span>同步失敗</span><span class="sf-reason" id="syncFailReason"></span><span class="sf-retry">重試 ›</span></button>
 <div class="container">
 
   <!-- 首頁：月行事曆 + 當日收支明細 -->
@@ -4641,6 +4677,7 @@ body.syncing .calendar-card::after,body.syncing .summary-card::after{content:'';
         </div>
       </div>
       <div class="net-amount tabular" id="netAmount">$0</div>
+      <div class="month-compare" id="monthCompare"></div>
       <div id="summaryDetails" class="summary-details">
       <div class="target-box" id="targetBox" title="營收目標與每日建議">
         <button type="button" class="target-edit-trigger" id="targetEditTrigger" onclick="editTarget()" aria-label="修改本月或年度營收目標">
@@ -4690,6 +4727,7 @@ body.syncing .calendar-card::after,body.syncing .summary-card::after{content:'';
         </div>
       </div>
       <div class="fest-breakdown" id="festBreakdown" hidden></div>
+      <div class="year-review" id="yearReview" hidden></div>
       </div>
     </div>
 
@@ -4789,6 +4827,7 @@ body.syncing .calendar-card::after,body.syncing .summary-card::after{content:'';
             <div id="workBestDayBox"></div>
             <div id="weekdayEffContainer"></div>
             <div id="timeSlotStats"></div>
+            <div id="heatMapBox"></div>
             <div class="work-note" id="workNote">以營業日計算（星期以出車那天算）；月底跨月凌晨算前月營業日。</div>
           </div>
         </section>
@@ -4895,7 +4934,7 @@ body.syncing .calendar-card::after,body.syncing .summary-card::after{content:'';
       </label>
       <div class="cutoff-axis" id="cutoffAxis" aria-hidden="true"></div>
     </div>
-    <div class="app-version">運轉帳本 v18.10.3</div>
+    <div class="app-version">運轉帳本 v18.11.0</div>
     <div class="set-card">
       <div class="set-sync-info" id="settingsSyncInfo">同步狀態讀取中…</div>
       <div class="set-sync-actions"><button type="button" class="btn-primary-x" onclick="syncWithCloud(true)">立即完整同步</button></div>
@@ -5645,6 +5684,31 @@ body.syncing .calendar-card::after,body.syncing .summary-card::after{content:'';
   }
 
   let _lastSyncState = '準備中';
+  let _syncFailReason = '';
+  function friendlySyncReason(e) {
+    const msg = String((e && e.message) || e || '');
+    if (navigator.onLine === false) return '網路離線，資料先存本機待補傳';
+    if (/abort/i.test(msg) || (e && e.name === 'AbortError')) return '連線逾時，稍後自動重試';
+    if (/HTTP \d+/.test(msg)) return `伺服器回應異常（${msg.match(/HTTP \d+/)[0]}）`;
+    if (/ack/.test(msg)) return '雲端未確認收到，資料待補傳';
+    if (/不相容|格式/.test(msg)) return '同步回應格式不相容，請確認 Code.gs 已重新部署';
+    if (/fetch|network|load failed/i.test(msg)) return '網路連線失敗，資料待補傳';
+    return msg ? msg.slice(0, 60) : '未知錯誤，資料待補傳';
+  }
+  function setSyncFailure(reason) {
+    _syncFailReason = reason || '同步失敗';
+    const bar = document.getElementById('syncFailBar');
+    const el = document.getElementById('syncFailReason');
+    if (el) el.textContent = _syncFailReason;
+    if (bar) { bar.hidden = false; bar.title = `同步失敗：${_syncFailReason}（點此重試）`; }
+    const st = document.getElementById('syncStatus');
+    if (st) st.dataset.state = 'error';
+  }
+  function clearSyncFailure() {
+    _syncFailReason = '';
+    const bar = document.getElementById('syncFailBar');
+    if (bar) bar.hidden = true;
+  }
   function updateSettingsInfo() {
     const info = document.getElementById('settingsSyncInfo');
     if (!info) return;
@@ -5687,9 +5751,10 @@ body.syncing .calendar-card::after,body.syncing .summary-card::after{content:'';
     const statusEl = document.getElementById('syncStatus');
     if (!statusEl) return;
     const isBusy = stateText === '同步中...' || stateText === '上傳中...';
-    statusEl.dataset.state = isBusy ? 'busy' : stateText === '已同步' ? 'ok' : stateText === '待補傳' ? 'warn' : 'idle';
+    statusEl.dataset.state = _syncFailReason && stateText !== '已同步' ? 'error' : isBusy ? 'busy' : stateText === '已同步' ? 'ok' : stateText === '待補傳' ? 'warn' : 'idle';
     updateSyncBtn(stateText, isBusy);
     if (stateText === '已同步') {
+      clearSyncFailure();
       safeSetStorage('driver_pending_warn_dismissed_v1', '0');
       const pendingBar = document.getElementById('pendingWarnBar');
       if (pendingBar) pendingBar.remove();
@@ -7127,6 +7192,121 @@ body.syncing .calendar-card::after,body.syncing .summary-card::after{content:'';
       `<div class="fest-bd-row"><span>${safeHtml(name)} <small>${v.count} 筆 · 平均 $${Math.round(v.total / v.count).toLocaleString()}</small></span><b style="color:var(--cross)">$${v.total.toLocaleString()}</b><span class="fest-bd-bar"><i style="width:${Math.max(4, Math.round(v.total / max * 100))}%"></i></span></div>`
     ).join('');
   }
+
+  function periodStats(prefix) {
+    let net = 0, gross = 0, trips = 0, fest = 0;
+    transactions.forEach(t => {
+      if (!t.date || !t.date.startsWith(prefix)) return;
+      if (t.type === 'income') { net += Number(t.amount) || 0; gross += getTxGrossRevenue(t); trips += 1; fest += getTxFestival(t); }
+      else net -= Number(t.amount) || 0;
+    });
+    return { net, gross, trips, fest };
+  }
+  function pctText(cur, prev) {
+    if (!prev) return null;
+    const p = (cur - prev) / Math.abs(prev) * 100;
+    return p;
+  }
+  function renderMonthCompare() {
+    const el = document.getElementById('monthCompare');
+    if (!el) return;
+    let curPrefix, prevPrefix, curLabel, prevLabel;
+    if (viewMode === 'month') {
+      curPrefix = `${currentYear}-${String(currentMonth + 1).padStart(2, '0')}`;
+      const py = currentMonth === 0 ? currentYear - 1 : currentYear;
+      const pm = currentMonth === 0 ? 11 : currentMonth - 1;
+      prevPrefix = `${py}-${String(pm + 1).padStart(2, '0')}`;
+      curLabel = '本月'; prevLabel = '上月';
+    } else {
+      curPrefix = `${currentYear}`; prevPrefix = `${currentYear - 1}`;
+      curLabel = '今年'; prevLabel = '去年';
+    }
+    const cur = periodStats(curPrefix), prev = periodStats(prevPrefix);
+    const fmtPct = (c, pv) => {
+      const p = pctText(c, pv);
+      if (p === null || !isFinite(p)) return '<b class="flat">—</b>';
+      const arrow = p > 0.05 ? '▲' : p < -0.05 ? '▼' : '＝';
+      const cls = p > 0.05 ? 'up' : p < -0.05 ? 'down' : 'flat';
+      return `<b class="${cls}">${arrow} ${Math.abs(p).toFixed(0)}%</b>`;
+    };
+    el.innerHTML = `${curLabel} vs ${prevLabel}：淨利 ${fmtPct(cur.net, prev.net)} · 營收 ${fmtPct(cur.gross, prev.gross)} · 趟數 ${cur.trips.toLocaleString()} / ${prev.trips.toLocaleString()} 趟`;
+  }
+  function renderYearReview() {
+    const el = document.getElementById('yearReview');
+    if (!el) return;
+    const y = String(currentYear);
+    const st = periodStats(y);
+    const byDay = {}, byMonthNet = {};
+    transactions.forEach(t => {
+      if (!t.date || !t.date.startsWith(y)) return;
+      const m = t.date.slice(0, 7);
+      if (t.type === 'income') {
+        byDay[t.date] = (byDay[t.date] || 0) + getTxGrossRevenue(t) - getTxReturnTotal(t) + getTxTipAmount(t) + getTxFestival(t);
+        byMonthNet[m] = (byMonthNet[m] || 0) + (Number(t.amount) || 0);
+      } else {
+        if (isFixedDeductExpense(t) || isOtherDeductExpense(t)) byDay[t.date] = (byDay[t.date] || 0) - (Number(t.amount) || 0);
+        byMonthNet[m] = (byMonthNet[m] || 0) - (Number(t.amount) || 0);
+      }
+    });
+    let bestDay = null;
+    Object.entries(byDay).forEach(([d, v]) => { if (!bestDay || v > bestDay.v) bestDay = { d, v }; });
+    let bestMonth = null;
+    Object.entries(byMonthNet).forEach(([m, v]) => { if (!bestMonth || v > bestMonth.v) bestMonth = { m, v }; });
+    if (!st.trips && !st.net) { el.hidden = true; el.innerHTML = ''; return; }
+    el.hidden = false;
+    el.innerHTML = `<h4>🌙 ${y} 年度回顧</h4><div class="year-review-grid">
+      <div><span>總趟數</span><strong>${st.trips.toLocaleString()} 趟</strong><small>淨利 $${st.net.toLocaleString()}</small></div>
+      <div><span>最高單日實拿</span><strong>${bestDay ? '$' + Math.round(bestDay.v).toLocaleString() : '—'}</strong><small>${bestDay ? bestDay.d.slice(5).replace('-', '/') : ''}</small></div>
+      <div><span>🎉 節日加成</span><strong style="color:var(--cross)">$${st.fest.toLocaleString()}</strong><small>${bestMonth ? '最佳月份 ' + Number(bestMonth.m.slice(5)) + ' 月' : ''}</small></div>
+    </div>`;
+  }
+  function heatmapData(prefix) {
+    const grid = Array.from({ length: 7 }, () => Array.from({ length: 24 }, () => ({ take: 0, count: 0 })));
+    let timed = 0, max = 0;
+    transactions.forEach(t => {
+      if (t.type !== 'income' || !t.date || !t.date.startsWith(prefix)) return;
+      const txTime = validTxTime(t);
+      if (!txTime) return;
+      const wd = (parseDateYMD(t.date).getDay() + 6) % 7;
+      const hr = new Date(txTime).getHours();
+      const take = getTxGrossRevenue(t) - getTxReturnTotal(t) + getTxTipAmount(t) + getTxFestival(t);
+      grid[wd][hr].take += take; grid[wd][hr].count += 1;
+      timed += 1;
+      if (grid[wd][hr].take > max) max = grid[wd][hr].take;
+    });
+    return { grid, timed, max };
+  }
+  function renderHeatmap(prefix) {
+    const box = document.getElementById('heatMapBox');
+    if (!box) return;
+    const { grid, timed, max } = heatmapData(prefix);
+    const wk = ['一', '二', '三', '四', '五', '六', '日'];
+    if (!timed) {
+      box.innerHTML = '<div class="heat-box"><div class="heat-title"><span>🔥 最賺時段</span><small>星期 × 小時</small></div><div class="heat-empty">🌙 尚無帶時間的收入紀錄，累積幾天後這裡會顯示哪個星期幾點最賺，方便排班。</div></div>';
+      return;
+    }
+    let best = null;
+    grid.forEach((row, wd) => row.forEach((c, hr) => { if (c.count && (!best || c.take > best.take)) best = { wd, hr, ...c }; }));
+    const cells = grid.map((row, wd) =>
+      `<span class="heat-day">${wk[wd]}</span>` + row.map((c, hr) => {
+        const a = max > 0 && c.take > 0 ? (0.14 + 0.86 * (c.take / max)).toFixed(2) : 0;
+        const bg = c.take > 0 ? ` style="background:rgba(62,213,152,${a})"` : '';
+        return `<button type="button" class="heat-cell" data-wd="${wd}" data-hr="${hr}"${bg} aria-label="週${wk[wd]} ${hr}點 實拿 $${Math.round(c.take).toLocaleString()} ${c.count}趟"></button>`;
+      }).join('')
+    ).join('');
+    box.innerHTML = `<div class="heat-box"><div class="heat-title"><span>🔥 最賺時段</span><small>星期（營業日）× 小時 · 依實拿著色</small></div>
+      <div class="heat-grid">${cells}</div>
+      <div class="heat-hours"><span></span>${[0,3,6,9,12,15,18,21].map(h => `<span>${h}</span>`).join('')}</div>
+      <div class="heat-detail" id="heatDetail">${best ? `最賺：週${wk[best.wd]} ${best.hr}:00–${best.hr + 1}:00 · 實拿 <b>$${Math.round(best.take).toLocaleString()}</b> · ${best.count} 趟（點格子看其他時段）` : ''}</div></div>`;
+    box.querySelectorAll('.heat-cell').forEach(cell => cell.addEventListener('click', () => {
+      box.querySelectorAll('.heat-cell.sel').forEach(x => x.classList.remove('sel'));
+      cell.classList.add('sel');
+      const wd = Number(cell.dataset.wd), hr = Number(cell.dataset.hr);
+      const c = grid[wd][hr];
+      const d = document.getElementById('heatDetail');
+      if (d) d.innerHTML = `週${wk[wd]} ${hr}:00–${hr + 1}:00 · 實拿 <b>$${Math.round(c.take).toLocaleString()}</b> · ${c.count} 趟`;
+    }));
+  }
   function renderAll() {
     renderFestPlanStrip();
     if (!document.getElementById('analysisPaneLedger').hidden || false) renderDetail();
@@ -7163,6 +7343,8 @@ body.syncing .calendar-card::after,body.syncing .summary-card::after{content:'';
     animNum(document.getElementById('statFestivalTotal'), festivalTotal, _fmtD);
     document.querySelector('.kpi-mosaic')?.classList.toggle('has-fest', festivalTotal > 0);
     renderFestBreakdown(periodList, festivalTotal);
+    renderMonthCompare();
+    renderYearReview();
     const returnRateEl = document.getElementById('totalReturnRate');
     if (returnRateEl) {
       returnRateEl.textContent = `回金率 ${formatReturnRate(totalDeduction, grossRevenue)}`;
@@ -7395,8 +7577,7 @@ body.syncing .calendar-card::after,body.syncing .summary-card::after{content:'';
     const dayTake = dayGross - dayDeduct + dayTip + dayFest;
     const dayNet = dayTake - dayExpense;
     const dayAvgPrice = dayOrderCount > 0 ? Math.round(dayGross / dayOrderCount) : 0;
-    const takeEl = document.getElementById('dayTakeHome');
-    if (takeEl) takeEl.innerHTML = `<small>$</small>${dayTake.toLocaleString()}`;
+    animNum(document.getElementById('dayTakeHome'), dayTake, v => `<small>$</small>${Math.round(v).toLocaleString()}`, true);
     animNum(document.getElementById('dayNetProfit'), dayNet, kpiMoney, true);
     animNum(document.getElementById('dayExpenseTotal'), dayExpense, kpiMoney, true);
     animNum(document.getElementById('dayReturnTotal'), dayDeduct, kpiMoney, true);
@@ -10121,6 +10302,7 @@ body.syncing .calendar-card::after,body.syncing .summary-card::after{content:'';
       return true;
     } catch (e) {
       console.warn('Delta push failed:', e);
+      setSyncFailure(friendlySyncReason(e));
       setSyncLabel('待補傳');
       return false;
     } finally { if (timer) clearTimeout(timer); }
@@ -10170,7 +10352,7 @@ body.syncing .calendar-card::after,body.syncing .summary-card::after{content:'';
 
   async function syncWithCloud(force = false) {
     if (syncInFlight || pushInFlight) { syncAgainAfter = true; return; }
-    if (navigator.onLine === false) { setSyncLabel(pendingCloudPush ? '待補傳' : '離線暫存'); return; }
+    if (navigator.onLine === false) { if (pendingCloudPush) setSyncFailure('網路離線，資料先存本機待補傳'); setSyncLabel(pendingCloudPush ? '待補傳' : '離線暫存'); return; }
     syncInFlight = true;
     setSyncLabel('同步中...');
     const snapUpdatedAt = localUpdatedAt;
@@ -10282,6 +10464,7 @@ body.syncing .calendar-card::after,body.syncing .summary-card::after{content:'';
       completed = true;
     } catch (e) {
       console.error('Cloud sync failed:', e);
+      setSyncFailure(friendlySyncReason(e));
       setSyncLabel(pendingCloudPush ? '待補傳' : '離線暫存');
       retry = true;
     } finally {
@@ -10319,6 +10502,7 @@ body.syncing .calendar-card::after,body.syncing .summary-card::after{content:'';
       }
 
       if (!res || !res.verified || !res.data) {
+        setSyncFailure('雲端未確認收到，資料待補傳');
         setSyncLabel('待補傳');
         return false;
       }
@@ -10353,6 +10537,7 @@ body.syncing .calendar-card::after,body.syncing .summary-card::after{content:'';
       return true;
     } catch (e) {
       console.error('Cloud push failed:', e);
+      setSyncFailure(friendlySyncReason(e));
       setSyncLabel('待補傳');
       return false;
     }
@@ -10576,8 +10761,7 @@ body.syncing .calendar-card::after,body.syncing .summary-card::after{content:'';
       if (isFixedDeductExpense(t) || isOtherDeductExpense(t)) return a - (Number(t.amount) || 0);
       return a;
     }, 0);
-    const takeEl2 = document.getElementById('dayTakeHome');
-    if (takeEl2) takeEl2.innerHTML = `<small>$</small>${dayInc.toLocaleString()}`;
+    animNum(document.getElementById('dayTakeHome'), dayInc, v => `<small>$</small>${Math.round(v).toLocaleString()}`, true);
 
     card.classList.toggle('online', !!active);
     const btn = document.getElementById('shiftBtn');
@@ -10770,6 +10954,7 @@ body.syncing .calendar-card::after,body.syncing .summary-card::after{content:'';
           : '<div class="time-slot-empty">尚無帶時間的收入紀錄；v18.7 起新紀錄會自動記錄時間，之後就能看 22–02 等時段效率。</div>'
       }</div>`;
     }
+    renderHeatmap(prefix);
   }
 
   function openShiftModal() {
