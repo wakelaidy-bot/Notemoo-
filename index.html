@@ -4868,7 +4868,6 @@ body{background:radial-gradient(340px 240px at 88% -60px,rgba(242,193,78,.075),t
                 <div><span>總趟數</span><strong class="work-total-trips" id="workTotalTrips">0 趟</strong></div>
               </div>
             </div>
-            <div id="workBestDayBox"></div>
             <div id="weekdayEffContainer"></div>
             <div id="timeSlotStats"></div>
             <div id="heatMapBox"></div>
@@ -4978,7 +4977,7 @@ body{background:radial-gradient(340px 240px at 88% -60px,rgba(242,193,78,.075),t
       </label>
       <div class="cutoff-axis" id="cutoffAxis" aria-hidden="true"></div>
     </div>
-    <div class="app-version">運轉帳本 v18.11.4</div>
+    <div class="app-version">運轉帳本 v18.11.5</div>
     <div class="set-card">
       <div class="set-sync-info" id="settingsSyncInfo">同步狀態讀取中…</div>
       <div class="set-sync-actions"><button type="button" class="btn-primary-x" onclick="syncWithCloud(true)">立即完整同步</button></div>
@@ -10920,7 +10919,6 @@ body{background:radial-gradient(340px 240px at 88% -60px,rgba(242,193,78,.075),t
     });
 
     let totalMs = 0, pairedInc = 0;
-    let bestDay = null;
     // 週一(0) ~ 週日(6) 統計陣列
     const wkNames = ['週一', '週二', '週三', '週四', '週五', '週六', '週日'];
     const wkStats = Array.from({ length: 7 }, (_, i) => ({ idx: i, name: wkNames[i], ms: 0, inc: 0, days: 0 }));
@@ -10937,12 +10935,6 @@ body{background:radial-gradient(340px 240px at 88% -60px,rgba(242,193,78,.075),t
       wkStats[monIdx].inc += inc;
       wkStats[monIdx].days += 1;
 
-      if (ms >= 60000 && inc > 0) {
-        const r = Math.round(inc / (ms / 3600000));
-        if (!bestDay || r > bestDay.rate) {
-          bestDay = { dStr, monIdx, rate: r, inc, ms };
-        }
-      }
     });
 
     const days = daysSet.size;
@@ -10964,22 +10956,6 @@ body{background:radial-gradient(340px 240px at 88% -60px,rgba(242,193,78,.075),t
     const totalTrips = transactions.filter(t => t.type === 'income' && t.date && t.date.startsWith(prefix)).length;
     const tripsEl = document.getElementById('workTotalTrips');
     if (tripsEl) tripsEl.textContent = `${totalTrips.toLocaleString()} 趟`;
-
-    // 渲染期間內單日最高時薪亮點
-    const bestBox = document.getElementById('workBestDayBox');
-    if (bestBox) {
-      if (bestDay) {
-        bestBox.innerHTML = `
-          <div class="work-best-banner">
-            <span class="work-best-title">🏆 最高時薪（營業日）· ${safeHtml(bestDay.dStr.slice(5).replace('-','/'))}（${wkNames[bestDay.monIdx]}）</span>
-            <span class="work-best-meta">實收 $${bestDay.inc.toLocaleString()} · ${formatDuration(bestDay.ms)}</span>
-            <strong class="work-best-rate">$${bestDay.rate.toLocaleString()}<small>/h</small></strong>
-          </div>
-        `;
-      } else {
-        bestBox.innerHTML = '';
-      }
-    }
 
     // 渲染週一～週日平均時薪橫條對比圖
     const wkContainer = document.getElementById('weekdayEffContainer');
