@@ -1,6 +1,6 @@
 // 運轉帳本離線快取；API 請求不經過 Service Worker。
-// v18.11.4：已結束方案不論啟用/停用都歸下區收合。
-const CACHE = 'driver-ledger-cache-v18-11-4';
+// v18.11.5：工時效率移除最高時薪行。
+const CACHE = 'driver-ledger-cache-v18-11-5';
 const CACHE_PREFIX = 'driver-ledger-cache-';
 const LEGACY_CACHE = 'ledger-v1';
 
