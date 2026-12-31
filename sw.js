@@ -1,6 +1,6 @@
 // 運轉帳本離線快取；API 請求不經過 Service Worker。
-// v18.14.2：檢查-修復迴圈第 2 輪。
-const CACHE = 'driver-ledger-cache-v18-14-2';
+// v18.15.0：跳錶金額已含加成模式。
+const CACHE = 'driver-ledger-cache-v18-15-0';
 const CACHE_PREFIX = 'driver-ledger-cache-';
 const LEGACY_CACHE = 'ledger-v1';
 
