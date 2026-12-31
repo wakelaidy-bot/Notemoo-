@@ -4978,11 +4978,11 @@ body{background:radial-gradient(340px 240px at 88% -60px,rgba(242,193,78,.075),t
       <div class="cutoff-axis" id="cutoffAxis" aria-hidden="true"></div>
       <button type="button" class="set-row" onclick="configureSyncAccessKey()">
         <span class="set-ico">🔐</span>
-        <span class="set-txt"><strong>同步存取碼</strong><small id="accessKeyHint">未啟用；設定後可保護同步網址（選填）</small></span>
+        <span class="set-txt"><strong>同步存取碼</strong><small id="accessKeyHint">⚠️ 未啟用存取碼：知道同步網址的人可讀寫你的帳本。點此依引導啟用。</small></span>
         <span class="set-chev">›</span>
       </button>
     </div>
-    <div class="app-version">運轉帳本 v18.14.0</div>
+    <div class="app-version">運轉帳本 v18.14.2</div>
     <div class="set-card">
       <div class="set-sync-info" id="settingsSyncInfo">同步狀態讀取中…</div>
       <div class="set-sync-actions"><button type="button" class="btn-primary-x" onclick="syncWithCloud(true)">立即完整同步</button></div>
@@ -5010,6 +5010,11 @@ body{background:radial-gradient(340px 240px at 88% -60px,rgba(242,193,78,.075),t
               <span class="bt-ico"><svg viewBox="0 0 24 24"><path d="M12 4v12M7 11l5 5 5-5"/><path d="M4 20h16"/></svg></span>
               <span class="bt-lab">匯入備份</span>
               <span class="bt-sub">合併到目前帳本</span>
+            </button>
+            <button type="button" class="backup-tile" onclick="restoreCorruptBackups()">
+              <span class="bt-ico">🛟</span>
+              <span class="bt-lab">還原隔離備份</span>
+              <span class="bt-sub">損壞資料搶救</span>
             </button>
             <button type="button" class="backup-tile" onclick="restoreLatestShiftBackup()">
               <span class="bt-ico"><svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg></span>
@@ -5538,17 +5543,20 @@ body{background:radial-gradient(340px 240px at 88% -60px,rgba(242,193,78,.075),t
   function kpiMoney(n) { return `<span class="kpi-unit">$</span>${Number(n || 0).toLocaleString()}`; }
 
   const API_URL = 'https://script.google.com/macros/s/AKfycbwpHAJeapad907Fh3CCKeU2rPN_DKKDqG5Ti6Puv8xqLWO_MPPPpS2rJPKsPQczgzKI/exec';
-  // v18.14.0 同步存取碼：預設未啟用；使用者在設定填入後才隨請求送出，Code.gs 有設定才驗證。
+  // v18.14.2 同步存取碼：預設未啟用；使用者在設定填入後才隨請求送出，Code.gs 有設定才驗證。
   function getSyncAccessKey() { try { return String(localStorage.getItem('driver_access_key_v1') || '').trim(); } catch (_) { return ''; } }
   function withAccessKey(payload) { const k=getSyncAccessKey(); return k ? { ...payload, accessKey:k } : payload; }
-  function updateAccessKeyHint() { const el=document.getElementById('accessKeyHint'); if(el) el.textContent=getSyncAccessKey() ? '已設定存取碼；需與 Apps Script 指令碼屬性 SYNC_ACCESS_KEY 相同' : '未啟用；設定後可保護同步網址（選填）'; }
+  function updateAccessKeyHint() { const el=document.getElementById('accessKeyHint'); if(el) el.textContent=getSyncAccessKey() ? '已設定存取碼（不顯示原碼）；需與 Apps Script 指令碼屬性 SYNC_ACCESS_KEY 相同' : '⚠️ 未啟用存取碼：知道同步網址的人可讀寫你的帳本。點此依引導啟用。'; }
   async function configureSyncAccessKey() {
     const cur=getSyncAccessKey();
-    const answer=await uiPrompt('輸入同步存取碼（留空＝停用）。啟用前請先在 Apps Script「專案設定→指令碼屬性」新增 SYNC_ACCESS_KEY，值與這裡相同，再重新部署 Code.gs。未設定指令碼屬性時，填了也不會中斷同步。', cur, { title:'同步存取碼', input:'password', okText:'儲存' });
+    const guide='啟用步驟：1) 在 Apps Script「專案設定→指令碼屬性」新增 SYNC_ACCESS_KEY（自訂一串密碼）2) 重新部署 Code.gs（新版本）3) 回到這裡輸入同一串存取碼。未啟用時，知道同步網址的人可讀寫你的帳本。';
+    const msg=cur ? `目前已設定存取碼（不顯示原碼）。輸入新碼＝重設；輸入 CLEAR＝清除停用；留空＝不變更。\n${guide}` : `目前未啟用存取碼：知道同步網址的人可讀寫你的帳本。\n${guide}\n請輸入要設定的存取碼（留空＝先不啟用）：`;
+    const answer=await uiPrompt(msg, '', { title:'同步存取碼', input:'password', okText:'儲存' });
     if(answer===null) return;
     const key=String(answer).trim();
-    try { if(key) localStorage.setItem('driver_access_key_v1',key); else localStorage.removeItem('driver_access_key_v1'); } catch(_) { uiAlert('存取碼儲存失敗，請檢查裝置儲存空間。'); return; }
-    updateAccessKeyHint(); uiToast(key?'同步存取碼已設定':'同步存取碼已停用','ok'); syncWithCloud(true);
+    if(!key){ uiToast(cur?'存取碼未變更':'尚未啟用存取碼'); return; }
+    try { if(key==='CLEAR') localStorage.removeItem('driver_access_key_v1'); else localStorage.setItem('driver_access_key_v1',key); } catch(_) { uiAlert('存取碼儲存失敗，請檢查裝置儲存空間。'); return; }
+    updateAccessKeyHint(); uiToast(key==='CLEAR'?'⚠️ 同步存取碼已停用，知道網址者可讀寫帳本':'同步存取碼已設定','ok'); syncWithCloud(true);
   }
 
   const corruptedStorageKeys = [];
@@ -5563,11 +5571,111 @@ body{background:radial-gradient(340px 240px at 88% -60px,rgba(242,193,78,.075),t
         if (localStorage.getItem(qk) !== raw) localStorage.setItem(qk, raw);
       } catch (_) {}
       if (!corruptedStorageKeys.includes(key)) corruptedStorageKeys.push(key);
-      setTimeout(() => { if (typeof uiAlert === 'function') uiAlert('偵測到本機資料損壞（' + key + '），原始內容已隔離備份，未直接清除。請先匯出備份或同步確認後再處理。'); }, 0);
+      setTimeout(() => { if (typeof uiAlert === 'function') uiAlert(corruptGuidanceText(key)); }, 0);
       return fallback;
     }
   }
 
+  function corruptGuidanceText(key) {
+    const base='偵測到本機資料損壞（'+key+'），原始內容已隔離備份（'+key+'__corrupt_backup），未直接清除。';
+    if (key==='driver_ledger_v1') return base+'修復路徑：先按同步拉回雲端帳目；若雲端也是空的，到「設定→資料管理→還原隔離備份」嘗試還原或下載隔離原始檔搶救，不要清除 Safari 網站資料。';
+    if (key==='driver_categories_v1') return base+'分類損壞期間不會把預設分類推上雲端覆蓋；請先同步拉回雲端分類，或到「設定→資料管理→還原隔離備份」處理。';
+    if (key==='driver_deleted_ids_v1') return base+'⚠️ 刪除墓碑損壞：已刪除帳目可能從其他裝置復活。請先完整同步拉回雲端墓碑，確認前不要在其他裝置刪除/還原帳目。';
+    return base+'請先匯出備份或同步確認後再處理；可到「設定→資料管理→還原隔離備份」嘗試還原。';
+  }
+  function hasCorruptKey(key) { return corruptedStorageKeys.includes(key); }
+  // 隔離備份部分搶救：整包 JSON 壞掉（截斷）時逐一掃描完整物件，能救幾筆救幾筆，
+  // 合併回目前資料（不整包覆寫），救不到的才下載原始檔人工處理。
+  function salvageCorruptObjects(raw) {
+    const out = []; const text = String(raw || '');
+    for (let i = 0; i < text.length; i++) {
+      if (text[i] !== '{') continue;
+      let depth = 0, inStr = false, esc = false, end = -1;
+      for (let j = i; j < text.length; j++) {
+        const ch = text[j];
+        if (inStr) { if (esc) esc = false; else if (ch === '\\') esc = true; else if (ch === '"') inStr = false; continue; }
+        if (ch === '"') inStr = true;
+        else if (ch === '{') depth++;
+        else if (ch === '}') { depth--; if (depth === 0) { end = j; break; } }
+      }
+      if (end === -1) continue; // 外層截斷：往內找完整子物件
+      try { const obj = JSON.parse(text.slice(i, end + 1)); if (obj && typeof obj === 'object' && !Array.isArray(obj)) { out.push(obj); i = end; } } catch (_) {}
+    }
+    return out;
+  }
+  async function restoreCorruptBackups() {
+    const keys=['driver_ledger_v1','driver_categories_v1','driver_deleted_ids_v1','driver_shifts_v1','driver_festival_plans_v1','driver_targets_v1'];
+    const found=keys.filter(k=>{ try { return !!localStorage.getItem(k+'__corrupt_backup'); } catch(_) { return false; } });
+    if (!found.length) { uiAlert('目前沒有隔離備份可還原。'); return; }
+    const ok=await uiConfirm('找到隔離備份：'+found.join('、')+'。將嘗試解析並合併還原（整包壞掉也會逐筆搶救完整紀錄）；完全救不到的會下載原始檔供人工搶救。還原前請先匯出目前備份。', { title:'還原隔離備份', okText:'嘗試還原', danger:false });
+    if (!ok) return;
+    let salvagedTotal=0; const failed=[]; const details=[];
+    for (const k of found) {
+      let raw=''; try { raw=localStorage.getItem(k+'__corrupt_backup')||''; } catch(_) {}
+      let parsed=null, parsedOk=false;
+      try { parsed=JSON.parse(raw); parsedOk=true; } catch(_) {}
+      const objects = parsedOk ? (Array.isArray(parsed) ? parsed : []) : salvageCorruptObjects(raw);
+      let count=0;
+      try {
+        if (k==='driver_ledger_v1') {
+          const clean=objects.map((t,i)=>sanitizeImportedTransaction(t,i,deletedIds)).filter(Boolean);
+          const byId=new Map(transactions.map(t=>[String(t.id),t]));
+          clean.forEach(t=>{ const prev=byId.get(String(t.id)); if(!prev||(Number(t.updatedAt)||0)>(Number(prev.updatedAt)||0)){ byId.set(String(t.id),t); count++; } });
+          if (count) { transactions=[...byId.values()]; safeSetStorage('driver_ledger_v1',transactions); }
+        } else if (k==='driver_shifts_v1') {
+          const clean=sanitizeImportedShifts(objects)||[];
+          const byId=new Map(shifts.map(x=>[String(x.id),x]));
+          clean.forEach(x=>{ if(deletedIds[String(x.id)]) return; const prev=byId.get(String(x.id)); if(!prev||(Number(x.updatedAt)||0)>(Number(prev.updatedAt)||0)){ byId.set(String(x.id),x); count++; } });
+          if (count) { shifts=[...byId.values()]; safeSetStorage('driver_shifts_v1',shifts); }
+        } else if (k==='driver_festival_plans_v1') {
+          const clean=normalizeFestivalPlans(objects);
+          const byId=new Map(festivalPlans.map(p=>[String(p.id),p]));
+          clean.forEach(p=>{ const prev=byId.get(String(p.id)); if(!prev||(Number(p.updatedAt)||0)>(Number(prev.updatedAt)||0)){ byId.set(String(p.id),p); count++; } });
+          if (count) { festivalPlans=[...byId.values()]; saveFestivalPlans(); }
+        } else if (k==='driver_categories_v1') {
+          let cleanCats = parsedOk ? sanitizeImportedCategories(parsed) : null;
+          if (!cleanCats && objects.length) {
+            // 截斷的分類物件：以既有/預設分類 ID 判斷收入或支出，判不出來的不亂塞。
+            const guess={income:[],expense:[]};
+            objects.forEach(c=>{ if(!c||c.id==null) return; const id=String(c.id);
+              const type=['income','expense'].find(tp=>(categories[tp]||[]).some(x=>String(x.id)===id)||(DEFAULT_CATEGORIES[tp]||[]).some(x=>String(x.id)===id));
+              if(type) guess[type].push(c); });
+            if (guess.income.length||guess.expense.length) cleanCats=sanitizeImportedCategories(guess);
+          }
+          if (cleanCats) {
+            ['income','expense'].forEach(type=>{
+              const byId=new Map((categories[type]||[]).map(c=>[String(c.id),c]));
+              cleanCats[type].forEach(c=>{ const prev=byId.get(String(c.id)); if(!prev||(Number(c.updatedAt)||0)>(Number(prev.updatedAt)||0)){ byId.set(String(c.id),c); count++; } });
+              categories[type]=[...byId.values()];
+            });
+            if (count) safeSetStorage('driver_categories_v1',categories);
+          }
+        } else if (k==='driver_targets_v1') {
+          let cleanT = parsedOk ? cleanTargetsObject(parsed) : {};
+          if (!Object.keys(cleanT).length) { const m={}; const re=/"(month|year|\d{4}-(?:0[1-9]|1[0-2]))"\s*:\s*(\d+)/g; let mm; while((mm=re.exec(raw))) m[mm[1]]=Number(mm[2]); cleanT=cleanTargetsObject(m); }
+          if (Object.keys(cleanT).length) { targets={...targets,...cleanT}; count=Object.keys(cleanT).length; safeSetStorage('driver_targets_v1',targets); safeSetStorage('driver_targets_ts_v1',String(Date.now())); }
+        } else if (k==='driver_deleted_ids_v1') {
+          let cleanD = parsedOk ? parseDeletedIdsInput(parsed) : {};
+          if (!Object.keys(cleanD).length) { const re=/"([^"]+)"\s*:\s*(\d{10,})/g; let mm; while((mm=re.exec(raw))) cleanD[mm[1]]=Number(mm[2]); }
+          Object.keys(cleanD).forEach(id=>{ if(!deletedIds[id]){ deletedIds[id]=cleanD[id]; count++; } });
+          if (count) safeSetStorage('driver_deleted_ids_v1',deletedIds);
+        }
+      } catch (_) { count=0; }
+      if (count>0) {
+        salvagedTotal+=count; details.push(k+' 搶救 '+count+' 項');
+        const ci=corruptedStorageKeys.indexOf(k); if (ci>=0) corruptedStorageKeys.splice(ci,1);
+      } else {
+        failed.push(k);
+        try { downloadBlob(new Blob([raw],{type:'text/plain;charset=utf-8'}), '隔離備份_'+k+'.txt'); } catch(_) {}
+      }
+    }
+    if (salvagedTotal>0) {
+      requireFullPush(); markLocalDirty(); renderAll(); saveDataToCloud();
+      uiAlert('隔離備份搶救完成：'+details.join('、')+'，已合併回目前帳本並開始同步。'+(failed.length?' 以下仍救不到，已下載原始檔供人工搶救：'+failed.join('、'):'')+'原始隔離檔仍保留，未清除。');
+    } else {
+      uiAlert('隔離備份無法解析出完整紀錄，已下載原始檔（'+failed.join('、')+'）供人工搶救。請保留檔案，不要清除 Safari 網站資料；可先同步拉回雲端資料，或匯入舊 JSON 備份。');
+    }
+  }
   function safeSetStorage(key, val) {
     const isEmptyVal = val == null || val === '' || (Array.isArray(val) && val.length === 0) || (typeof val === 'object' && !Array.isArray(val) && Object.keys(val).length === 0);
     if (corruptedStorageKeys.includes(key) && isEmptyVal) return false; // 損壞原始資料已隔離，不以空值覆寫
@@ -5582,7 +5690,11 @@ body{background:radial-gradient(340px 240px at 88% -60px,rgba(242,193,78,.075),t
     }
   }
   let lastCapacityWarnAt = 0;
+  let lastCapacityCheckAt = 0;
   function checkStorageCapacity() {
+    const _nowCap = Date.now();
+    if (_nowCap - lastCapacityCheckAt < 30000) return 0;
+    lastCapacityCheckAt = _nowCap;
     try {
       let bytes = 0;
       for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); bytes += (k.length + String(localStorage.getItem(k) || '').length) * 2; }
@@ -5618,14 +5730,78 @@ body{background:radial-gradient(340px 240px at 88% -60px,rgba(242,193,78,.075),t
     try { if (typeof Intl !== 'undefined' && Intl.Segmenter) { const seg=new Intl.Segmenter(undefined,{granularity:'grapheme'}); return [...seg.segment(text)][0]?.segment || fallback; } } catch(_) {}
     return [...text][0] || fallback;
   }
+  function sanitizeIcon(value, fallback='📌') {
+    const text=String(value ?? '').trim(); if(!text) return fallback;
+    try { if (typeof Intl !== 'undefined' && Intl.Segmenter) { const seg=new Intl.Segmenter(undefined,{granularity:'grapheme'}); return [...seg.segment(text)].slice(0,16).map(x=>x.segment).join('') || fallback; } } catch(_) {}
+    return [...text].slice(0,16).join('') || fallback;
+  }
+  function isRealDateStr(value) {
+    const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(String(value||''));
+    if(!m) return false;
+    const y=+m[1], mo=+m[2], d=+m[3];
+    if(y<2000||y>2100||mo<1||mo>12||d<1||d>31) return false;
+    const dt=new Date(y,mo-1,d);
+    return dt.getFullYear()===y && dt.getMonth()===mo-1 && dt.getDate()===d;
+  }
+  const capMoney=(v,cap,fb=0)=>Math.min(cap,Math.max(0,moneyInt(v,fb)));
+  // 布林字串解析：匯入/舊備份的 "false" 不可被 !! 當成 true。
+  function parseBoolValue(v, fallback=false) {
+    if (typeof v === 'boolean') return v;
+    if (typeof v === 'number') return v !== 0;
+    if (typeof v === 'string') { const s=v.trim().toLowerCase(); if (s==='true'||s==='1') return true; if (s==='false'||s==='0'||s==='') return false; }
+    return fallback;
+  }
+  // 目標 key 收斂：只保留 month/year/YYYY-MM，與後端 maybeWriteTargets_ 一致，
+  // 避免本機多餘 key 永遠無法通過雲端驗證而無限重試。
+  function cleanTargetsObject(input) {
+    const out = {};
+    if (!input || typeof input !== 'object' || Array.isArray(input)) return out;
+    Object.keys(input).slice(0, 1000).forEach(k => {
+      if (k==='month' || k==='year' || /^\d{4}-(0[1-9]|1[0-2])$/.test(k)) out[k]=capMoney(input[k],1000000000, k==='month'?60000:k==='year'?800000:0);
+    });
+    return out;
+  }
+  function backfillNoteAmounts(t) {
+    if(!t||typeof t!=='object'||t.type!=='income') return t;
+    const note=String(t.note||'');
+    if(!note) return t;
+    const noteNum=re=>{ const m=note.match(re); return m?Math.round(parseFloat(m[1])||0):0; };
+    const out={...t};
+    if(out.tipFee==null||out.tipFee==='') out.tipFee=noteNum(/\[含小費\$(\d+(?:\.\d+)?)\]/);
+    if(out.festivalBonus==null||out.festivalBonus==='') out.festivalBonus=noteNum(/\[節日加成\$(\d+(?:\.\d+)?)\]/);
+    if(out.deduction==null||out.deduction==='') { // 明確 0 是使用者設定，不可被備註回填復活
+      const ded=noteNum(/固定回金\$(\d+(?:\.\d+)?)\(原\$/)||noteNum(/回\$(\d+(?:\.\d+)?)\)/);
+      if(ded) out.deduction=Math.min(capMoney(out.rawAmount!=null?out.rawAmount:out.amount,1000000),ded);
+    }
+    if(out.otherReturnAmount==null||out.otherReturnAmount==='') out.otherReturnAmount=0;
+    return out;
+  }
+  function csvCellSafe(value) {
+    // 純數字（含負數）保持數字型別，不加公式防護引號；其餘以 = + - @ 開頭才防護。
+    if (typeof value === 'number' && Number.isFinite(value)) return String(value);
+    let text=String(value ?? '');
+    if (/^-?\d+(?:\.\d+)?$/.test(text.trim())) return text.trim();
+    if(/^[\s\u0000-\u001f\u007f]*[=+\-@]/.test(text)) text="'"+text;
+    return '"'+text.replace(/"/g,'""')+'"';
+  }
+  function createUuid() {
+    if (typeof crypto!=='undefined' && crypto.randomUUID) return crypto.randomUUID();
+    return Date.now().toString(36)+Math.random().toString(36).slice(2,12);
+  }
   function sanitizeStoredData() {
     if (!categories || typeof categories!=='object' || Array.isArray(categories)) categories=JSON.parse(JSON.stringify(DEFAULT_CATEGORIES));
-    ['income','expense'].forEach(type=>{ if(!Array.isArray(categories[type])) categories[type]=JSON.parse(JSON.stringify(DEFAULT_CATEGORIES[type])); categories[type]=categories[type].filter(c=>c&&typeof c==='object'&&c.id!=null).map(c=>({...c,id:String(c.id),name:String(c.name||'未命名分類'),icon:firstGrapheme(c.icon),fixedReturn:Math.max(0,moneyInt(c.fixedReturn,20)),updatedAt:Math.max(0,moneyInt(c.updatedAt,0))})); });
+    ['income','expense'].forEach(type=>{ if(!Array.isArray(categories[type])) categories[type]=JSON.parse(JSON.stringify(DEFAULT_CATEGORIES[type])); const seenCat=new Set(); categories[type]=categories[type].filter(c=>c&&typeof c==='object'&&c.id!=null&&!seenCat.has(String(c.id))&&seenCat.add(String(c.id))).map(c=>({...c,id:String(c.id),name:String(c.name||'未命名分類'),icon:sanitizeIcon(c.icon),fixedReturn:capMoney(c.fixedReturn,1000000,20),archived:parseBoolValue(c.archived,false),festivalEnabled:parseBoolValue(c.festivalEnabled,false),festivalShowRow:parseBoolValue(c.festivalShowRow,true),festivalDefault:capMoney(c.festivalDefault,10000,0),updatedAt:Math.max(0,moneyInt(c.updatedAt,0))})); });
     if (!Array.isArray(transactions)) transactions=[];
-    transactions=transactions.filter(t=>t&&typeof t==='object'&&t.id!=null&&['income','expense'].includes(t.type)&&/^\d{4}-\d{2}-\d{2}$/.test(String(t.date||''))).map(t=>({...t,id:String(t.id),amount:moneyInt(t.amount,0),rawAmount:t.rawAmount==null?undefined:moneyInt(t.rawAmount,0),deduction:Math.max(0,moneyInt(t.deduction,0)),otherReturnAmount:Math.max(0,moneyInt(t.otherReturnAmount,0)),tipFee:Math.max(0,moneyInt(t.tipFee,0)),festivalBonus:Math.max(0,moneyInt(t.festivalBonus,0)),updatedAt:Math.max(0,moneyInt(t.updatedAt,0))}));
+    transactions=transactions.filter(t=>t&&typeof t==='object'&&t.id!=null&&['income','expense'].includes(t.type)&&isRealDateStr(String(t.date||''))).map(t0=>{ const t=backfillNoteAmounts(t0); return {...t,id:String(t.id),amount:capMoney(t.amount,2000000,0),rawAmount:t.rawAmount==null?null:capMoney(t.rawAmount,1000000,0),deduction:capMoney(t.deduction,1000000,0),otherReturnAmount:capMoney(t.otherReturnAmount,1000000,0),tipFee:capMoney(t.tipFee,1000000,0),festivalBonus:capMoney(t.festivalBonus,10000,0),fixedReturn:t.fixedReturn==null?null:capMoney(t.fixedReturn,1000000,0),note:String(t.note||'').slice(0,500),updatedAt:Math.min(Date.now()+300000,Math.max(0,moneyInt(t.updatedAt,0)))}; });
+    transactions.forEach(t=>{ if(t.type==='expense'){ t.deduction=0; t.otherReturnAmount=0; t.tipFee=0; t.festivalBonus=0; t.fixedReturn=0; t.calcMode=null; }
+      else if(t.calcMode==='opt3'){ if(t.deduction){ t.otherReturnAmount=(Number(t.otherReturnAmount)||0)+t.deduction; t.deduction=0; } t.fixedReturn=0; }
+      else if(t.calcMode==='opt1'||t.calcMode==='opt2'){ if(t.otherReturnAmount){ t.deduction=(Number(t.deduction)||0)+t.otherReturnAmount; t.otherReturnAmount=0; } } }); // 隱藏欄殘值清理，總回金不變
+    { const _seenTx=new Map(); transactions.forEach(t=>{ const prev=_seenTx.get(t.id); if(!prev||(Number(t.updatedAt)||0)>=(Number(prev.updatedAt)||0)) _seenTx.set(t.id,t); }); transactions=[..._seenTx.values()]; } // 本機重複 ID 去重（較新者勝）
     if (!targets || typeof targets!=='object' || Array.isArray(targets)) targets={month:60000,year:800000};
-    targets={...targets,month:Math.max(0,moneyInt(targets.month,60000)),year:Math.max(0,moneyInt(targets.year,800000))};
-    if (!deletedIds || typeof deletedIds!=='object' || Array.isArray(deletedIds)) deletedIds={};
+    targets={month:60000,year:800000,...cleanTargetsObject(targets)};
+    if (Array.isArray(deletedIds)) { const m={}; deletedIds.forEach(x=>{ const id=x&&typeof x==='object'?x.id:x; if(id!=null&&id!=='') m[String(id)]=moneyInt(x&&typeof x==='object'?(x.deletedAt||x.ts):0,0)||Date.now(); }); deletedIds=m; }
+    if (!deletedIds || typeof deletedIds!=='object') deletedIds={};
+    Object.keys(deletedIds).forEach(k=>{ const v=deletedIds[k]; deletedIds[k]=moneyInt(v&&typeof v==='object'?(v.deletedAt||v.ts):v,0)||Date.now(); });
   }
   const INCOME_PALETTE = [
     '#FF453A', '#64D2FF', '#FFD60A', '#BF5AF2', '#FF9F0A',
@@ -5681,7 +5857,7 @@ body{background:radial-gradient(340px 240px at 88% -60px,rgba(242,193,78,.075),t
       defaultCats[manageCatType] = cat.id;
       uiToast(`記一筆預設分類：${cat.name}`, 'ok');
     }
-    safeSetStorage('driver_default_cat_v1', defaultCats);
+    safeSetStorage('driver_default_cat_v1', defaultCats); safeSetStorage('driver_settings_ts_v1', String(Date.now()));
     renderManageCatList();
   }
 
@@ -5745,7 +5921,7 @@ body{background:radial-gradient(340px 240px at 88% -60px,rgba(242,193,78,.075),t
     if (values.length < 2 || values.length > 8 || values.some(v => !Number.isSafeInteger(v) || v <= 0 || v > 1000000) || new Set(values).size !== values.length) {
       uiAlert('請輸入 2～8 個不重複的正整數金額，單筆不可超過 1,000,000。'); return;
     }
-    if (!safeSetStorage('driver_quick_amounts_v1', values)) { uiAlert('儲存失敗，請檢查裝置儲存空間。'); return; }
+    if (!safeSetStorage('driver_quick_amounts_v1', values)) { uiAlert('儲存失敗，請檢查裝置儲存空間。'); return; } safeSetStorage('driver_settings_ts_v1', String(Date.now()));
     renderQuickAmountButtons();
     uiToast('常用金額已更新', 'ok');
   }
@@ -5792,9 +5968,9 @@ body{background:radial-gradient(340px 240px at 88% -60px,rgba(242,193,78,.075),t
   function friendlySyncReason(e) {
     const msg = String((e && e.message) || e || '');
     if (navigator.onLine === false) return '網路離線，資料先存本機待補傳';
+    if (/存取碼|UNAUTHORIZED|unauthorized/i.test(msg)) return '同步存取碼不正確，請到設定確認存取碼（不用重新部署）';
     if (/abort/i.test(msg) || (e && e.name === 'AbortError')) return '連線逾時，稍後自動重試';
     if (/HTTP \d+/.test(msg)) return `伺服器回應異常（${msg.match(/HTTP \d+/)[0]}）`;
-    if (/存取碼|UNAUTHORIZED|unauthorized/i.test(msg)) return '同步存取碼不正確，請到設定確認';
     if (/ack/.test(msg)) return '雲端未確認收到，資料待補傳';
     if (/不相容|格式/.test(msg)) return '同步回應格式不相容，請確認 Code.gs 已重新部署';
     if (/fetch|network|load failed/i.test(msg)) return '網路連線失敗，資料待補傳';
@@ -5971,7 +6147,7 @@ body{background:radial-gradient(340px 240px at 88% -60px,rgba(242,193,78,.075),t
     if (!Array.isArray(categories.income)) categories.income = [];
     if (!Array.isArray(categories.expense)) categories.expense = [];
     assignUniqueColorsToCategories();
-    safeSetStorage('driver_categories_v1', categories);
+    if (!hasCorruptKey('driver_categories_v1')) safeSetStorage('driver_categories_v1', categories);
   }
 
   function getTxTipAmount(tx) {
@@ -6030,12 +6206,12 @@ body{background:radial-gradient(340px 240px at 88% -60px,rgba(242,193,78,.075),t
     return {
       id: String(p.id).slice(0, 64),
       name: String(p.name || '節日加成').trim().slice(0, 20) || '節日加成',
-      icon: firstGrapheme(p.icon,'🎉'),
+      icon: sanitizeIcon(p.icon,'🎉'),
       start, end,
       amount: Math.min(10000, Math.max(0, Math.round(Number(p.amount) || 0))),
       categoryIds: Array.isArray(p.categoryIds) ? [...new Set(p.categoryIds.map(String))] : [],
-      enabled: p.enabled !== false,
-      deleted: !!p.deleted,
+      enabled: parseBoolValue(p.enabled, true),
+      deleted: parseBoolValue(p.deleted, false),
       updatedAt: Math.min(Date.now(), Math.max(0, Number(p.updatedAt) || 0))
     };
   }
@@ -6048,7 +6224,8 @@ body{background:radial-gradient(340px 240px at 88% -60px,rgba(242,193,78,.075),t
       if (!prev || p.updatedAt >= prev.updatedAt) map.set(p.id, p);
     });
     const semantic=new Map();
-    [...map.values()].forEach(p=>{ const key=p.name==='節日加成'?[p.name,p.start,p.end,p.amount,p.categoryIds.slice().sort().join(',')].join('|'):p.id; const prev=semantic.get(key); if(!prev||p.updatedAt>=prev.updatedAt) semantic.set(key,p); });
+    // 只清遷移產生的重複（migrated_ id）；使用者刻意建的雙方案即使內容相同也保留。
+    [...map.values()].forEach(p=>{ const key=String(p.id).startsWith('migrated_')?[p.name,p.start,p.end,p.amount,p.categoryIds.slice().sort().join(',')].join('|'):p.id; const prev=semantic.get(key); if(!prev||p.updatedAt>=prev.updatedAt) semantic.set(key,p); });
     return [...semantic.values()];
   }
   function saveFestivalPlans() { return safeSetStorage('driver_festival_plans_v1', festivalPlans); }
@@ -6338,8 +6515,8 @@ body{background:radial-gradient(340px 240px at 88% -60px,rgba(242,193,78,.075),t
     renderFestPlanList();
   }
   function touchPlan(plan) { plan.updatedAt = Math.max(Date.now(), (Number(plan.updatedAt) || 0) + 1); }
-  function persistPlansAndSync() {
-    if (!saveFestivalPlans()) { renderFestPlanList(); return false; }
+  function persistPlansAndSync(prevPlans) {
+    if (!saveFestivalPlans()) { if (prevPlans) festivalPlans=prevPlans; renderFestPlanList(); renderAll(); uiAlert('方案儲存失敗，已還原修改前狀態；請檢查儲存空間。'); return false; }
     markLocalDirty();
     saveDataToCloud();
     renderFestPlanList();
@@ -6350,20 +6527,24 @@ body{background:radial-gradient(340px 240px at 88% -60px,rgba(242,193,78,.075),t
   function toggleFestPlan(id, on) {
     const plan = festivalPlans.find(p => p.id === id);
     if (!plan) return;
+    const prevPlans=JSON.parse(JSON.stringify(festivalPlans));
     plan.enabled = !!on;
     touchPlan(plan);
-    if (persistPlansAndSync()) uiToast(on ? `已啟用「${plan.name}」方案` : `已停用「${plan.name}」方案`, 'ok');
+    if (persistPlansAndSync(prevPlans)) uiToast(on ? `已啟用「${plan.name}」方案` : `已停用「${plan.name}」方案`, 'ok');
   }
   function deleteFestPlan(id) {
     const plan = festivalPlans.find(p => p.id === id);
     if (!plan) return;
+    const prevPlans=JSON.parse(JSON.stringify(festivalPlans));
     plan.deleted = true;
     touchPlan(plan);
-    if (!persistPlansAndSync()) return;
+    if (!persistPlansAndSync(prevPlans)) return;
     uiToastUndo(`已刪除「${plan.name}」方案，舊帳不受影響`, () => {
-      plan.deleted = false;
-      touchPlan(plan);
-      if (persistPlansAndSync()) uiToast(`已還原「${plan.name}」方案`, 'ok');
+      const prev2=JSON.parse(JSON.stringify(festivalPlans));
+      const cur=festivalPlans.find(p=>p.id===id); if(!cur) return;
+      cur.deleted = false;
+      touchPlan(cur);
+      if (persistPlansAndSync(prev2)) uiToast(`已還原「${cur.name}」方案`, 'ok');
     });
   }
   function openFestPlanEdit(id) {
@@ -6386,8 +6567,8 @@ body{background:radial-gradient(340px 240px at 88% -60px,rgba(242,193,78,.075),t
   function closeFestPlanEdit() { setModalOpen('festPlanEditBackdrop', false); }
   function renderPlanCatChips() {
     const host = document.getElementById('planCats');
-    host.innerHTML = (categories.income || []).filter(c => !c.archived).map(c =>
-      `<button type="button" class="plan-cat-chip ${planEditCats.has(String(c.id)) ? 'on' : ''}" data-plan-cat-id="${safeHtml(String(c.id))}" aria-pressed="${planEditCats.has(String(c.id))}">${safeHtml(c.icon || '📌')} ${safeHtml(c.name)}</button>`
+    host.innerHTML = (categories.income || []).filter(c => !c.archived || planEditCats.has(String(c.id))).map(c =>
+      `<button type="button" class="plan-cat-chip ${planEditCats.has(String(c.id)) ? 'on' : ''}" data-plan-cat-id="${safeHtml(String(c.id))}" aria-pressed="${planEditCats.has(String(c.id))}">${safeHtml(c.icon || '📌')} ${safeHtml(c.name)}${c.archived?'（已封存）':''}</button>`
     ).join('') || '<span class="cat-icon-hint">沒有可用收入分類</span>';
     host.querySelectorAll('[data-plan-cat-id]').forEach(el => el.addEventListener('click', () => togglePlanCat(el.dataset.planCatId)));
   }
@@ -6403,8 +6584,9 @@ body{background:radial-gradient(340px 240px at 88% -60px,rgba(242,193,78,.075),t
     const err = document.getElementById('planErr');
     const name = nameEl.value.trim();
     const iconRaw = document.getElementById('planIcon').value.trim() || '🎉';
-    const icon = firstGrapheme(iconRaw,'🎉');
-    const amount = Math.round(Number(String(amountEl.value).replace(/[，,]/g, '')) || 0);
+    const icon = sanitizeIcon(iconRaw,'🎉');
+    const amountText=String(amountEl.value).replace(/[，,\s$]/g,'');
+    const amount = Number(amountText);
     const start = startEl.value || '', end = endEl.value || '';
     const fail = (msg, el) => {
       err.textContent = msg; err.hidden = false;
@@ -6412,6 +6594,7 @@ body{background:radial-gradient(340px 240px at 88% -60px,rgba(242,193,78,.075),t
       if (el) { el.classList.add('invalid'); el.focus(); }
     };
     if (!name) return fail('方案名稱不可空白', nameEl);
+    if (!/^\d+$/.test(amountText)) return fail('預設金額請輸入整數（不可小數）', amountEl);
     if (!(amount > 0)) return fail('預設金額需大於 $0', amountEl);
     if (amount > 10000) return fail('預設金額不可超過 $10,000', amountEl);
     if ((start && !parsePlanDateTime(start)) || (end && !parsePlanDateTime(end))) return fail('日期時間格式不正確', start && !parsePlanDateTime(start) ? startEl : endEl);
@@ -6421,6 +6604,7 @@ body{background:radial-gradient(340px 240px at 88% -60px,rgba(242,193,78,.075),t
     if (end && parsePlanDateTime(end) < new Date()) warnings.push('結束時間已過，方案不會啟用');
     if (start && end && (parsePlanDateTime(end) - parsePlanDateTime(start)) > 31 * 864e5) warnings.push('期間超過 31 天');
     if (warnings.length && !(await uiConfirm(`${warnings.join('；')}，確定儲存？`, { title: '方案期間提醒', okText: '仍要儲存', danger: false }))) return;
+    const prevPlans=JSON.parse(JSON.stringify(festivalPlans));
     let plan = editingPlanId ? festivalPlans.find(p => p.id === editingPlanId) : null;
     if (!plan) {
       plan = normalizeFestivalPlan({ id: planUuid(), name, icon, start, end, amount, categoryIds: [...planEditCats], enabled: document.getElementById('planEnabled').checked, updatedAt: Date.now() });
@@ -6429,7 +6613,7 @@ body{background:radial-gradient(340px 240px at 88% -60px,rgba(242,193,78,.075),t
       Object.assign(plan, { name, icon, start, end, amount, categoryIds: [...planEditCats], enabled: document.getElementById('planEnabled').checked, deleted: false });
       touchPlan(plan);
     }
-    if (persistPlansAndSync()) { closeFestPlanEdit(); uiToast(`已儲存「${name}」方案`, 'ok'); }
+    if (persistPlansAndSync(prevPlans)) { closeFestPlanEdit(); uiToast(`已儲存「${name}」方案`, 'ok'); }
   }
   function renderFestPlanStrip() {
     const strip = document.getElementById('festPlanStrip');
@@ -6535,7 +6719,7 @@ body{background:radial-gradient(340px 240px at 88% -60px,rgba(242,193,78,.075),t
   function setBusinessCutoff(value) {
     const hour = [0, 2, 4, 6].includes(Number(value)) ? Number(value) : 0;
     const oldToday = getBusinessDateStr(new Date());
-    try { localStorage.setItem('driver_business_cutoff_v1', String(hour)); } catch (_) {}
+    try { localStorage.setItem('driver_business_cutoff_v1', String(hour)); localStorage.setItem('driver_settings_ts_v1', String(Date.now())); } catch (_) {}
     const newToday = getBusinessDateStr(new Date());
     if (selectedDateStr === oldToday && selectedDateStr !== newToday) {
       selectedDateStr = newToday;
@@ -6545,6 +6729,7 @@ body{background:radial-gradient(340px 240px at 88% -60px,rgba(242,193,78,.075),t
     }
     syncBusinessCutoffSetting();
     renderAll();
+    markLocalDirty(); saveDataToCloud(); // 切點同步到後端，捷徑打卡與前端一致（0 也可設）
     uiToast(`營業日切點已設為 ${String(hour).padStart(2, '0')}:00`, 'ok');
   }
   function validTxTime(tx) {
@@ -6858,8 +7043,10 @@ body{background:radial-gradient(340px 240px at 88% -60px,rgba(242,193,78,.075),t
     } else {
       currentYear += delta;
     }
-    const old=parseDateYMD(selectedDateStr); const lastDay=new Date(currentYear,currentMonth+1,0).getDate();
-    selectedDateStr=formatDateYMD(new Date(currentYear,currentMonth,Math.min(old.getDate(),lastDay)));
+    const old=parseDateYMD(selectedDateStr);
+    const selMonth=viewMode==='month'?currentMonth:old.getMonth();
+    const lastDay=new Date(currentYear,selMonth+1,0).getDate();
+    selectedDateStr=formatDateYMD(new Date(currentYear,selMonth,Math.min(old.getDate(),lastDay)));
     syncAnchorsToSelected();
     selectedDrillCategoryId = null;
     updatePeriodLabel();
@@ -6873,8 +7060,12 @@ body{background:radial-gradient(340px 240px at 88% -60px,rgba(242,193,78,.075),t
   }
 
   function changeWeek(deltaWeeks) {
+    const _prevY=currentYear, _prevM=currentMonth;
     weekAnchorDate = new Date(weekAnchorDate.getFullYear(), weekAnchorDate.getMonth(), weekAnchorDate.getDate() + deltaWeeks * 7);
-    selectedDateStr=formatDateYMD(weekAnchorDate); syncAnchorsToSelected(); updatePeriodLabel(); renderCalendar(); renderSelectedDayView(); refreshWeeklyPane();
+    selectedDateStr=formatDateYMD(weekAnchorDate); syncAnchorsToSelected(); updatePeriodLabel();
+    if (currentYear!==_prevY || (viewMode==='month' && currentMonth!==_prevM)) renderAll(); // 跨月/跨年：KPI 一併更新
+    else { renderCalendar(); renderSelectedDayView(); }
+    refreshWeeklyPane();
   }
 
   function jumpToWeekByDate(dateStr) {
@@ -6933,9 +7124,8 @@ body{background:radial-gradient(340px 240px at 88% -60px,rgba(242,193,78,.075),t
     } else {
       prefix = `${currentYear}`;
     }
-    return transactions
-      .filter(t => t.date && t.date.startsWith(prefix))
-      .sort((a, b) => String(b.date).localeCompare(String(a.date)) || b.id - a.id);
+    return sortTransactionsNewestFirst(transactions.filter(t => t.date && t.date.startsWith(prefix)))
+      .sort((a, b) => String(b.date).localeCompare(String(a.date)) || transactionSortTimestamp(b) - transactionSortTimestamp(a));
   }
 
   function findCategoryInfo(type, catId) {
@@ -6954,8 +7144,9 @@ body{background:radial-gradient(340px 240px at 88% -60px,rgba(242,193,78,.075),t
     const currentVal = viewMode === 'month' ? targets.month : targets.year;
     const input = await uiPrompt(`請輸入新的${typeName}目標金額 ($)`, currentVal, { title: '修改目標', input: 'number', okText: '儲存' });
     if (input !== null) {
-      const val = parseFloat(input);
-      if (!isNaN(val) && val >= 0) {
+      const text=String(input).trim();
+      const val = Number(text);
+      if (text!=='' && Number.isSafeInteger(val) && val >= 0 && val <= 1000000000) {
         if (viewMode === 'month') targets.month = val;
         else targets.year = val;
         safeSetStorage('driver_targets_v1', targets);
@@ -6964,7 +7155,7 @@ body{background:radial-gradient(340px 240px at 88% -60px,rgba(242,193,78,.075),t
         saveDataToCloud();
         renderAll();
       } else {
-        uiAlert('請輸入有效的金額');
+        uiAlert('目標金額需為 0～1,000,000,000 的整數，不可小數或超大數字');
       }
     }
   }
@@ -7162,7 +7353,7 @@ body{background:radial-gradient(340px 240px at 88% -60px,rgba(242,193,78,.075),t
     if (!a || !b) return [];
     if (a > b) [a, b] = [b, a];
     return transactions.filter(t => t.date && t.date >= a && t.date <= b)
-      .sort((x, y) => String(y.date).localeCompare(String(x.date)) || y.id - x.id);
+      .sort((x, y) => String(y.date).localeCompare(String(x.date)) || transactionSortTimestamp(y) - transactionSortTimestamp(x));
   }
 
   function dtRangeInfo() {
@@ -7172,7 +7363,7 @@ body{background:radial-gradient(340px 240px at 88% -60px,rgba(242,193,78,.075),t
   }
 
   function dtQuick(q) {
-    const n = new Date(), y = n.getFullYear(), m = n.getMonth(), d = n.getDate();
+    const n = parseDateYMD(getBusinessDateStr(new Date())), y = n.getFullYear(), m = n.getMonth(), d = n.getDate(); // 以營業日計，凌晨未切日不跳到新的一天/週/月
     const mon = d - (n.getDay() + 6) % 7;
     const [a, b] = {
       week: [new Date(y, m, mon), new Date(y, m, mon + 6)],
@@ -7187,9 +7378,9 @@ body{background:radial-gradient(340px 240px at 88% -60px,rgba(242,193,78,.075),t
     renderDetail();
   }
 
-  function detailRows() {
+  function detailRows(base) {
     const q = document.getElementById('dtSearch').value.trim().toLowerCase();
-    return dtBase().filter(t => {
+    return (base || dtBase()).filter(t => {
       if (detailFilter === 'income' && t.type !== 'income') return false;
       if (detailFilter === 'expense' && (t.type !== 'expense' || dtIsReturn(t))) return false;
       if (detailFilter === 'return' && !(dtIsReturn(t) || getTxReturnTotal(t) > 0)) return false;
@@ -7197,7 +7388,7 @@ body{background:radial-gradient(340px 240px at 88% -60px,rgba(242,193,78,.075),t
       if (detailCategoryFilter && !(t.type === detailCategoryFilter.type && normalizeCategoryKey(t.type, t.category) === detailCategoryFilter.catId)) return false;
       if (detailReturnSource === 'fixed' && !((t.type === 'income' && (Number(t.deduction) || 0) > 0) || isFixedDeductExpense(t))) return false;
       if (detailReturnSource === 'other' && !((t.type === 'income' && (Number(t.otherReturnAmount) || 0) > 0) || isOtherDeductExpense(t))) return false;
-      return !q || `${findCategoryInfo(t.type, t.category).name} ${extractCleanNote(t)} ${t.amount} ${t.date} ${actualDateStr(t)} ${actualDateStr(t).slice(5).replace('-','/')} ${formatTxTime(t)} ${getTxFestival(t) > 0 ? '節日加成 🎉 ' + (t.festivalPlanName || '') + ' ' + getTxFestival(t) : ''}`.toLowerCase().includes(q);
+      return !q || `${findCategoryInfo(t.type, t.category).name} ${extractCleanNote(t)} ${t.amount} ${t.rawAmount ?? ''} ${t.type==='income'?getTxGrossRevenue(t):''} ${getTxReturnTotal(t)} ${getTxTipAmount(t)} ${t.date} ${actualDateStr(t)} ${actualDateStr(t).slice(5).replace('-','/')} ${formatTxTime(t)} ${getTxFestival(t) > 0 ? '節日加成 🎉 ' + (t.festivalPlanName || '') + ' ' + getTxFestival(t) : ''}`.toLowerCase().includes(q);
     });
   }
 
@@ -7205,11 +7396,11 @@ body{background:radial-gradient(340px 240px at 88% -60px,rgba(242,193,78,.075),t
     const cat = findCategoryInfo(t.type, t.category), inc = t.type === 'income';
     const _cn = extractCleanNote(t); const noteHtml = [safeHtml(formatTxTime(t)), _cn ? '<span class="tx-note">' + safeHtml(_cn) + '</span>' : (getTxTipAmount(t) ? safeHtml(`小費 +$${getTxTipAmount(t)}`) : ''), getTxFestival(t) > 0 ? safeHtml(txFestivalLabel(t)) : ''].filter(Boolean).join(' · ');
     const id = safeHtml(String(t.id));
-    const expanded = detailOpen.has(String(t.id));
+    const expanded = detailOpen.has('tx:'+String(t.id));
     const detailRowsHtml = [
       ['營業日', t.date || '—'], ...(validTxTime(t) ? [['實際日期時間', formatActualDateTime(t)]] : []), ['類型', inc ? '收入' : (dtIsReturn(t) ? '回金支出' : '一般支出')],
       ['分類', `${cat.icon || ''} ${cat.name || '未分類'}`], ['帳目金額', `${inc ? '+' : '-'}$${Number(t.amount || 0).toLocaleString()}`],
-      ...(inc && t.rawAmount != null ? [['原始總金額', `$${Number(t.rawAmount || 0).toLocaleString()}`]] : []),
+      ...(inc && (t.rawAmount != null || getTxReturnTotal(t) > 0 || getTxTipAmount(t) > 0 || getTxFestival(t) > 0) ? [['原始總金額', `$${getTxGrossRevenue(t).toLocaleString()}`]] : []),
       ...(inc && Number(t.deduction) > 0 ? [['自動回金', `$${Number(t.deduction).toLocaleString()}`]] : []),
       ...(inc && Number(t.otherReturnAmount) > 0 ? [['其他回金', `$${Number(t.otherReturnAmount).toLocaleString()}`]] : []),
       ...(inc && Number(t.tipFee) > 0 ? [['小費', `$${Number(t.tipFee).toLocaleString()}`]] : []),
@@ -7247,15 +7438,15 @@ body{background:radial-gradient(340px 240px at 88% -60px,rgba(242,193,78,.075),t
 
   function renderDetail() {
     document.querySelectorAll('#dtMode button').forEach(x => x.classList.toggle('on', x.dataset.m === (detailRange ? 'range' : viewMode)));
-    const agg = aggregateTransactions(dtBase()); const inc=agg.take, op=agg.expense, ret=agg.returns;
+    const baseRows = dtBase();
+    const agg = aggregateTransactions(baseRows); const inc=agg.take, op=agg.expense, ret=agg.returns;
     const set = (id, v) => { document.getElementById(id).textContent = v; };
     const md = d => d ? d.replace(/-/g, '/') : '';
     const r = dtRangeInfo();
     set('dtTitle', detailRange ? (r.days ? `${md(r.from)}–${md(r.to)} 淨利（${r.days} 天）` : '請選擇開始與結束日期') : viewMode === 'month' ? `${currentYear} 年 ${currentMonth + 1} 月淨利` : `${currentYear} 年淨利`);
     set('dtNet', dtMoney(agg.net)); set('dtInc', dtMoney(inc)); set('dtExp', dtMoney(op)); set('dtRet', dtMoney(ret));
 
-    const rows = detailRows();
-    const baseRows = dtBase();
+    const rows = detailRows(baseRows);
     const segCounts = { all: baseRows.length, income: baseRows.filter(t=>t.type==='income').length, expense: baseRows.filter(t=>t.type==='expense'&&!dtIsReturn(t)).length, return: baseRows.filter(t=>dtIsReturn(t)||getTxReturnTotal(t)>0).length, festival: baseRows.filter(t=>getTxFestival(t)>0).length };
     document.querySelectorAll('#dtSeg button').forEach(b => {
       b.classList.toggle('on', b.dataset.f === detailFilter);
@@ -7295,20 +7486,21 @@ body{background:radial-gradient(340px 240px at 88% -60px,rgba(242,193,78,.075),t
       const summaryHtml = (detailFilter==='return' || detailFilter==='festival')
         ? `<b class="${detailFilter==='festival'?'fest-color':'deduct-color'}">${detailFilterTotal(allItems).label} ${dtMoney(detailFilterTotal(allItems).value)}</b>`
         : `<b class="inc-color">+${dtMoney(mAgg.take)}</b><b class="exp-color">-${dtMoney(mAgg.expense)}</b>`;
-      const open = detailOpen.has(k);
+      const open = detailOpen.has('m:'+k);
       return `<details class="dt-month" data-m="${k}" ${open ? 'open' : ''}><summary><strong>${detailRange ? k.replace('-', '/') : Number(k.slice(5)) + ' 月'}</strong><span>${allItems.length} 筆</span>${summaryHtml}</summary>${dtDays(items)}</details>`;
     }).join('') + moreHtml;
-    box.querySelectorAll('details').forEach(d => d.addEventListener('toggle', () => { d.open ? detailOpen.add(d.dataset.m) : detailOpen.delete(d.dataset.m); }));
+    box.querySelectorAll('details').forEach(d => d.addEventListener('toggle', () => { d.open ? detailOpen.add('m:'+d.dataset.m) : detailOpen.delete('m:'+d.dataset.m); }));
   }
 
   function loadMoreDetail() { detailRenderLimit += 200; renderDetail(); }
   function exportDetailCsv() {
-    const cell = v => { let x = String(v ?? ''); if (/^[=+\-@]/.test(x)) x = "'" + x; return `"${x.replace(/"/g, '""')}"`; };
-    const csvRows = detailRows();
+    const cell = csvCellSafe;
+    const csvRows = detailRows().slice().sort((a,b)=>String(a.date).localeCompare(String(b.date))||transactionSortTimestamp(a)-transactionSortTimestamp(b));
     const aggCsv = aggregateTransactions(csvRows);
     const lines = [['營業日', '實際日期時間', '時間', '類型', '分類', '原始金額', '實收/支出金額', '回金', '小費', '節日加成', '節日方案', '備註']].concat(csvRows.map(t =>
-      [t.date, formatActualDateTime(t), formatTxTime(t), t.type === 'income' ? '收入' : (dtIsReturn(t) ? '回金支出' : '支出'), findCategoryInfo(t.type, t.category).name, t.rawAmount !== undefined ? t.rawAmount : t.amount, t.amount, (t.type === 'income' ? getTxReturnTotal(t) : (dtIsReturn(t) ? t.amount : 0)), getTxTipAmount(t), getTxFestival(t), getTxFestival(t) > 0 ? `${t.festivalPlanIcon || '🎉'} ${t.festivalPlanName || '節日加成'}` : '', extractCleanNote(t)]))
-      .concat([['合計','','','','',aggCsv.gross,aggCsv.net,aggCsv.returns,aggCsv.tip,aggCsv.festival,'','']]);
+      [t.date, formatActualDateTime(t), formatTxTime(t), t.type === 'income' ? '收入' : (dtIsReturn(t) ? '回金支出' : '支出'), findCategoryInfo(t.type, t.category).name, t.type === 'income' ? getTxGrossRevenue(t) : t.amount, t.amount, (t.type === 'income' ? getTxReturnTotal(t) : (dtIsReturn(t) ? t.amount : 0)), getTxTipAmount(t), getTxFestival(t), getTxFestival(t) > 0 ? `${t.festivalPlanIcon || '🎉'} ${t.festivalPlanName || '節日加成'}` : '', extractCleanNote(t)]))
+      .concat([['欄位合計','','','','',csvRows.reduce((x,t)=>x+(t.type==='income'?getTxGrossRevenue(t):Number(t.amount)||0),0),csvRows.reduce((x,t)=>x+(Number(t.amount)||0),0),aggCsv.returns,aggCsv.tip,aggCsv.festival,'',''],
+               ['營收/實拿/淨利','','','','',aggCsv.gross,aggCsv.take,'','','','',`淨利 $${aggCsv.net}（實拿-支出 $${aggCsv.expense}）`]]);
     const a = document.createElement('a');
     a.href = URL.createObjectURL(new Blob(['\ufeff' + lines.map(l => l.map(cell).join(',')).join('\r\n')], { type: 'text/csv;charset=utf-8' }));
     a.download = detailRange ? `流水帳_${dtRangeInfo().from}_${dtRangeInfo().to}.csv` : `流水帳_${currentYear}${viewMode === 'month' ? '-' + String(currentMonth + 1).padStart(2, '0') : ''}.csv`;
@@ -7344,7 +7536,8 @@ body{background:radial-gradient(340px 240px at 88% -60px,rgba(242,193,78,.075),t
     document.querySelectorAll('#dtChips button').forEach(x => x.classList.remove('on'));
     renderDetail();
   }));
-  document.getElementById('dtSearch').addEventListener('input', () => { detailRenderLimit = 200; renderDetail(); });
+  let _dtSearchTimer=null;
+  document.getElementById('dtSearch').addEventListener('input', () => { detailRenderLimit = 200; clearTimeout(_dtSearchTimer); _dtSearchTimer=setTimeout(renderDetail,180); });
   document.getElementById('dtSearchClear').addEventListener('click', () => { document.getElementById('dtSearch').value = ''; renderDetail(); });
   document.getElementById('dtExport').addEventListener('click', exportDetailCsv);
   document.getElementById('dtList').addEventListener('click', e => {
@@ -7352,7 +7545,7 @@ body{background:radial-gradient(340px 240px at 88% -60px,rgba(242,193,78,.075),t
     const row = e.target.closest('.dt-row');
     if (!act && row) {
       const wrap = row.closest('.dt-swipe'); const txid = wrap?.dataset.txid;
-      if (txid != null) { detailOpen.has(String(txid)) ? detailOpen.delete(String(txid)) : detailOpen.add(String(txid)); renderDetail(); }
+      if (txid != null) { const dk='tx:'+String(txid); detailOpen.has(dk) ? detailOpen.delete(dk) : detailOpen.add(dk); renderDetail(); }
       return;
     }
     if (!act) return;
@@ -7573,7 +7766,7 @@ body{background:radial-gradient(340px 240px at 88% -60px,rgba(242,193,78,.075),t
     document.getElementById('targetPct').textContent = `${targetPct}%`;
     document.getElementById('targetProgressBar').style.width = `${displayPct}%`;
     const gap = Math.max(0, targetVal - targetInc);
-    const now = new Date(), today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    const now = new Date(), today = parseDateYMD(getBusinessDateStr(now));
     const start = new Date(currentYear, viewMode === 'month' ? currentMonth : 0, 1);
     const end = viewMode === 'month' ? new Date(currentYear, currentMonth + 1, 0) : new Date(currentYear, 11, 31);
     const daysLeft = today > end ? 0 : Math.round((end - (today > start ? today : start)) / 864e5) + 1;
@@ -7650,10 +7843,12 @@ body{background:radial-gradient(340px 240px at 88% -60px,rgba(242,193,78,.075),t
     selectedDateStr=formatDateYMD(new Date(oldSelected.getFullYear(),oldSelected.getMonth(),oldSelected.getDate()+delta*7));
     weekAnchorDate=parseDateYMD(selectedDateStr);
     const mid = new Date(calWeekAnchor.getFullYear(), calWeekAnchor.getMonth(), calWeekAnchor.getDate() + 3);
-    if (viewMode === 'month' && (mid.getFullYear() !== currentYear || mid.getMonth() !== currentMonth)) {
-      currentYear = mid.getFullYear(); currentMonth = mid.getMonth(); updatePeriodLabel();
+    let _periodChanged=false;
+    if (mid.getFullYear() !== currentYear || (viewMode === 'month' && mid.getMonth() !== currentMonth)) {
+      currentYear = mid.getFullYear(); if (viewMode === 'month') currentMonth = mid.getMonth(); updatePeriodLabel(); _periodChanged=true;
     }
-    renderCalendar(); renderSelectedDayView();
+    if (_periodChanged) renderAll(); // 週滑跨月：月 KPI/目標/分析一起更新，不只日曆與當日
+    else { renderCalendar(); renderSelectedDayView(); }
   }
   function bindCalSwipe(el) {
     if (!el || el.dataset.swipeBound) return;
@@ -7831,7 +8026,8 @@ body{background:radial-gradient(340px 240px at 88% -60px,rgba(242,193,78,.075),t
     }
 
     let crossSepDone=false;
-    visibleList.forEach(t => {
+    const dayShownList = visibleList.slice(0,200);
+    dayShownList.forEach(t => {
       if (!crossSepDone && isCrossMidnightTx(t)) { const sep=document.createElement('div'); sep.className='cross-midnight-sep'; sep.textContent=`🌙 ${new Date(validTxTime(t)).getMonth()+1}/${new Date(validTxTime(t)).getDate()} 凌晨`; listEl.appendChild(sep); crossSepDone=true; }
       const cat = findCategoryInfo(t.type, t.category);
       const isInc = t.type === 'income';
@@ -7870,6 +8066,7 @@ body{background:radial-gradient(340px 240px at 88% -60px,rgba(242,193,78,.075),t
       });
       listEl.appendChild(swipe);
     });
+    if (visibleList.length > dayShownList.length) { const more=document.createElement('div'); more.className='day-filter-empty'; more.textContent=`先顯示 ${dayShownList.length} / ${visibleList.length} 筆，完整清單請到分析→流水帳`; listEl.appendChild(more); }
   }
 
   function copyDaySummary() {
@@ -7877,7 +8074,7 @@ body{background:radial-gradient(340px 240px at 88% -60px,rgba(242,193,78,.075),t
       transactions.filter(t => t.date === selectedDateStr)
     );
 
-    let dayInc = 0, dayExp = 0, dayDeduct = 0, dayTip = 0, dayFest = 0, dayOrderCount = 0;
+    let dayInc = 0, dayExp = 0, dayDeduct = 0, dayTip = 0, dayFest = 0, dayOrderCount = 0, manualReturn = 0, itemSignedSum = 0;
     const itemLines = [];
 
     dayList.forEach(t => {
@@ -7890,13 +8087,15 @@ body{background:radial-gradient(340px 240px at 88% -60px,rgba(242,193,78,.075),t
         dayTip += getTxTipAmount(t);
         dayFest += getTxFestival(t);
         dayOrderCount += 1;
-        itemLines.push(`• [收入] ${cat.name} +$${t.amount.toLocaleString()}${getTxFestival(t) > 0 ? `（含${txFestivalLabel(t)}）` : ''}${noteSuffix}`);
+        itemSignedSum += Number(t.amount) || 0;
+        const _ret=getTxReturnTotal(t);
+        itemLines.push(`• [收入] ${cat.name} +$${t.amount.toLocaleString()}${_ret>0?`（原$${getTxGrossRevenue(t).toLocaleString()} 回-$${_ret.toLocaleString()}${getTxTipAmount(t)>0?` 小費+$${getTxTipAmount(t).toLocaleString()}`:''}）`:''}${getTxFestival(t) > 0 ? `（含${txFestivalLabel(t)}）` : ''}${noteSuffix}`);
       } else {
         dayExp += t.amount;
-        if (isFixedDeductExpense(t) || isOtherDeductExpense(t)) {
-          dayDeduct += t.amount;
-        }
-        itemLines.push(`• [支出] ${cat.name} -$${t.amount.toLocaleString()}${noteSuffix}`);
+        itemSignedSum -= Number(t.amount) || 0;
+        const _isRet = isFixedDeductExpense(t) || isOtherDeductExpense(t);
+        if (_isRet) { dayDeduct += t.amount; manualReturn += Number(t.amount) || 0; }
+        itemLines.push(`• [${_isRet?'回金支出':'支出'}] ${cat.name} -$${t.amount.toLocaleString()}${_isRet?'（已計入上方回金）':''}${noteSuffix}`);
       }
     });
 
@@ -7905,10 +8104,14 @@ body{background:radial-gradient(340px 240px at 88% -60px,rgba(242,193,78,.075),t
     const summaryText = [
       `📅 運轉帳本明細 (${selectedDateStr.slice(5).replace('-','/')} 營業日)`,
       `單數：${dayOrderCount} 筆｜均價：$${dayAvgPrice.toLocaleString()}`,
-      `實收：$${dayInc.toLocaleString()}｜回金：$${dayDeduct.toLocaleString()}｜小費：$${dayTip.toLocaleString()}｜節日加成：$${dayFest.toLocaleString()}`,
-      `支出：$${dayExp.toLocaleString()}｜淨利：$${dayNet.toLocaleString()}`,
+      `營收：$${agg.gross.toLocaleString()}｜回金：$${dayDeduct.toLocaleString()}｜小費：$${dayTip.toLocaleString()}｜節日加成：$${dayFest.toLocaleString()}`,
+      `實收：$${dayInc.toLocaleString()}｜支出：$${dayExp.toLocaleString()}｜淨利：$${dayNet.toLocaleString()}`,
       `------------------`,
-      ...(itemLines.length > 0 ? itemLines : ['（當日無收支紀錄）'])
+      ...(itemLines.length > 0 ? itemLines : ['（當日無收支紀錄）']),
+      ...(itemLines.length > 0 ? [`------------------`, (()=>{ const diff=dayNet-itemSignedSum;
+        if (diff===0) return `明細合計：$${itemSignedSum.toLocaleString()}（＝淨利 $${dayNet.toLocaleString()}）`;
+        if (manualReturn>0 && diff===manualReturn) return `明細合計：$${itemSignedSum.toLocaleString()}（加回已計入實收的手動回金 $${manualReturn.toLocaleString()} ＝ 淨利 $${dayNet.toLocaleString()}）`;
+        return `明細合計：$${itemSignedSum.toLocaleString()}｜淨利：$${dayNet.toLocaleString()}（差額 $${diff.toLocaleString()}${manualReturn>0?`，含已計入實收的手動回金 $${manualReturn.toLocaleString()}`:''}）`; })()] : [])
     ].join('\n');
 
     const btn = document.getElementById('summaryCopyBtn');
@@ -8201,12 +8404,13 @@ body{background:radial-gradient(340px 240px at 88% -60px,rgba(242,193,78,.075),t
   function transactionSortTimestamp(tx) {
     const txTime = validTxTime(tx);
     if (txTime) return txTime;
+    const updatedAt = Number(tx && tx.updatedAt);
+    if (Number.isFinite(updatedAt) && updatedAt > 0) return updatedAt;
     const id = String(tx && tx.id != null ? tx.id : '');
     const embeddedTime = id.match(/^tx_(\d{13})_/);
     if (embeddedTime) return Number(embeddedTime[1]);
     if (/^\d{13}$/.test(id)) return Number(id);
-    const updatedAt = Number(tx && tx.updatedAt);
-    return Number.isFinite(updatedAt) && updatedAt > 0 ? updatedAt : 0;
+    return 0;
   }
 
   function sortTransactionsNewestFirst(items) {
@@ -8392,8 +8596,10 @@ body{background:radial-gradient(340px 240px at 88% -60px,rgba(242,193,78,.075),t
     const targetItem = items.find(i => i.catId === selectedDrillCategoryId && i.count > 0);
     if (!targetItem) { if (drillEl) drillEl.innerHTML=''; if (selectedDrillCategoryId) selectedDrillCategoryId=null; }
     else {
-      const matched = periodList.filter(tx => isReturn ? (targetItem.catId === 'fixed' ? ((tx.type==='income' && (Number(tx.deduction)||0)>0) || isFixedDeductExpense(tx)) : ((tx.type==='income' && (Number(tx.otherReturnAmount)||0)>0) || isOtherDeductExpense(tx))) : isIncome ? tx.type==='income' && normalizeCategoryKey('income',tx.category)===targetItem.catId : tx.type==='expense' && !isFixedDeductExpense(tx) && !isOtherDeductExpense(tx) && normalizeCategoryKey('expense',tx.category)===targetItem.catId).sort((a,b)=>String(b.date).localeCompare(String(a.date)));
-      drillEl.innerHTML = `<div class="cat-drilldown-box"><div class="cat-drilldown-header"><span>${safeHtml(targetItem.icon)} ${safeHtml(targetItem.name)} 明細（${matched.length} 筆）</span><button type="button" class="header-btn btn-sm" data-drill-collapse>收合 ✕</button></div><div class="cat-drilldown-list">${matched.map(tx=>`<div class="cat-drilldown-item"><div class="min0"><div class="drill-date">${safeHtml(tx.date)}</div><div class="drill-sub">${formatTxSubtitle(tx) ? formatTxSubtitleHtml(tx) : '無備註'}</div></div><strong class="drill-amt ${isIncome?'inc-color':isReturn?'deduct-color':'exp-color'}">$${Number(tx.amount||0).toLocaleString()}</strong></div>`).join('')}</div></div>`;
+      const matched = periodList.filter(tx => isReturn ? (targetItem.catId === 'fixed' ? ((tx.type==='income' && (Number(tx.deduction)||0)>0) || isFixedDeductExpense(tx)) : ((tx.type==='income' && (Number(tx.otherReturnAmount)||0)>0) || isOtherDeductExpense(tx))) : isIncome ? tx.type==='income' && normalizeCategoryKey('income',tx.category)===targetItem.catId : tx.type==='expense' && !isFixedDeductExpense(tx) && !isOtherDeductExpense(tx) && normalizeCategoryKey('expense',tx.category)===targetItem.catId).sort((a,b)=>String(b.date).localeCompare(String(a.date))||transactionSortTimestamp(b)-transactionSortTimestamp(a));
+      const matchedShown = matched.slice(0,200);
+      const drillAmt = tx => isReturn ? (tx.type==='income' ? (targetItem.catId==='fixed' ? (Number(tx.deduction)||0) : (Number(tx.otherReturnAmount)||0)) : (Number(tx.amount)||0)) : isIncome ? getTxGrossRevenue(tx) : (Number(tx.amount)||0);
+      drillEl.innerHTML = `<div class="cat-drilldown-box"><div class="cat-drilldown-header"><span>${safeHtml(targetItem.icon)} ${safeHtml(targetItem.name)} 明細（${matched.length} 筆${matched.length>matchedShown.length?`，先顯示 ${matchedShown.length} 筆，完整請看流水帳`:''}）</span><button type="button" class="header-btn btn-sm" data-drill-collapse>收合 ✕</button></div><div class="cat-drilldown-list">${matchedShown.map(tx=>`<div class="cat-drilldown-item"><div class="min0"><div class="drill-date">${safeHtml(tx.date)}</div><div class="drill-sub">${formatTxSubtitle(tx) ? formatTxSubtitleHtml(tx) : '無備註'}</div></div><strong class="drill-amt ${isIncome?'inc-color':isReturn?'deduct-color':'exp-color'}">$${drillAmt(tx).toLocaleString()}</strong></div>`).join('')}</div></div>`;
       drillEl.querySelector('[data-drill-collapse]')?.addEventListener('click', () => toggleDrillCategory(targetItem.catId));
     }
   }
@@ -8852,7 +9058,7 @@ body{background:radial-gradient(340px 240px at 88% -60px,rgba(242,193,78,.075),t
     }
   }
   document.addEventListener('keydown', event => {
-    const backdrop = document.getElementById(_modalStack[_modalStack.length-1]) || Array.from(document.querySelectorAll('.modal-backdrop.open')).pop();
+    const backdrop = document.getElementById(_modalStack[_modalStack.length-1]) || document.querySelector('#targetRestModal.open') || Array.from(document.querySelectorAll('.modal-backdrop.open')).pop();
     if (!backdrop) return;
     if (event.key === 'Escape') {
       event.preventDefault();
@@ -8866,7 +9072,8 @@ body{background:radial-gradient(340px 240px at 88% -60px,rgba(242,193,78,.075),t
         uiSheetBackdrop: () => document.getElementById('uiSheetCancel').click(),
         daySummaryBackdrop: closeDaySummary,
         numpadBackdrop: () => closeNumpad(false),
-        shiftReminderBackdrop: () => handleShiftReminderAction('continue')
+        shiftReminderBackdrop: () => handleShiftReminderAction('continue'),
+        targetRestModal: () => window.closeTargetRestCalculator && window.closeTargetRestCalculator()
       }[backdrop.id];
       if (close) close();
       return;
@@ -8880,6 +9087,8 @@ body{background:radial-gradient(340px 240px at 88% -60px,rgba(242,193,78,.075),t
     else if (!event.shiftKey && (document.activeElement === last || !backdrop.contains(document.activeElement))) { event.preventDefault(); first.focus(); }
   });
 
+  window.__ledgerModalPush=function(id){ if(!_modalStack.includes(id)){ _modalStack.push(id); try{history.pushState({ledgerModal:id},'',location.href);}catch(_){} } };
+  window.__ledgerModalPop=function(id){ const i=_modalStack.indexOf(id); if(i>=0)_modalStack.splice(i,1); if(!_modalPopClosing && history.state && history.state.ledgerModal===id){ _modalPopClosing=true; try{history.back();}catch(_){_modalPopClosing=false;} setTimeout(()=>{_modalPopClosing=false;},0); } };
   window.addEventListener('popstate', () => {
     if (_modalPopClosing) { _modalPopClosing = false; return; }
     const topId = _modalStack[_modalStack.length - 1];
@@ -8890,7 +9099,8 @@ body{background:radial-gradient(340px 240px at 88% -60px,rgba(242,193,78,.075),t
       festPlanEditBackdrop: closeFestPlanEdit, daySummaryBackdrop: closeDaySummary,
       numpadBackdrop: () => closeNumpad(false),
       uiSheetBackdrop: () => document.getElementById('uiSheetCancel').click(),
-      shiftReminderBackdrop: () => handleShiftReminderAction('continue')
+      shiftReminderBackdrop: () => handleShiftReminderAction('continue'),
+      targetRestModal: () => window.closeTargetRestCalculator && window.closeTargetRestCalculator()
     }[topId];
     _modalPopClosing = true;
     if (close) close(); else setModalOpen(topId, false);
@@ -8934,8 +9144,9 @@ body{background:radial-gradient(340px 240px at 88% -60px,rgba(242,193,78,.075),t
   }
 
   function editTransaction(id) {
-    const tx = transactions.find(t => t.id != null && String(t.id) === String(id));
-    if (!tx) return;
+    const tx0 = transactions.find(t => t.id != null && String(t.id) === String(id));
+    if (!tx0) return;
+    const tx = backfillNoteAmounts(tx0); // note-only 舊帳：先把小費/加成/回金回填成具體值再填表
 
     editingTxId = String(tx.id);
     txAmountErrorShown = false;
@@ -8949,12 +9160,13 @@ body{background:radial-gradient(340px 240px at 88% -60px,rgba(242,193,78,.075),t
     document.getElementById('submitTxBtn').textContent = '更新紀錄';
     if (!(categories[tx.type]||[]).some(c=>String(c.id)===String(tx.category))) {
       categories[tx.type]=[...(categories[tx.type]||[]),{id:String(tx.category),name:String(tx.category||'已封存分類'),icon:'📝',color:'#8E8E93',defaultCalc:'opt3',fixedReturn:20,archived:true,updatedAt:0}];
+      safeSetStorage('driver_categories_v1', categories); // 封存占位持久化，重開仍在
     }
     selectedCategory=String(tx.category);
     setTxType(tx.type); festivalSavedIncomeState=null;
     selectCategory(tx.category);
 
-    document.getElementById('inputAmount').value = tx.rawAmount != null ? tx.rawAmount : getTxGrossRevenue(tx);
+    document.getElementById('inputAmount').value = tx.rawAmount != null ? tx.rawAmount : (tx.type==='expense' ? tx.amount : getTxGrossRevenue(tx));
     document.getElementById('inputDate').value = tx.date;
     updateBusinessDateHint();
 
@@ -8965,19 +9177,23 @@ body{background:radial-gradient(340px 240px at 88% -60px,rgba(242,193,78,.075),t
     document.getElementById('inputNote').value = cleanNote;
 
     if (tx.type === 'income') {
-      if (tx.fixedReturn !== undefined) {
-        document.getElementById('inputFixedReturn').value = String(tx.fixedReturn);
-      } else {
-        const catInfo = findCategoryInfo('income', tx.category);
-        document.getElementById('inputFixedReturn').value = String(catInfo.fixedReturn !== undefined ? catInfo.fixedReturn : 20);
-      }
-      if (tx.calcMode) {
-        setCalcMode(tx.calcMode);
-      } else {
-        setCalcMode(tx.deduction > 0 ? 'opt1' : 'opt3');
-      }
+      const _note = String(tx.note || '');
+      const _noteNum = re => { const m=_note.match(re); return m ? Math.round(parseFloat(m[1])||0) : null; };
+      const _ded = Math.max(0, Number(tx.deduction) || 0);
+      let _other = Math.max(0, Number(tx.otherReturnAmount) || 0);
+      let _mode = ['opt1','opt2','opt3'].includes(tx.calcMode) ? tx.calcMode
+        : /百回\$/.test(_note) ? 'opt2' : (_ded > 0 ? 'opt1' : 'opt3');
+      // fixedReturn 為 null（note-only）時由備註/回金推導，絕不顯示 "null"，不修改直接儲存也不吃回金。
+      let _fixed = tx.fixedReturn != null && tx.fixedReturn !== '' ? Math.max(0, Number(tx.fixedReturn) || 0)
+        : _noteNum(/固定回金\$(\d+(?:\.\d+)?)\(原\$/) ?? _noteNum(/固定\$(\d+(?:\.\d+)?)\+百回\$/) ?? _noteNum(/百回\$\d+(?:\.\d+)?\(扣固定\$(\d+(?:\.\d+)?)/)
+        ?? (_mode !== 'opt3' && _ded > 0 ? _ded : null);
+      if (_fixed == null) { const catInfo = findCategoryInfo('income', tx.category); _fixed = catInfo.fixedReturn != null ? Math.max(0, Number(catInfo.fixedReturn) || 0) : 20; }
+      if (_mode === 'opt3' && _ded > 0) _other += _ded; // 其他模式下把既有回金併入其他回金欄，總額不變
+      if (_mode !== 'opt3' && _other > 0) { _mode = 'opt1'; _fixed = _ded + _other; _other = 0; } // 固定模式併入固定回金，總額不變
+      document.getElementById('inputFixedReturn').value = String(_fixed);
+      setCalcMode(_mode);
       const otherEl = document.getElementById('inputOtherReturn');
-      if (otherEl) otherEl.value = String(Number(tx.otherReturnAmount) || 0) === '0' ? '' : String(Number(tx.otherReturnAmount) || 0);
+      if (otherEl) otherEl.value = _other ? String(_other) : '';
       const festVal = getTxFestival(tx);
       if (festVal > 0) {
         festivalSnapshot = { id: tx.festivalPlanId || '', name: tx.festivalPlanName || '節日加成', icon: tx.festivalPlanIcon || '🎉', amount: festVal, categoryId: String(tx.category) };
@@ -9268,6 +9484,13 @@ body{background:radial-gradient(340px 240px at 88% -60px,rgba(242,193,78,.075),t
         }
       }
     }
+    if (currentTxType === 'income' && currentCalcMode !== 'opt3') {
+      const _ff = moneyInt(document.getElementById('inputFixedReturn')?.value,0);
+      if (_ff > 1000000) { fixedBad = true; returnError = returnError || '固定回金不可超過 $1,000,000，請確認金額'; }
+    }
+    if (currentTxType === 'income' && currentCalcMode === 'opt3' && getOtherReturnValue() > 1000000) {
+      otherBad = true; returnError = returnError || '其他回金不可超過 $1,000,000，請確認金額';
+    }
     mark(fixedBox, document.getElementById('inputFixedReturn'), fixedBad);
     mark(otherBox, document.getElementById('inputOtherReturn'), otherBad);
     if (returnError) errors.push(returnError);
@@ -9282,13 +9505,20 @@ body{background:radial-gradient(340px 240px at 88% -60px,rgba(242,193,78,.075),t
     const festBad = festVal > 10000;
     mark(document.getElementById('festivalRow'), document.getElementById('inputFestivalBonus'), festBad);
     if (festBad) errors.push(`節日加成 $${festVal.toLocaleString()} 超過上限 $10,000，請確認金額`);
+    // 實拿上限與後端/匯入一致（$2,000,000）：總金額+小費+加成扣回金後不可超過。
+    if (!amountBad && currentTxType === 'income') {
+      const _fixedFee2 = currentCalcMode === 'opt3' ? 0 : Math.max(0, moneyInt(document.getElementById('inputFixedReturn')?.value,0));
+      const _calc2 = calculateIncomeValues(raw, currentCalcMode, _fixedFee2, tipVal, festVal);
+      const _take2 = Math.max(0, _calc2.finalAmount - getOtherReturnValue());
+      if (_take2 > 2000000) errors.push(`實拿 $${_take2.toLocaleString()} 超過上限 $2,000,000，請確認總金額/小費是否多打一個 0`);
+    }
 
     const date = dateEl.value;
     const businessToday = getBusinessDateStr(new Date());
     const calendarToday = formatDateYMD(new Date());
     let dateError = '';
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || Number.isNaN(new Date(`${date}T00:00:00`).getTime()) || formatDateYMD(parseDateYMD(date)) !== date) {
-      dateError = '請選擇有效日期';
+    if (!isRealDateStr(date)) {
+      dateError = '請選擇有效日期（年份需在 2000–2100）';
     } else if (date > businessToday) {
       dateError = date > calendarToday
         ? '日期不能是未來，請改為今天或以前'
@@ -9405,7 +9635,8 @@ body{background:radial-gradient(340px 240px at 88% -60px,rgba(242,193,78,.075),t
 
     if (currentTxType === 'income') {
       calcModeToSave = currentCalcMode;
-      fixedReturnToSave = Math.max(0,moneyInt(document.getElementById('inputFixedReturn').value,0));
+      // 隱藏欄清理：opt3 不存固定回金、opt1/opt2 不存其他回金，避免殘值污染勾稽。
+      fixedReturnToSave = currentCalcMode === 'opt3' ? 0 : Math.max(0,moneyInt(document.getElementById('inputFixedReturn').value,0));
       tipFeeToSave = Math.max(0,moneyInt(document.getElementById('inputTipFee').value,0));
       festivalToSave = getFestivalValue();
       const calc = calculateIncomeValues(rawAmount, currentCalcMode, fixedReturnToSave, tipFeeToSave, festivalToSave);
@@ -9416,7 +9647,7 @@ body{background:radial-gradient(340px 240px at 88% -60px,rgba(242,193,78,.075),t
       }
     }
 
-    const otherReturnAmount = getOtherReturnValue();
+    const otherReturnAmount = (currentTxType === 'income' && calcModeToSave === 'opt3') ? getOtherReturnValue() : 0;
     // 回金 > 總金額已由 validateTxForm 即時紅框攔截（含小費也不例外）。
     if (currentTxType === 'income' && calcModeToSave === 'opt3') {
       finalAmount = Math.max(0, rawAmount + tipFeeToSave - otherReturnAmount + festivalToSave);
@@ -9539,6 +9770,7 @@ body{background:radial-gradient(340px 240px at 88% -60px,rgba(242,193,78,.075),t
   function openCategoryCreateOverlay() {
     const backdrop = document.getElementById('addCategoryModalBackdrop');
     if (!backdrop) return false;
+    if (!_modalStack.includes('addCategoryModalBackdrop')) { _modalStack.push('addCategoryModalBackdrop'); try { history.pushState({ ledgerModal:'addCategoryModalBackdrop' }, '', location.href); } catch (_) {} }
     // 將彈窗移到 body 直屬層，避開父層 overflow / transform / stacking context。
     if (backdrop.parentElement !== document.body) document.body.appendChild(backdrop);
     backdrop.removeAttribute('inert');
@@ -9567,6 +9799,8 @@ body{background:radial-gradient(340px 240px at 88% -60px,rgba(242,193,78,.075),t
   };
 
   function closeAddCategoryForm() {
+    const _si=_modalStack.indexOf('addCategoryModalBackdrop'); if(_si>=0)_modalStack.splice(_si,1);
+    if (!_modalPopClosing && history.state && history.state.ledgerModal==='addCategoryModalBackdrop') { _modalPopClosing=true; try{history.back();}catch(_){_modalPopClosing=false;} setTimeout(()=>{_modalPopClosing=false;},0); }
     const trigger = document.getElementById('openAddCategoryBtn');
     const backdrop = document.getElementById('addCategoryModalBackdrop');
     if (backdrop) {
@@ -9646,7 +9880,8 @@ body{background:radial-gradient(340px 240px at 88% -60px,rgba(242,193,78,.075),t
       const isEditing = editingCatIndex === idx;
       const item = document.createElement('div');
       item.className = 'manage-cat-item' + (isEditing ? ' editing' : '') + (cat.archived ? ' is-archived' : '');
-      const fixedSelectHtml = FIXED_RETURN_OPTIONS.map(v =>
+      const fixedOpts = FIXED_RETURN_OPTIONS.includes(Number(fixedVal)) ? FIXED_RETURN_OPTIONS : [...FIXED_RETURN_OPTIONS, Number(fixedVal)||0].sort((a,b)=>a-b);
+      const fixedSelectHtml = fixedOpts.map(v =>
         `<option value="${v}" ${Number(fixedVal) === v ? 'selected' : ''}>固定 $${v}</option>`
       ).join('');
 
@@ -9734,12 +9969,13 @@ body{background:radial-gradient(340px 240px at 88% -60px,rgba(242,193,78,.075),t
     const nameEl = document.getElementById(`editCatName_${idx}`);
     const iconEl = document.getElementById(`editCatIcon_${idx}`);
     const name = nameEl ? nameEl.value.trim() : '';
-    const icon = firstGrapheme(iconEl && iconEl.value);
+    const icon = sanitizeIcon(iconEl && iconEl.value);
     if (!name) {
       uiAlert('分類名稱不可空白');
       if (nameEl) nameEl.focus();
       return;
     }
+    const prevCategories=snapshotCategories();
     const duplicate = list.some((c, i) => i !== idx && c.name === name);
     if (duplicate) {
       uiAlert('已有相同名稱的分類');
@@ -9756,24 +9992,26 @@ body{background:radial-gradient(340px 240px at 88% -60px,rgba(242,193,78,.075),t
     }
     editingCatIndex = null;
     touchCategory(cat);
-    const savedCat = saveCategoriesAndSync();
+    const savedCat = saveCategoriesAndSync(prevCategories);
     renderManageCatList();
     renderCategoryGrid();
     if (savedCat) uiToast('已更新分類', 'ok');
   }
 
   function updateCategoryDefaultCalc(idx, val) {
+    const prevCategories=snapshotCategories();
     const cat = categories[manageCatType][idx];
     cat.defaultCalc = val;
     touchCategory(cat);
-    saveCategoriesAndSync();
+    saveCategoriesAndSync(prevCategories);
   }
 
   function updateCategoryFixedReturn(idx, val) {
+    const prevCategories=snapshotCategories();
     const cat = categories[manageCatType][idx];
-    cat.fixedReturn = parseFloat(val) || 0;
+    cat.fixedReturn = capMoney(val,1000000,0);
     touchCategory(cat);
-    saveCategoriesAndSync();
+    saveCategoriesAndSync(prevCategories);
   }
 
   function canMoveCategory(idx, direction) {
@@ -9794,10 +10032,11 @@ body{background:radial-gradient(340px 240px at 88% -60px,rgba(242,193,78,.075),t
     const pos = peers.indexOf(idx);
     const targetIdx = peers[pos + (direction < 0 ? -1 : 1)];
     if (targetIdx === undefined) return;
+    const prevCategories=snapshotCategories();
     [list[idx], list[targetIdx]] = [list[targetIdx], list[idx]];
     touchCategory(list[idx]);
     touchCategory(list[targetIdx]);
-    saveCategoriesAndSync();
+    saveCategoriesAndSync(prevCategories);
     renderManageCatList();
   }
 
@@ -9814,13 +10053,14 @@ body{background:radial-gradient(340px 240px at 88% -60px,rgba(242,193,78,.075),t
       return;
     }
     if (!(await uiConfirm(`封存「${target.name}」？舊帳、分類名稱與統計都會保留；之後新增紀錄時不會再顯示此分類。`, { title: '封存分類', okText: '封存' }))) return;
+    const prevCategories=snapshotCategories();
     target.archived = true;
     touchCategory(target);
     if (selectedCategory === target.id && !editingTxId) {
       const next = list.find(c => !c.archived && !isSystemManagedCategory(manageCatType, c));
       selectedCategory = next ? next.id : '';
     }
-    const savedArchive = saveCategoriesAndSync();
+    const savedArchive = saveCategoriesAndSync(prevCategories);
     renderManageCatList();
     renderCategoryGrid();
     renderAll();
@@ -9831,9 +10071,10 @@ body{background:radial-gradient(340px 240px at 88% -60px,rgba(242,193,78,.075),t
     const list = categories[manageCatType];
     const target = list && list[idx];
     if (!target) return;
+    const prevCategories=snapshotCategories();
     target.archived = false;
     touchCategory(target);
-    const savedRestore = saveCategoriesAndSync();
+    const savedRestore = saveCategoriesAndSync(prevCategories);
     renderManageCatList();
     renderCategoryGrid();
     renderAll();
@@ -9841,7 +10082,7 @@ body{background:radial-gradient(340px 240px at 88% -60px,rgba(242,193,78,.075),t
   }
 
   function addNewCategory() {
-    const icon = firstGrapheme(document.getElementById('newCatIcon').value);
+    const icon = sanitizeIcon(document.getElementById('newCatIcon').value);
     const name = document.getElementById('newCatName').value.trim();
     if (!name) {
       uiAlert('請輸入分類名稱！');
@@ -9849,10 +10090,11 @@ body{background:radial-gradient(340px 240px at 88% -60px,rgba(242,193,78,.075),t
     }
     if ((categories[manageCatType] || []).some(c => c.name === name)) { uiAlert('已有相同名稱的分類（包含已封存分類）'); return; }
     const defaultCalc = document.getElementById('newCatDefaultCalc').value;
-    const fixedReturn = parseFloat(document.getElementById('newCatFixedReturn').value) || 20;
-
+    const fixedRaw=document.getElementById('newCatFixedReturn').value;
+    const fixedReturn = fixedRaw===''||fixedRaw==null ? 20 : capMoney(fixedRaw,1000000,20);
+    const prevCategories=snapshotCategories();
     categories[manageCatType].push({
-      id: 'cat_' + Date.now(),
+      id: 'cat_' + createUuid(),
       name,
       icon,
       color: '',
@@ -9865,7 +10107,7 @@ body{background:radial-gradient(340px 240px at 88% -60px,rgba(242,193,78,.075),t
     document.getElementById('newCatName').value = '';
     closeAddCategoryForm();
     categoryStatusFilter = 'active';
-    const savedNewCat = saveCategoriesAndSync();
+    const savedNewCat = saveCategoriesAndSync(prevCategories);
     renderManageCatList();
     renderCategoryGrid();
     if (savedNewCat) uiToast(`已新增「${name}」`, 'ok');
@@ -9876,8 +10118,9 @@ body{background:radial-gradient(340px 240px at 88% -60px,rgba(242,193,78,.075),t
     category.updatedAt = Math.max(Date.now(), (Number(category.updatedAt) || 0) + 1);
   }
 
-  function saveCategoriesAndSync() {
-    if (!safeSetStorage('driver_categories_v1', categories)) return false;
+  function snapshotCategories() { return JSON.parse(JSON.stringify(categories)); }
+  function saveCategoriesAndSync(prevCategories) {
+    if (!safeSetStorage('driver_categories_v1', categories)) { if (prevCategories) { categories=prevCategories; renderManageCatList(); renderCategoryGrid(); renderAll(); } uiAlert('分類儲存失敗，已還原修改前狀態；請檢查儲存空間。'); return false; }
     markLocalDirty();
     saveDataToCloud();
     return true;
@@ -9888,7 +10131,7 @@ body{background:radial-gradient(340px 240px at 88% -60px,rgba(242,193,78,.075),t
       const payload = {
         exportedAt: new Date().toISOString(),
         version: 'v6',
-        transactions,
+        transactions: transactions.slice().sort((a,b)=>String(a.date).localeCompare(String(b.date))||transactionSortTimestamp(a)-transactionSortTimestamp(b)),
         categories,
         festivalPlans,
         targets,
@@ -9896,6 +10139,7 @@ body{background:radial-gradient(340px 240px at 88% -60px,rgba(242,193,78,.075),t
         deletedIds,
         shifts,
         settings: {
+          settingsTs: Number(safeGetRaw('driver_settings_ts_v1','0'))||Date.now(),
           businessCutoffHour: getBusinessCutoffHour(),
           quickAmounts: getQuickAmounts(),
           defaultCategories: defaultCats || {}
@@ -9905,21 +10149,21 @@ body{background:radial-gradient(340px 240px at 88% -60px,rgba(242,193,78,.075),t
       downloadBlob(blob, `運轉帳本備份_${formatDateYMD(new Date())}.json`);
     } else {
       const headers = ['營業日', '實際日期時間', '時間', '類型', '分類', '原始金額', '實收/支出金額', '回金', '小費', '節日加成', '節日方案', '備註'];
-      const csvCell = value => {
-        let text = String(value ?? '');
-        if (/^[\s\u0000-\u001f]*[=+\-@]/.test(text)) text = `'${text}`;
-        return `"${text.replace(/"/g, '""')}"`;
-      };
-      const rows = transactions.map(t => {
+      const csvCell = csvCellSafe;
+      const sortedTx = transactions.slice().sort((a,b)=>String(a.date).localeCompare(String(b.date))||transactionSortTimestamp(a)-transactionSortTimestamp(b));
+      const rows = sortedTx.map(t => {
         const cat = findCategoryInfo(t.type, t.category);
         const typeStr = t.type === 'income' ? '收入' : (dtIsReturn(t) ? '回金支出' : '支出');
-        const rawAmt = t.rawAmount !== undefined ? t.rawAmount : t.amount;
+        const rawAmt = t.type === 'income' ? getTxGrossRevenue(t) : t.amount; // note-only 原始金額以實拿+回金-小費-加成推導，不留空
         const tipAmt = getTxTipAmount(t);
         const retAmt = t.type === 'income' ? getTxReturnTotal(t) : (dtIsReturn(t) ? t.amount : 0);
         return [t.date, formatActualDateTime(t), formatTxTime(t), typeStr, cat.name, rawAmt, t.amount, retAmt, tipAmt, getTxFestival(t), getTxFestival(t) > 0 ? `${t.festivalPlanIcon || '🎉'} ${t.festivalPlanName || '節日加成'}` : '', extractCleanNote(t)].map(csvCell).join(',');
       });
-      const aggCsv = aggregateTransactions(transactions);
-      rows.push(['合計','','','','',aggCsv.gross,aggCsv.net,aggCsv.returns,aggCsv.tip,aggCsv.festival,'',''].map(csvCell).join(','));
+      const aggCsv = aggregateTransactions(sortedTx);
+      const colRaw=sortedTx.reduce((x,t)=>x+(t.type==='income'?getTxGrossRevenue(t):Number(t.amount)||0),0);
+      const colAmt=sortedTx.reduce((x,t)=>x+(Number(t.amount)||0),0);
+      rows.push(['欄位合計','','','','',colRaw,colAmt,aggCsv.returns,aggCsv.tip,aggCsv.festival,'',''].map(csvCell).join(','));
+      rows.push(['營收/實拿/淨利','','','','',aggCsv.gross,aggCsv.take,'','','','',`淨利 $${aggCsv.net}（實拿-支出 $${aggCsv.expense}）`].map(csvCell).join(','));
       const csvContent = '\uFEFF' + [headers.map(csvCell).join(','), ...rows].join('\r\n');
       const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
       downloadBlob(blob, `運轉帳本報表_${formatDateYMD(new Date())}.csv`);
@@ -9934,33 +10178,37 @@ body{background:radial-gradient(340px 240px at 88% -60px,rgba(242,193,78,.075),t
   }
 
   function validLedgerDate(value) {
-    if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
-    const date = new Date(`${value}T00:00:00`);
-    return !Number.isNaN(date.getTime()) && formatDateYMD(date) === value;
+    return typeof value === 'string' && isRealDateStr(value); // 年份 2000–2100，與前端表單/後端一致
   }
 
   function sanitizeImportedTransaction(t, index, tombstones) {
     if (!t || typeof t !== 'object' || Array.isArray(t) || !['income', 'expense'].includes(t.type) || !validLedgerDate(String(t.date || ''))) return null;
-    const raw = t.rawAmount == null ? t.amount : t.rawAmount;
-    const rawAmount = Number(raw), amount = Number(t.amount);
-    if (!Number.isSafeInteger(rawAmount) || rawAmount <= 0 || !Number.isSafeInteger(amount) || amount < 0) return null;
+    const amount = Number(t.amount);
+    if (!Number.isSafeInteger(amount) || amount < 0) return null;
     if (t.type === 'expense' && amount <= 0) return null;
     const numeric = value => Number.isSafeInteger(Number(value)) && Number(value) >= 0 ? Number(value) : 0;
     const idValue = typeof t.id === 'string' || typeof t.id === 'number' ? String(t.id).slice(0, 128) : '';
     let id = idValue || createRecordId();
     if ((tombstones||deletedIds) && (tombstones||deletedIds)[id]) return null; // 已刪除墓碑：不復活、不換新ID
     if (String(t.date) > getBusinessDateStr(new Date())) return null;
-    if (rawAmount > 1000000 || amount > 2000000) return null;
+    if (amount > 2000000) return null;
     const noteText = String(t.note ?? '');
     const noteNum = re => { const m = noteText.match(re); return m ? Math.round(parseFloat(m[1]) || 0) : 0; };
-    let deduction0=Math.min(rawAmount,numeric(t.deduction)), other0=numeric(t.otherReturnAmount);
+    // 明確 0 不回填復活；只有 null/'' 才從備註推導。
+    let deduction0 = (t.deduction==null||t.deduction==='') ? (noteNum(/固定回金\$(\d+(?:\.\d+)?)\(原\$/) || noteNum(/回\$(\d+(?:\.\d+)?)\)/)) : numeric(t.deduction);
+    let other0=numeric(t.otherReturnAmount);
     let tip0=t.tipFee==null||t.tipFee==='' ? noteNum(/\[含小費\$(\d+(?:\.\d+)?)\]/) : numeric(t.tipFee);
     let fest0=t.festivalBonus==null||t.festivalBonus==='' ? noteNum(/\[節日加成\$(\d+(?:\.\d+)?)\]/) : numeric(t.festivalBonus);
-    if (!deduction0) deduction0 = Math.min(rawAmount, noteNum(/固定回金\$(\d+(?:\.\d+)?)\(原\$/) || noteNum(/回\$(\d+(?:\.\d+)?)\)/));
-    const mode0 = ['opt1','opt2','opt3'].includes(t.calcMode) ? t.calcMode : null;
+    const _modePre = ['opt1','opt2','opt3'].includes(t.calcMode) ? t.calcMode : null;
     if (t.type==='expense') { deduction0=0; other0=0; tip0=0; fest0=0; }
-    else if (mode0==='opt3') deduction0=0;
-    else if (mode0==='opt1' || mode0==='opt2') other0=0;
+    else if (_modePre==='opt3' && deduction0>0) { other0+=deduction0; deduction0=0; }
+    else if (_modePre==='opt1' || _modePre==='opt2') other0=0;
+    // rawAmount 為 null（note-only）：以實拿+回金-小費-加成推導原始金額，匯出再匯入可 round-trip。
+    const rawAmount = t.rawAmount == null
+      ? (t.type==='income' ? amount + deduction0 + other0 - tip0 - fest0 : amount)
+      : Number(t.rawAmount);
+    if (!Number.isSafeInteger(rawAmount) || rawAmount <= 0 || rawAmount > 1000000) return null;
+    deduction0 = Math.min(rawAmount, deduction0);
     if (tip0>1000000 || fest0>10000 || other0>rawAmount || deduction0+other0>rawAmount) return null;
     if (t.type==='income') { const expected=Math.max(0,rawAmount-deduction0-other0+tip0+fest0); if (Math.abs(expected-amount)>1) return null; }
     else if (rawAmount!==amount) return null;
@@ -9973,8 +10221,8 @@ body{background:radial-gradient(340px 240px at 88% -60px,rgba(242,193,78,.075),t
       id, type: t.type, category: String(t.category ?? '未分類').trim().slice(0, 100) || '未分類',
       amount, rawAmount, deduction: deduction0, tipFee: tip0,
       otherReturnAmount: other0, festivalBonus: fest0,
-      festivalPlanId: String(t.festivalPlanId || '').slice(0, 64), festivalPlanName: String(t.festivalPlanName || '').slice(0, 20), festivalPlanIcon: t.festivalPlanIcon ? firstGrapheme(t.festivalPlanIcon,'🎉') : '',
-      calcMode, fixedReturn: t.fixedReturn == null ? null : Math.min(1000000, numeric(t.fixedReturn)),
+      festivalPlanId: String(t.festivalPlanId || '').slice(0, 64), festivalPlanName: String(t.festivalPlanName || '').slice(0, 20), festivalPlanIcon: t.festivalPlanIcon ? sanitizeIcon(t.festivalPlanIcon,'🎉') : '',
+      calcMode, fixedReturn: (t.type==='expense' || calcMode==='opt3') ? 0 : (t.fixedReturn == null ? null : Math.min(1000000, numeric(t.fixedReturn))),
       date: t.date, note: String(t.note ?? '').slice(0, 500),
       ...(txTime ? { txTime } : {}),
       updatedAt: Number.isFinite(updatedAt) && updatedAt > 0 ? Math.min(updatedAt, Date.now() + 300000) : 0
@@ -9986,22 +10234,30 @@ body{background:radial-gradient(340px 240px at 88% -60px,rgba(242,193,78,.075),t
     const cleanType = type => input[type].filter(c => c && typeof c === 'object' && !Array.isArray(c) && c.id != null)
       .slice(0, 300).map(c => ({
         id: String(c.id).slice(0, 128), name: String(c.name || '未命名分類').trim().slice(0, 60),
-        icon: firstGrapheme(c.icon), color: /^#[0-9a-f]{3,8}$/i.test(String(c.color || '')) ? String(c.color) : '',
+        icon: sanitizeIcon(c.icon), color: /^#[0-9a-f]{3,8}$/i.test(String(c.color || '')) ? String(c.color) : '',
         defaultCalc: ['opt1', 'opt2', 'opt3'].includes(c.defaultCalc) ? c.defaultCalc : 'opt3',
-        fixedReturn: Math.min(1000000, Math.max(0, Number(c.fixedReturn) || 0)), archived: !!c.archived,
-        festivalEnabled: !!c.festivalEnabled, festivalDefault: Math.min(10000, Math.max(0, Number(c.festivalDefault) || 0)),
-        festivalShowRow: c.festivalShowRow !== false,
+        fixedReturn: Math.min(1000000, Math.max(0, Number(c.fixedReturn) || 0)), archived: parseBoolValue(c.archived,false),
+        festivalEnabled: parseBoolValue(c.festivalEnabled,false), festivalDefault: Math.min(10000, Math.max(0, Number(c.festivalDefault) || 0)),
+        festivalShowRow: parseBoolValue(c.festivalShowRow,true),
         festivalStart: validLedgerDate(String(c.festivalStart || '')) ? c.festivalStart : '',
         festivalEnd: validLedgerDate(String(c.festivalEnd || '')) ? c.festivalEnd : '',
         updatedAt: Math.min(Date.now(), Math.max(0, Number(c.updatedAt) || 0))
       }));
-    return { income: cleanType('income'), expense: cleanType('expense') };
+    const dedupe=list=>{ const m=new Map(); list.forEach(c=>{ const prev=m.get(c.id); if(!prev||(c.updatedAt||0)>=(prev.updatedAt||0)) m.set(c.id,c); }); return [...m.values()]; };
+    return { income: dedupe(cleanType('income')), expense: dedupe(cleanType('expense')) };
   }
 
   function sanitizeImportedShifts(input) {
     if (!Array.isArray(input)) return null;
-    return input.filter(s => s && typeof s === 'object' && !Array.isArray(s) && s.id != null && Number.isFinite(Number(s.start)) && Number(s.start) > 0 && (s.end == null || s.end === '' || (Number.isFinite(Number(s.end)) && Number(s.end) > Number(s.start))))
-      .slice(0, 10000).map(s => ({ id: String(s.id).slice(0, 128), start: Number(s.start), end: s.end == null || s.end === '' ? null : Number(s.end), updatedAt: Math.min(Date.now(), Math.max(0,moneyInt(s.updatedAt,0))) }));
+    return input.filter(s => s && typeof s === 'object' && !Array.isArray(s) && s.id != null && Number.isFinite(Number(s.start)) && Number(s.start) > 0 && Number(s.start) <= Date.now()+300000 && (s.end == null || s.end === '' || (Number.isFinite(Number(s.end)) && Number(s.end) > Number(s.start) && Number(s.end) <= Date.now()+300000 && Number(s.end)-Number(s.start) <= 7*864e5)))
+      .slice(0, 10000).map(s => ({ id: String(s.id).slice(0, 128), date: validLedgerDate(String(s.date||'')) ? String(s.date) : getBusinessDateStr(new Date(Number(s.start))), start: Number(s.start), end: s.end == null || s.end === '' ? null : Number(s.end), updatedAt: Math.min(Date.now(), Math.max(0,moneyInt(s.updatedAt,0))) }));
+  }
+  function parseDeletedIdsInput(input) {
+    const out={};
+    const put=(id,ts)=>{ if(id!=null&&id!=='') out[String(id)]=moneyInt(ts,0)||Date.now(); };
+    if (Array.isArray(input)) input.forEach(x=>{ if(x&&typeof x==='object') put(x.id, x.deletedAt||x.ts||x.updatedAt); else put(x,0); });
+    else if (input && typeof input==='object') Object.entries(input).forEach(([id,v])=>put(id, v&&typeof v==='object'?(v.deletedAt||v.ts):v));
+    return out;
   }
 
   function sanitizeImportedTargets(input) {
@@ -10032,24 +10288,33 @@ body{background:radial-gradient(340px 240px at 88% -60px,rgba(242,193,78,.075),t
           return;
         }
 
-        const importDeleted = parsed && !Array.isArray(parsed) && parsed.deletedIds && typeof parsed.deletedIds==='object' ? parsed.deletedIds : {};
+        const importDeleted = parsed && !Array.isArray(parsed) ? parseDeletedIdsInput(parsed.deletedIds) : {};
         const stagedDeleted={...deletedIds};
-        Object.keys(importDeleted).forEach(id=>{ if(!stagedDeleted[id]) stagedDeleted[id]=moneyInt(importDeleted[id],Date.now())||Date.now(); });
+        Object.keys(importDeleted).forEach(id=>{ if(!stagedDeleted[id]) stagedDeleted[id]=importDeleted[id]; });
         const rejectedDeleted=importedTxs.filter(t=>t&&stagedDeleted[String(t.id)]).length;
         const rejectedFuture=importedTxs.filter(t=>t&&String(t.date||'')>getBusinessDateStr(new Date())).length;
-        const cleanTxs = importedTxs.map((t,i)=>sanitizeImportedTransaction(t,i,stagedDeleted)).filter(Boolean);
-        const rejectedOther=Math.max(0,importedTxs.length-cleanTxs.length-rejectedDeleted-rejectedFuture);
+        const cleanTxsRaw = importedTxs.map((t,i)=>sanitizeImportedTransaction(t,i,stagedDeleted)).filter(Boolean);
+        const _cleanById=new Map(); cleanTxsRaw.forEach(t=>{ const prev=_cleanById.get(String(t.id)); if(!prev||(Number(t.updatedAt)||0)>(Number(prev.updatedAt)||0)) _cleanById.set(String(t.id),t); });
+        const cleanTxs=[..._cleanById.values()]; // 筆數以去重後計
+        const rejectedOther=Math.max(0,importedTxs.length-cleanTxsRaw.length-Math.max(rejectedDeleted,rejectedFuture));
 
         if (cleanTxs.length === 0 && !hasSettingsPayload) {
           uiAlert('檔案內沒有有效的收支紀錄。');
           return;
         }
 
+        const _existBefore=new Map(transactions.map(t=>[String(t.id),t]));
+        const importAdded=cleanTxs.filter(t=>!_existBefore.has(String(t.id))).length;
+        const importUpdated=cleanTxs.filter(t=>{ const prev=_existBefore.get(String(t.id)); return prev&&(Number(t.updatedAt)||0)>(Number(prev.updatedAt)||0); }).length;
+        const _settingsIn=parsed&&!Array.isArray(parsed)&&parsed.settings&&typeof parsed.settings==='object'?parsed.settings:null;
+        const _settingsTsIn=moneyInt(_settingsIn&&_settingsIn.settingsTs,0), _settingsTsLocal=moneyInt(safeGetRaw('driver_settings_ts_v1','0'),0);
+        const settingsStale=!!_settingsIn&&_settingsTsIn>0&&_settingsTsIn<=_settingsTsLocal;
         const proceed = await uiConfirm(
-          `讀取到 ${cleanTxs.length} 筆有效帳目。匯入會合併到目前帳本；同 ID 僅在備份較新時取代。已刪除墓碑 ${rejectedDeleted} 筆不復活；未來日期 ${rejectedFuture} 筆、金額不一致/無效 ${rejectedOther} 筆將略過。備份內的分類、目標、節日方案與上線時段只在較新時更新，較舊版本不會覆蓋目前設定。雲端既有帳目不會被清除。`,
+          `讀取到 ${cleanTxs.length} 筆有效帳目（將新增 ${importAdded} 筆、更新 ${importUpdated} 筆）。匯入會合併到目前帳本；同 ID 僅在備份較新時取代。已刪除墓碑 ${rejectedDeleted} 筆不復活；未來日期 ${rejectedFuture} 筆、金額不一致/無效 ${rejectedOther} 筆將略過。備份內的分類、目標、節日方案與上線時段只在較新時更新。${_settingsIn?(settingsStale?'備份的營業日切點/快速金額/預設分類較舊，不會覆蓋目前設定。':'注意：備份的營業日切點、快速金額與預設分類會覆蓋目前設定。'):''}雲端既有帳目不會被清除。`,
           { title: '合併匯入備份', okText: '合併匯入', cancelText: '取消', danger: false }
         );
         if (!proceed) return;
+        const prevDeletedIdsMemory=deletedIds;
         deletedIds=stagedDeleted;
 
         const existingMap = new Map(transactions.map(t => [String(t.id), t]));
@@ -10062,14 +10327,19 @@ body{background:radial-gradient(340px 240px at 88% -60px,rgba(242,193,78,.075),t
           ['income', 'expense'].forEach(type => {
             const map = new Map((categories[type] || []).map(c => [String(c.id), c]));
             parsedCategories[type].forEach(c => { const prev=map.get(String(c.id)); if(!prev || (Number(c.updatedAt)||0)>(Number(prev.updatedAt)||0)) map.set(String(c.id), c); });
-            nextCategories[type] = Array.from(map.values());
+            const backupOrder=parsedCategories[type].map(c=>String(c.id));
+            nextCategories[type] = [...backupOrder.map(id=>map.get(id)).filter(Boolean), ...[...map.values()].filter(c=>!backupOrder.includes(String(c.id)))];
           });
         }
         const parsedPlans = parsed && !Array.isArray(parsed) && Array.isArray(parsed.festivalPlans) ? normalizeFestivalPlans(parsed.festivalPlans) : null;
-        const nextPlans = parsedPlans ? normalizeFestivalPlans([...festivalPlans, ...parsedPlans]) : festivalPlans;
+        const nextPlans = parsedPlans ? (()=>{ const byId=new Map(normalizeFestivalPlans(festivalPlans).map(p=>[String(p.id),p]));
+          parsedPlans.forEach(p=>{ const prev=byId.get(String(p.id)); if(!prev||(Number(p.updatedAt)||0)>(Number(prev.updatedAt)||0)) byId.set(String(p.id),p); }); // 同 ts 不覆蓋本機，嚴格較新才取代
+          return [...byId.values()]; })() : festivalPlans;
         const parsedTargets = parsed && !Array.isArray(parsed) ? sanitizeImportedTargets(parsed.targets) : {};
-        const importedTargetsTs=Math.min(Date.now(),moneyInt(parsed&&parsed.targetsTs,0)), localTargetsTs=moneyInt(safeGetRaw('driver_targets_ts_v1','0'),0);
-        const nextTargets = importedTargetsTs>localTargetsTs ? { ...targets, ...parsedTargets } : targets;
+        const _hasTargetsTs = !!(parsed && !Array.isArray(parsed) && parsed.targetsTs!=null && parsed.targetsTs!=='');
+        const importedTargetsTs=_hasTargetsTs?Math.min(Date.now(),moneyInt(parsed.targetsTs,0)):Date.now(), localTargetsTs=moneyInt(safeGetRaw('driver_targets_ts_v1','0'),0);
+        const targetsImportable = Object.keys(parsedTargets).length>0 && (!_hasTargetsTs || importedTargetsTs>localTargetsTs); // 舊備份無 targetsTs：使用者主動匯入即採用
+        const nextTargets = targetsImportable ? cleanTargetsObject({ ...targets, ...parsedTargets }) : targets;
         const parsedShiftsRaw = parsed && !Array.isArray(parsed) ? sanitizeImportedShifts(parsed.shifts) : null;
         const parsedShifts = parsedShiftsRaw ? parsedShiftsRaw.filter(x => !stagedDeleted[String(x.id)]) : null;
         let nextShifts = shifts;
@@ -10081,9 +10351,10 @@ body{background:radial-gradient(340px 240px at 88% -60px,rgba(242,193,78,.075),t
         const importWrites = [['driver_ledger_v1', nextTransactions],['driver_deleted_ids_v1',deletedIds]];
         if (parsedCategories) importWrites.push(['driver_categories_v1', nextCategories]);
         if (parsedPlans) importWrites.push(['driver_festival_plans_v1', nextPlans]);
-        if (Object.keys(parsedTargets).length && importedTargetsTs>localTargetsTs) { importWrites.push(['driver_targets_v1', nextTargets]); importWrites.push(['driver_targets_ts_v1',String(importedTargetsTs||Date.now())]); }
+        if (targetsImportable) { importWrites.push(['driver_targets_v1', nextTargets]); importWrites.push(['driver_targets_ts_v1',String(importedTargetsTs||Date.now())]); }
         if (parsedShifts) importWrites.push(['driver_shifts_v1', nextShifts]);
-        const importedSettings = parsed && !Array.isArray(parsed) && parsed.settings && typeof parsed.settings === 'object' ? parsed.settings : null;
+        const importedSettings = (!settingsStale && parsed && !Array.isArray(parsed) && parsed.settings && typeof parsed.settings === 'object') ? parsed.settings : null;
+        if (importedSettings) importWrites.push(['driver_settings_ts_v1', String(_settingsTsIn||Date.now())]);
         let nextDefaultCats = defaultCats;
         if (importedSettings) {
           const cutoff = Number(importedSettings.businessCutoffHour);
@@ -10098,6 +10369,7 @@ body{background:radial-gradient(340px 240px at 88% -60px,rgba(242,193,78,.075),t
             importWrites.push(['driver_default_cat_v1', nextDefaultCats]);
           }
         }
+        if (parsedShifts) autoBackupShifts('pre-import');
         const importBefore = new Map(importWrites.map(([key]) => [key, safeGetRaw(key, null)]));
         let writesOk = true;
         for (const [key, value] of importWrites) {
@@ -10110,10 +10382,10 @@ body{background:radial-gradient(340px 240px at 88% -60px,rgba(242,193,78,.075),t
               else localStorage.setItem(key, raw);
             } catch (_) {}
           });
-          uiAlert('匯入未完成：本機儲存失敗，已嘗試還原原有資料；請先釋出空間或匯出備份後重試。');
+          deletedIds=prevDeletedIdsMemory;
+          uiAlert('匯入未完成：本機儲存失敗，已嘗試還原原有資料（含刪除墓碑）；請先釋出空間或匯出備份後重試。');
           return;
         }
-        if (parsedShifts) autoBackupShifts('pre-import');
         transactions = nextTransactions;
           categories = nextCategories;
         if (parsedPlans) festivalPlans = nextPlans;
@@ -10127,7 +10399,7 @@ body{background:radial-gradient(340px 240px at 88% -60px,rgba(242,193,78,.075),t
         markLocalDirty();
         renderAll();
         saveDataToCloud();
-        uiToast(`已匯入 ${cleanTxs.length} 筆帳目；雲端同步進行中。`, 'ok');
+        uiToast(`已匯入：新增 ${importAdded} 筆、更新 ${importUpdated} 筆；雲端同步進行中。`, 'ok');
       } catch (err) {
         uiAlert('JSON 解析失敗，請確認選擇的是運轉帳本匯出的備份檔。');
       }
@@ -10146,18 +10418,20 @@ body{background:radial-gradient(340px 240px at 88% -60px,rgba(242,193,78,.075),t
     URL.revokeObjectURL(url);
   }
 
-  function cloudCoversTransaction(expected, cloud) {
-    if (!expected || expected.id == null || !cloud || String(expected.id) !== String(cloud.id)) return false;
+  function cloudCoversTransaction(expected0, cloud0) {
+    if (!expected0 || expected0.id == null || !cloud0 || String(expected0.id) !== String(cloud0.id)) return false;
+    const expected=backfillNoteAmounts(expected0), cloud=backfillNoteAmounts(cloud0);
     const expectedAt = Number(expected.updatedAt) || 0;
     const cloudAt = Number(cloud.updatedAt) || 0;
     if (cloudAt > expectedAt) return true; // 同 ID 有更新版本時，以伺服器的新版本為準。
     if (cloudAt < expectedAt) return false;
-    const textFields = ['type', 'category', 'date', 'note', 'calcMode'];
+    const textFields = ['type', 'category', 'date', 'note', 'calcMode', 'festivalPlanId', 'festivalPlanName', 'festivalPlanIcon'];
     if (textFields.some(k => String(expected[k] || '') !== String(cloud[k] || ''))) return false;
-    const numberFields = ['amount', 'deduction', 'tipFee', 'otherReturnAmount', 'txTime'];
+    const numberFields = ['amount', 'deduction', 'tipFee', 'otherReturnAmount', 'txTime', 'festivalBonus'];
     if (numberFields.some(k => (Number(expected[k]) || 0) !== (Number(cloud[k]) || 0))) return false;
-    const expectedRaw = expected.rawAmount == null ? expected.amount : expected.rawAmount;
-    const cloudRaw = cloud.rawAmount == null ? cloud.amount : cloud.rawAmount;
+    const _derivedRaw = t => t.rawAmount == null ? (Number(t.amount)||0)+(Number(t.deduction)||0)+(Number(t.otherReturnAmount)||0)-(Number(t.tipFee)||0)-(Number(t.festivalBonus)||0) : t.rawAmount;
+    const expectedRaw = _derivedRaw(expected);
+    const cloudRaw = _derivedRaw(cloud);
     if ((Number(expectedRaw) || 0) !== (Number(cloudRaw) || 0)) return false;
     const expectedFixed = expected.fixedReturn == null || expected.fixedReturn === '' ? null : Number(expected.fixedReturn);
     const cloudFixed = cloud.fixedReturn == null || cloud.fixedReturn === '' ? null : Number(cloud.fixedReturn);
@@ -10174,50 +10448,78 @@ body{background:radial-gradient(340px 240px at 88% -60px,rgba(242,193,78,.075),t
     const expectedDeleted = Array.isArray(payload.deletedIds) ? payload.deletedIds : [];
     const expectedCategories = payload.categories && typeof payload.categories === 'object' ? payload.categories : {};
     const cloudCategories = data.categories && typeof data.categories === 'object' ? data.categories : {};
-    const categoriesMatch = ['income', 'expense'].every(type => {
+    if (payload.categories == null) { /* 分類損壞期間不推分類，不驗證 */ }
+    const categoriesMatch = payload.categories == null || ['income', 'expense'].every(type => {
       const expected = Array.isArray(expectedCategories[type]) ? expectedCategories[type] : [];
       const actual = Array.isArray(cloudCategories[type]) ? cloudCategories[type] : [];
       const actualById = new Map(actual.filter(c => c && c.id != null).map(c => [String(c.id), c]));
-      return expected.length === actualById.size && expected.every(c => {
+      return expected.every(c => {
         if (!c || c.id == null) return false;
         const saved = actualById.get(String(c.id));
         if (!saved) return false;
+        if ((Number(saved.updatedAt)||0) >= (Number(c.updatedAt)||0)) return true; // 同 ts 不同內容以雲端為準收斂，不無限重試
         return ['name', 'icon', 'color', 'defaultCalc'].every(k => String(c[k] ?? '') === String(saved[k] ?? '')) &&
           (!!c.archived === !!saved.archived) &&
           ((Number(c.fixedReturn) || 0) === (Number(saved.fixedReturn) || 0)) &&
           ((Number(c.updatedAt) || 0) === (Number(saved.updatedAt) || 0));
       });
     });
+    const plansMatch = !Array.isArray(payload.festivalPlans) || (Array.isArray(data.festivalPlans) && payload.festivalPlans.every(pl => {
+      const saved=(data.festivalPlans||[]).find(x=>String(x.id)===String(pl.id));
+      if(!saved) return false;
+      if((Number(saved.updatedAt)||0)>=(Number(pl.updatedAt)||0)) return true; // 同 ts 方案以雲端為準收斂
+      return ['name','icon','start','end'].every(k=>String(pl[k]||'')===String(saved[k]||'')) && (Number(pl.amount)||0)===(Number(saved.amount)||0) && !!pl.enabled===!!saved.enabled && !!pl.deleted===!!saved.deleted && JSON.stringify([...(pl.categoryIds||[])].map(String).sort())===JSON.stringify([...(saved.categoryIds||[])].map(String).sort());
+    }));
+    const shiftsMatch = !Array.isArray(payload.shifts) || (Array.isArray(data.shifts) && payload.shifts.every(sh => {
+      const saved=(data.shifts||[]).find(x=>String(x.id)===String(sh.id));
+      if(!saved) return false;
+      if((Number(saved.updatedAt)||0)>(Number(sh.updatedAt)||0)) return true;
+      return (Number(sh.start)||0)===(Number(saved.start)||0) && (Number(sh.end)||0)===(Number(saved.end)||0);
+    }));
+    const targetsMatch = !payload.targets || (Number(data.targetsTs)||0) >= (Number(payload.targetsTs)||0) || (data.targets && Object.entries(cleanTargetsObject(payload.targets)).every(([k,v]) => (Number(data.targets[k])||0)===(Number(v)||0))); // 同 ts 目標以雲端為準
     return expectedTransactions.every(t => !t || t.id == null || cloudCoversTransaction(t, cloudById.get(String(t.id)))) &&
-      expectedDeleted.every(id => cloudDeleted.has(String(id))) && categoriesMatch;
+      expectedDeleted.every(id => cloudDeleted.has(String(id))) && categoriesMatch && plansMatch && shiftsMatch && targetsMatch;
   }
 
+  async function fetchWithTimeout(url, opts, ms) {
+    const ctl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+    const timer = ctl ? setTimeout(() => ctl.abort(), ms || 30000) : null;
+    try { return await fetch(url, { ...(opts || {}), signal: ctl ? ctl.signal : undefined }); }
+    finally { if (timer) clearTimeout(timer); }
+  }
+  function skippedCountOf(data) {
+    if (!data) return 0;
+    return (data.skippedIds||[]).length + (data.skippedCategoryIds||[]).length + (data.skippedPlanIds||[]).length + (data.skippedShiftIds||[]).length + (data.targetsSkipped ? 1 : 0);
+  }
   async function postToCloudWithFallback(payload) {
     const bodyStr = JSON.stringify(withAccessKey(payload));
     let requestSent = false;
     try {
-      const res = await fetch(API_URL, {
+      const res = await fetchWithTimeout(API_URL, {
         method: 'POST',
         headers: { 'Content-Type': 'text/plain;charset=utf-8' },
         body: bodyStr
-      });
+      }, 60000); // 完整同步 timeout，避免無限等待
       requestSent = true;
-      if (res.ok) {
-        const data = await res.json();
-        if (isVerifiedCloudState(data, payload)) return { verified: true, data };
-      }
-    } catch (_) {
+      if (!res.ok) { const e=new Error(`HTTP ${res.status}`); e.__explicit=true; throw e; }
+      let data;
+      try { data = await res.json(); } catch (_) { const e=new Error('同步回應格式不相容，請確認 Code.gs 已重新部署'); e.__explicit=true; throw e; }
+      if (data && data.success === false) { const e=new Error(data.message || '雲端回應錯誤'); e.__explicit=true; throw e; } // 存取碼等明確錯誤：不做 4 次 load 等待
+      if (isVerifiedCloudState(data, payload)) return { verified: true, data };
+      if (skippedCountOf(data) > 0) return { verified: false, sent: true, data, skipped: true }; // 明確 skipped：交上層接受雲端收斂，不等待重查
+    } catch (err) {
+      if (err && (err.__explicit || err.name === 'AbortError')) throw err;
       // 跨網域讀取回應可能被瀏覽器封鎖；POST 可能已送達，後續以 GET 判定。
     }
 
     if (!requestSent) {
       try {
-        await fetch(API_URL, {
+        await fetchWithTimeout(API_URL, {
           method: 'POST',
           mode: 'no-cors',
           headers: { 'Content-Type': 'text/plain;charset=utf-8' },
           body: bodyStr
-        });
+        }, 30000);
       } catch (_) {
         return { verified: false, sent: false };
       }
@@ -10228,11 +10530,12 @@ body{background:radial-gradient(340px 240px at 88% -60px,rgba(242,193,78,.075),t
     for (let i = 0; i < waits.length; i++) {
       await new Promise(resolve => setTimeout(resolve, waits[i]));
       try {
-        const checkRes = await fetch(API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(withAccessKey({ action: 'load' })), cache: 'no-store' });
-        if (!checkRes.ok) continue;
+        const checkRes = await fetchWithTimeout(API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(withAccessKey({ action: 'load' })), cache: 'no-store' }, 30000);
+        if (!checkRes.ok) { const e=new Error(`HTTP ${checkRes.status}`); e.__explicit=true; throw e; }
         const data = await checkRes.json();
+        if (data && data.success === false) { const e=new Error(data.message || '雲端回應錯誤'); e.__explicit=true; throw e; }
         if (isVerifiedCloudState(data, payload)) return { verified: true, data };
-      } catch (_) {}
+      } catch (err) { if (err && err.__explicit) throw err; }
     }
     return { verified: false, sent: true };
   }
@@ -10451,12 +10754,15 @@ body{background:radial-gradient(340px 240px at 88% -60px,rgba(242,193,78,.075),t
     safeSetStorage('driver_ledger_v1', transactions);
     safeSetStorage('driver_shifts_v1', shifts);
     persistPendingDeletes();
+    try { renderAll(); } catch (_) {} // resume 後重繪：還原/移除的帳目與時段立即反映在畫面
+    try { if (document.getElementById('shiftModalBackdrop')?.classList.contains('open')) renderShiftList(); } catch (_) {}
   }
 
   function normalizeList(list) {
     const map = new Map();
-    (Array.isArray(list) ? list : []).forEach(t => {
-      if (!t || t.id == null) return;
+    (Array.isArray(list) ? list : []).forEach(t0 => {
+      if (!t0 || t0.id == null) return;
+      const t = backfillNoteAmounts(t0);
       const key = String(t.id);
       if (deletedIds[key] || isPendingDeleteId(key)) return;
       const prev = map.get(key);
@@ -10524,10 +10830,7 @@ body{background:radial-gradient(340px 240px at 88% -60px,rgba(242,193,78,.075),t
         if (!c) return l;
         const lt = Number(l.updatedAt) || 0, ct = Number(c.updatedAt) || 0;
         if (lt > ct) return l;
-        if (ct > lt) return c;
-        if (preferLocal) return l;
-        if (!!l.archived !== !!c.archived) return l.archived ? l : c;
-        return c;
+        return c; // 同 ts 不同內容接受雲端並覆蓋本機，確保收斂不無限重推
       });
     });
     return result;
@@ -10563,6 +10866,9 @@ body{background:radial-gradient(340px 240px at 88% -60px,rgba(242,193,78,.075),t
   let pushInFlight = false, pushAgain = false;
 
   function requireFullPush() { needFullPush = true; safeSetStorage('driver_need_full_v1', '1'); }
+  function lastFullLoadAt() { return Number(safeGetRaw('driver_last_full_load_v1','0'))||0; }
+  function markFullLoad() { safeSetStorage('driver_last_full_load_v1', String(Date.now())); }
+  function fullLoadDue() { return Date.now()-lastFullLoadAt() > 30*864e5; }
   function markCleanSync(rev, ts) {
     const r = Number(rev) || 0;
     if (r > 0) { lastSeenRev = r; safeSetStorage('driver_last_rev_v1', String(r)); }
@@ -10574,14 +10880,15 @@ body{background:radial-gradient(340px 240px at 88% -60px,rgba(242,193,78,.075),t
     const payload = {
       syncProtocol: 3,
       action: 'push',
+      businessCutoffHour: getBusinessCutoffHour(),
       transactions: normalizeList(transactions).filter(t => (Number(t.updatedAt) || 0) >= since),
       deletedIds: Object.keys(deletedIds).filter(id => (Number(deletedIds[id]) || 0) >= since),
       shifts: normalizeShifts(shifts).filter(x => (Number(x.updatedAt) || 0) >= since)
     };
     const catChanged = ['income', 'expense'].some(tp => (categories[tp] || []).some(c => (Number(c.updatedAt) || 0) >= since));
-    if (catChanged) payload.categories = categories;
+    if (catChanged && !hasCorruptKey('driver_categories_v1')) payload.categories = categories;
     if ((festivalPlans || []).some(pl => (Number(pl.updatedAt) || 0) >= since)) payload.festivalPlans = festivalPlans;
-    if ((Number(safeGetRaw('driver_targets_ts_v1', '0')) || 0) >= since) { payload.targets = targets; payload.targetsTs=Number(safeGetRaw('driver_targets_ts_v1','0'))||0; }
+    if ((Number(safeGetRaw('driver_targets_ts_v1', '0')) || 0) >= since) { payload.targets = cleanTargetsObject(targets); payload.targetsTs=Number(safeGetRaw('driver_targets_ts_v1','0'))||0; }
     return payload;
   }
 
@@ -10623,6 +10930,8 @@ body{background:radial-gradient(340px 240px at 88% -60px,rgba(242,193,78,.075),t
       // 只有「我們自己是唯一寫入者」時才推進版本號；否則下次開啟會自動完整讀取一次。
       if (rev && (rev === lastSeenRev + 1 || (data.changed === false && rev === lastSeenRev))) {
         lastSeenRev = rev; safeSetStorage('driver_last_rev_v1', String(rev));
+      } else if (rev && lastSeenRev && rev > lastSeenRev + 1) {
+        safeSetStorage('driver_last_full_load_v1','0'); // revision 跳躍：下次完整拉回舊資料修改
       }
       if (!pendingChangedSince(snap)) { clearLocalDirty(); setSyncLabel('已同步'); }
       else pushAgain = true;
@@ -10694,13 +11003,14 @@ body{background:radial-gradient(340px 240px at 88% -60px,rgba(242,193,78,.075),t
       }
       // 沒有待上傳：帶上版本號詢問，雲端沒變就只回一行（秒回）。
       const loadPayload = { action: 'load' };
-      if (!force && !pendingCloudPush && !needFullPush && lastSeenRev > 0) loadPayload.rev = lastSeenRev;
-      // 已有本機資料的裝置，只向雲端讀近 13 個月；按「同步」鈕或新手機才完整讀取。
+      const needFullLoad = force || fullLoadDue() || hasCorruptKey('driver_ledger_v1') || hasCorruptKey('driver_deleted_ids_v1');
+      if (!needFullLoad && !pendingCloudPush && !needFullPush && lastSeenRev > 0) loadPayload.rev = lastSeenRev;
       const _d = new Date();
-      if (!force && lastSeenRev > 0 && transactions.length > 0) loadPayload.from = formatDateYMD(new Date(_d.getFullYear(), _d.getMonth() - 13, 1));
-      const res = await fetch(API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(withAccessKey(loadPayload)), cache: 'no-store' });
+      if (!needFullLoad && lastSeenRev > 0 && transactions.length > 0) loadPayload.from = formatDateYMD(new Date(_d.getFullYear(), _d.getMonth() - 13, 1));
+      const res = await fetchWithTimeout(API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(withAccessKey(loadPayload)), cache: 'no-store' }, 45000);
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       const data = await res.json();
+      if (data && data.success === false) throw new Error(data.message || '雲端回應錯誤'); // 明確錯誤（如存取碼）直接呈現，不誤報格式/重部署
       if (data && data.success === true && data.notModified === true) {
         setSyncLabel('已同步');
         completed = true;
@@ -10719,6 +11029,12 @@ body{background:radial-gradient(340px 240px at 88% -60px,rgba(242,193,78,.075),t
 
       const localWasPending = pendingCloudPush;
       const cloudTxs = data.transactions;
+      if (data.partial !== true) markFullLoad();
+      if (data.partial === true && lastSeenRev > 0 && Number(data.revision) > lastSeenRev + 1) { safeSetStorage('driver_last_full_load_v1','0'); syncAgainAfter = true; }
+      if (hasCorruptKey('driver_ledger_v1') && cloudTxs.length === 0 && !window.__corruptCloudEmptyWarned) {
+        window.__corruptCloudEmptyWarned = true;
+        setTimeout(()=>uiAlert('本機帳目損壞且雲端目前是空的，無法靠同步修復。請到「設定→資料管理→還原隔離備份」嘗試還原/下載隔離原始檔，或匯入舊 JSON 備份；不要清除 Safari 網站資料。'),0);
+      }
       const cloudShifts = Array.isArray(data.shifts) ? data.shifts : [];
       const cloudDeletedSet = new Set(data.deletedIds.map(String));
       mergeCloudDeletedIds(data.deletedIds);
@@ -10757,7 +11073,7 @@ body{background:radial-gradient(340px 240px at 88% -60px,rgba(242,193,78,.075),t
       }
       if (data.targets && typeof data.targets === 'object') {
         const cloudTs=moneyInt(data.targetsTs,0), localTs=moneyInt(safeGetRaw('driver_targets_ts_v1','0'),0);
-        if (cloudTs>localTs || (!localWasPending && !cloudTs)) { targets={...targets,...data.targets}; safeSetStorage('driver_targets_v1',targets); if(cloudTs) safeSetStorage('driver_targets_ts_v1',String(cloudTs)); }
+        if (cloudTs>=localTs && (cloudTs>0 || !localWasPending)) { targets=cleanTargetsObject({...targets,...data.targets}); safeSetStorage('driver_targets_v1',targets); if(cloudTs) safeSetStorage('driver_targets_ts_v1',String(cloudTs)); }
       }
 
       if (Array.isArray(data.recordSheets)) {
@@ -10772,9 +11088,11 @@ body{background:radial-gradient(340px 240px at 88% -60px,rgba(242,193,78,.075),t
       const transactionNeedsPush = transactions.some(t => t && t.id != null && !cloudIds.has(String(t.id)) && (!partial || String(t.date || '') >= winFrom));
       const tombstoneNeedsPush = Object.keys(deletedIds).some(id => !cloudDeletedSet.has(String(id)));
       const cloudShiftIds = new Set(cloudShifts.filter(s => s && s.id != null).map(s => String(s.id)));
-      const shiftNeedsPush = normalizeShifts(shifts).some(s => !cloudShiftIds.has(String(s.id)) && (!partial || formatDateYMD(new Date(s.start || 0)) >= winFrom));
-      const categoryNeedsPush = categoryListsNeedPush(categories, data.categories);
-      const needPushBack = localWasPending || transactionNeedsPush || tombstoneNeedsPush || shiftNeedsPush || categoryNeedsPush || (typeof festivalPlansNeedPush !== 'undefined' && festivalPlansNeedPush) || (Array.isArray(data.festivalPlans) && JSON.stringify(normalizeFestivalPlans(data.festivalPlans)) !== JSON.stringify(festivalPlans));
+      const cloudShiftById = new Map(cloudShifts.filter(x=>x&&x.id!=null).map(x=>[String(x.id),x]));
+      const shiftNeedsPush = normalizeShifts(shifts).some(s => { const c=cloudShiftById.get(String(s.id)); if(!c) return (!partial || formatDateYMD(new Date(s.start || 0)) >= winFrom); return (Number(s.updatedAt)||0)>(Number(c.updatedAt)||0) || (Number(s.start)||0)!==(Number(c.start)||0) || (Number(s.end)||0)!==(Number(c.end)||0); });
+      const targetsNeedsPush = !!(data.targets && (Number(safeGetRaw('driver_targets_ts_v1','0'))||0) > (Number(data.targetsTs)||0) && JSON.stringify(targets)!==JSON.stringify({...targets,...data.targets}));
+      const categoryNeedsPush = !hasCorruptKey('driver_categories_v1') && categoryListsNeedPush(categories, data.categories);
+      const needPushBack = localWasPending || transactionNeedsPush || tombstoneNeedsPush || shiftNeedsPush || targetsNeedsPush || categoryNeedsPush || (typeof festivalPlansNeedPush !== 'undefined' && festivalPlansNeedPush) || (Array.isArray(data.festivalPlans) && JSON.stringify(normalizeFestivalPlans(data.festivalPlans)) !== JSON.stringify(festivalPlans));
 
       const localWritesOk = safeSetStorage('driver_ledger_v1', transactions) && safeSetStorage('driver_shifts_v1', shifts);
       updateShiftBackupHint();
@@ -10819,11 +11137,12 @@ body{background:radial-gradient(340px 240px at 88% -60px,rgba(242,193,78,.075),t
     try {
       const payload = {
         syncProtocol: 2,
+        businessCutoffHour: getBusinessCutoffHour(),
         transactions: normalizeList(transactions),
         deletedIds: Object.keys(deletedIds),
-        categories: categories,
+        categories: hasCorruptKey('driver_categories_v1') ? null : categories,
         festivalPlans: festivalPlans,
-        targets: targets,
+        targets: cleanTargetsObject(targets),
         targetsTs:Number(safeGetRaw('driver_targets_ts_v1','0'))||0,
         shifts: normalizeShifts(shifts)
       };
@@ -10834,21 +11153,26 @@ body{background:radial-gradient(340px 240px at 88% -60px,rgba(242,193,78,.075),t
         return false;
       }
 
-      if (!res || !res.verified || !res.data) {
+      if (!res || !res.data) {
         setSyncFailure('雲端未確認收到，資料待補傳');
         setSyncLabel('待補傳');
         return false;
       }
+      // 有回應但未完全驗證（含 skipped）：先把雲端版本合併回本機收斂，再回報待補傳。
 
       const cloudClean = normalizeList(res.data.transactions);
       const merged = mergeTransactions(normalizeList(transactions), cloudClean);
       const cloudById = new Map(cloudClean.map(t => [String(t.id), t]));
-      const allSaved = merged.every(t => cloudCoversTransaction(t, cloudById.get(String(t.id))));
+      const allSaved = merged.every(t => cloudCoversTransaction(t, cloudById.get(String(t.id)))) && isVerifiedCloudState(res.data, payload);
       const cloudDeleted = new Set(res.data.deletedIds.map(String));
       const allDeletesSaved = Object.keys(deletedIds).every(id => cloudDeleted.has(String(id)));
       transactions = merged;
       let localWritesOk = safeSetStorage('driver_ledger_v1', transactions);
       mergeCloudDeletedIds(res.data.deletedIds);
+      if (res.data.categories && Array.isArray(res.data.categories.income)) { categories=mergeCategories(categories,res.data.categories,false); localWritesOk=safeSetStorage('driver_categories_v1',categories)&&localWritesOk; }
+      if (Array.isArray(res.data.festivalPlans)) { festivalPlans=normalizeFestivalPlans([...festivalPlans,...res.data.festivalPlans]); localWritesOk=saveFestivalPlans()&&localWritesOk; }
+      if (res.data.targets && typeof res.data.targets==='object') { const cts=moneyInt(res.data.targetsTs,0), lts=moneyInt(safeGetRaw('driver_targets_ts_v1','0'),0); if(cts>=lts){ targets=cleanTargetsObject({...targets,...res.data.targets}); localWritesOk=safeSetStorage('driver_targets_v1',targets)&&localWritesOk; if(cts)safeSetStorage('driver_targets_ts_v1',String(cts)); } }
+      markFullLoad();
 
       if (Array.isArray(res.data.shifts)) {
         const ms = mergeShifts(shifts, res.data.shifts);
@@ -10859,7 +11183,9 @@ body{background:radial-gradient(340px 240px at 88% -60px,rgba(242,193,78,.075),t
       }
       renderAll();
       if (!localWritesOk) { setSyncFailure('本機儲存失敗，雲端已收到但本機未保存'); setSyncLabel('待補傳'); return false; }
-      if (!allSaved || !allDeletesSaved) {
+      if (!res.verified || !allSaved || !allDeletesSaved) {
+        const _sk=skippedCountOf(res.data);
+        setSyncFailure(_sk>0 ? `有 ${_sk} 項被雲端跳過（版本較舊或驗證不符），已拉回雲端版本；其餘待補傳` : '雲端未確認收到，資料待補傳');
         setSyncLabel('待補傳');
         return false;
       }
@@ -10888,7 +11214,7 @@ body{background:radial-gradient(340px 240px at 88% -60px,rgba(242,193,78,.075),t
       const snap = JSON.stringify(shifts);
       if (history.length > 0 && JSON.stringify(history[0].shifts) === snap) return;
       history.unshift({ at: new Date().toISOString(), reason: reason || 'auto', shifts: JSON.parse(snap) });
-      if (history.length > 10) history.length = 10;
+      if (history.length > 5) history.length = 5;
       safeSetStorage('driver_shifts_backups_v1', history);
     } catch (_) {}
   }
@@ -10909,8 +11235,11 @@ body{background:radial-gradient(340px 240px at 88% -60px,rgba(242,193,78,.075),t
     const ok = await uiConfirm(`確定要還原 ${latest.at.replace('T', ' ').slice(0, 16)} 的上線紀錄備份（共 ${latest.shifts.length} 筆）嗎？`, { title: '還原上線紀錄', okText: '還原' });
     if (!ok) return;
     autoBackupShifts('pre-restore');
-    shifts = latest.shifts;
-    safeSetStorage('driver_shifts_v1', shifts);
+    const prevShiftsRestore=shifts;
+    const nowRestore=Date.now();
+    const restoredShifts=(Array.isArray(latest.shifts)?latest.shifts:[]).filter(x=>x&&x.id!=null&&!deletedIds[String(x.id)]).map(x=>({...x,updatedAt:Math.max(nowRestore,(Number(x.updatedAt)||0)+1)}));
+    if (!safeSetStorage('driver_shifts_v1', restoredShifts)) { shifts=prevShiftsRestore; uiAlert('還原失敗：上線紀錄寫入失敗，未變更目前資料。'); return; }
+    shifts = restoredShifts;
     requireFullPush();
     markLocalDirty();
     renderAll();
@@ -10926,7 +11255,8 @@ body{background:radial-gradient(340px 240px at 88% -60px,rgba(242,193,78,.075),t
       const key = String(s.id);
       if (deletedIds[key] || isPendingDeleteId(key)) return;
       const prev = map.get(key);
-      if (!prev || (s.updatedAt || 0) >= (prev.updatedAt || 0)) map.set(key, s);
+      const withDate = s.date && isRealDateStr(String(s.date)) ? s : { ...s, date: (typeof getBusinessDateStr==='function' && Number(s.start)) ? getBusinessDateStr(new Date(Number(s.start))) : s.date };
+      if (!prev || (s.updatedAt || 0) >= (prev.updatedAt || 0)) map.set(key, withDate);
     });
     return Array.from(map.values()).sort((a, b) => (a.start || 0) - (b.start || 0));
   }
@@ -10955,8 +11285,8 @@ body{background:radial-gradient(340px 240px at 88% -60px,rgba(242,193,78,.075),t
     return merged;
   }
 
+  function backupShiftsBeforeChange() { autoBackupShifts('pre-edit'); }
   function saveShiftsLocal() {
-    autoBackupShifts('edit');
     shifts = normalizeShifts(shifts);
     safeSetStorage('driver_shifts_v1', shifts);
     updateShiftBackupHint();
@@ -11022,14 +11352,19 @@ body{background:radial-gradient(340px 240px at 88% -60px,rgba(242,193,78,.075),t
     return `${formatDateYMD(d)}T${formatHM(ts)}`;
   }
 
+  let _shiftToggleAt=0;
   function toggleShift() {
-    const active = getActiveShift();
     const now = Date.now();
+    if (now-_shiftToggleAt<800) return; // 連點保護
+    _shiftToggleAt=now;
+    const btn=document.getElementById('shiftBtn'); if(btn){ btn.disabled=true; setTimeout(()=>{btn.disabled=false;},800); }
+    backupShiftsBeforeChange();
+    const active = getActiveShift();
     if (active) {
       active.end = now;
       active.updatedAt = now;
     } else {
-      shifts.push({ id: now, start: now, end: null, updatedAt: now });
+      shifts.push({ id: 'shift_'+createUuid(), date: getBusinessDateStr(new Date(now)), start: now, end: null, updatedAt: now });
       selectedDateStr = getBusinessDateStr(new Date(now));
     }
     saveShiftsLocal();
@@ -11294,7 +11629,7 @@ body{background:radial-gradient(340px 240px at 88% -60px,rgba(242,193,78,.075),t
     listEl.innerHTML = `<div class="manage-hint shift-list-sum">當日累計：<strong>${formatDuration(totalMs)}</strong></div>` +
       segs.map(s => {
         const endStr = s.end ? formatHM(s.end) : '上線中';
-        const dur = formatDuration((s.end || Date.now()) - s.start);
+        const dur = formatDuration(Math.min((s.end || Date.now()) - s.start, 16*3600000));
         const cross = s.end && formatDateYMD(new Date(s.start)) !== formatDateYMD(new Date(s.end)) ? '（跨日）' : '';
         return `<div class="shift-item">
           <div class="shift-item-main">
@@ -11322,7 +11657,7 @@ body{background:radial-gradient(340px 240px at 88% -60px,rgba(242,193,78,.075),t
       stInp.value = `${selectedDateStr}T09:00`;
       enInp.value = `${selectedDateStr}T17:00`;
     } else {
-      const sh = shifts.find(s => s.id === id);
+      const sh = shifts.find(s => String(s.id) === String(id));
       if (!sh) return;
       document.getElementById('shiftEditTitle').textContent = '修改時段';
       stInp.value = toLocalInputVal(sh.start);
@@ -11338,7 +11673,7 @@ body{background:radial-gradient(340px 240px at 88% -60px,rgba(242,193,78,.075),t
     document.getElementById('shiftAddBtn').style.display = 'block';
   }
 
-  function submitShiftEdit() {
+  async function submitShiftEdit() {
     const stVal = document.getElementById('shiftEditStart').value;
     const enVal = document.getElementById('shiftEditEnd').value;
     if (!stVal) { uiAlert('請選擇上線時間'); return; }
@@ -11348,17 +11683,27 @@ body{background:radial-gradient(340px 240px at 88% -60px,rgba(242,193,78,.075),t
       uiAlert('下線時間必須晚於上線時間');
       return;
     }
-    if (!endMs && getActiveShift() && getActiveShift().id !== editingShiftId) {
+    if (!endMs && getActiveShift() && String(getActiveShift().id) !== String(editingShiftId)) {
       uiAlert('目前已有另一段上線中的時段，請先結束它');
       return;
     }
-    if (endMs && endMs-startMs>16*3600000) uiToast('此段超過16小時，工時統計最多計16小時','err');
+    if (editingShiftId!=null && deletedIds[String(editingShiftId)]) { uiAlert('這段時段已被刪除（墓碑），不能再編輯。'); return; }
+    if (startMs > Date.now()+300000 || (endMs && endMs > Date.now()+300000)) {
+      uiAlert('時段時間不可在未來，請改為現在或以前的時間。'); return; // 與後端/匯入一致，避免存了卻卡同步
+    }
+    if (endMs && endMs-startMs>7*864e5) { uiAlert('時段過長（超過 7 天），請拆成多段儲存。'); return; }
+    if (endMs && endMs-startMs>16*3600000) {
+      if (!(await uiConfirm('此段超過 16 小時，工時統計最多計 16 小時，確定儲存？', { title:'超長時段', okText:'仍要儲存', danger:false }))) return;
+    }
+    const overlap=shifts.some(x=>String(x.id)!==String(editingShiftId) && !deletedIds[String(x.id)] && startMs < (x.end||Date.now()) && (endMs||Date.now()) > x.start);
+    if (overlap && !(await uiConfirm('與既有時段重疊，工時統計會合併計算不重複，確定儲存？', { title:'時段重疊', okText:'仍要儲存', danger:false }))) return;
+    backupShiftsBeforeChange();
     const now = Date.now();
     if (editingShiftId == null) {
-      shifts.push({ id: now, start: startMs, end: endMs, updatedAt: now });
+      shifts.push({ id: 'shift_'+createUuid(), date: getBusinessDateStr(new Date(startMs)), start: startMs, end: endMs, updatedAt: now });
     } else {
-      const sh = shifts.find(s => s.id === editingShiftId);
-      if (sh) { sh.start = startMs; sh.end = endMs; sh.updatedAt = now; }
+      const sh = shifts.find(s => String(s.id) === String(editingShiftId));
+      if (sh) { sh.start = startMs; sh.end = endMs; sh.date=getBusinessDateStr(new Date(startMs)); sh.updatedAt = now; }
     }
     saveShiftsLocal();
     cancelShiftEdit();
@@ -11531,6 +11876,7 @@ body{background:radial-gradient(340px 240px at 88% -60px,rgba(242,193,78,.075),t
     modal.classList.add('open');
     modal.setAttribute('aria-hidden', 'false');
     document.body.classList.add('target-rest-lock');
+    if (window.__ledgerModalPush) window.__ledgerModalPush('targetRestModal');
   };
   window.stepTargetRest = function (delta) {
     const input = document.getElementById('targetRestOffInput');
@@ -11549,11 +11895,12 @@ body{background:radial-gradient(340px 240px at 88% -60px,rgba(242,193,78,.075),t
   };
   window.closeTargetRestCalculator = function () {
     const modal = document.getElementById('targetRestModal');
+    if (!modal.classList.contains('open')) return;
+    if (window.__ledgerModalPop) window.__ledgerModalPop('targetRestModal');
     modal.classList.remove('open');
     modal.setAttribute('aria-hidden', 'true');
     document.body.classList.remove('target-rest-lock');
   };
-  document.addEventListener('keydown', e => { if (e.key === 'Escape') closeTargetRestCalculator(); });
 })();
 </script>
 </body>
