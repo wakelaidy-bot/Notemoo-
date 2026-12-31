@@ -4982,7 +4982,7 @@ body{background:radial-gradient(340px 240px at 88% -60px,rgba(242,193,78,.075),t
         <span class="set-chev">›</span>
       </button>
     </div>
-    <div class="app-version">運轉帳本 v18.13.0</div>
+    <div class="app-version">運轉帳本 v18.14.0</div>
     <div class="set-card">
       <div class="set-sync-info" id="settingsSyncInfo">同步狀態讀取中…</div>
       <div class="set-sync-actions"><button type="button" class="btn-primary-x" onclick="syncWithCloud(true)">立即完整同步</button></div>
@@ -5054,7 +5054,7 @@ body{background:radial-gradient(340px 240px at 88% -60px,rgba(242,193,78,.075),t
     <div class="sheet-section-label">營業日／備註</div>
     <div class="meta-inputs">
       <input type="date" id="inputDate" aria-label="營業日" oninput="updateCalcPreview()" onchange="updateCalcPreview()" />
-      <input type="text" id="inputNote" aria-label="備註" placeholder="備註 (如: 趟數、地點)" onkeydown="handleNoteKeydown(event)" />
+      <input type="text" id="inputNote" aria-label="備註" placeholder="備註 (如: 趟數、地點)" maxlength="500" onkeydown="handleNoteKeydown(event)" />
     </div>
     <div class="biz-chips" id="bizChips"></div>
     <div class="business-date-hint" id="businessDateHint" aria-live="polite" hidden></div>
@@ -5538,7 +5538,7 @@ body{background:radial-gradient(340px 240px at 88% -60px,rgba(242,193,78,.075),t
   function kpiMoney(n) { return `<span class="kpi-unit">$</span>${Number(n || 0).toLocaleString()}`; }
 
   const API_URL = 'https://script.google.com/macros/s/AKfycbwpHAJeapad907Fh3CCKeU2rPN_DKKDqG5Ti6Puv8xqLWO_MPPPpS2rJPKsPQczgzKI/exec';
-  // v18.13.0 同步存取碼：預設未啟用；使用者在設定填入後才隨請求送出，Code.gs 有設定才驗證。
+  // v18.14.0 同步存取碼：預設未啟用；使用者在設定填入後才隨請求送出，Code.gs 有設定才驗證。
   function getSyncAccessKey() { try { return String(localStorage.getItem('driver_access_key_v1') || '').trim(); } catch (_) { return ''; } }
   function withAccessKey(payload) { const k=getSyncAccessKey(); return k ? { ...payload, accessKey:k } : payload; }
   function updateAccessKeyHint() { const el=document.getElementById('accessKeyHint'); if(el) el.textContent=getSyncAccessKey() ? '已設定存取碼；需與 Apps Script 指令碼屬性 SYNC_ACCESS_KEY 相同' : '未啟用；設定後可保護同步網址（選填）'; }
@@ -5551,28 +5551,47 @@ body{background:radial-gradient(340px 240px at 88% -60px,rgba(242,193,78,.075),t
     updateAccessKeyHint(); uiToast(key?'同步存取碼已設定':'同步存取碼已停用','ok'); syncWithCloud(true);
   }
 
+  const corruptedStorageKeys = [];
   function safeGetStorage(key, fallback) {
-    try {
-      const raw = localStorage.getItem(key);
-      return raw ? JSON.parse(raw) : fallback;
-    } catch (_) {
+    let raw = null;
+    try { raw = localStorage.getItem(key); } catch (_) { return fallback; }
+    if (!raw) return fallback;
+    try { return JSON.parse(raw); } catch (_) {
+      // 損壞資料先隔離保存原始字串，避免啟動流程把可搶救內容覆寫成空值。
+      try {
+        const qk = key + '__corrupt_backup';
+        if (localStorage.getItem(qk) !== raw) localStorage.setItem(qk, raw);
+      } catch (_) {}
+      if (!corruptedStorageKeys.includes(key)) corruptedStorageKeys.push(key);
+      setTimeout(() => { if (typeof uiAlert === 'function') uiAlert('偵測到本機資料損壞（' + key + '），原始內容已隔離備份，未直接清除。請先匯出備份或同步確認後再處理。'); }, 0);
       return fallback;
     }
   }
 
-  let storageFailureWarned = false;
   function safeSetStorage(key, val) {
+    const isEmptyVal = val == null || val === '' || (Array.isArray(val) && val.length === 0) || (typeof val === 'object' && !Array.isArray(val) && Object.keys(val).length === 0);
+    if (corruptedStorageKeys.includes(key) && isEmptyVal) return false; // 損壞原始資料已隔離，不以空值覆寫
     try {
       localStorage.setItem(key, typeof val === 'string' ? val : JSON.stringify(val));
+      checkStorageCapacity();
       return true;
     } catch (error) {
       console.error('Local storage write failed:', key, error);
-      if (!storageFailureWarned) {
-        storageFailureWarned = true;
-        if (typeof uiToast === 'function') uiToast('裝置儲存失敗；請檢查儲存空間，並先匯出備份。', 'err');
-      }
+      if (typeof uiToast === 'function') uiToast('裝置儲存失敗；請檢查儲存空間，並先匯出備份。', 'err');
       return false;
     }
+  }
+  let lastCapacityWarnAt = 0;
+  function checkStorageCapacity() {
+    try {
+      let bytes = 0;
+      for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); bytes += (k.length + String(localStorage.getItem(k) || '').length) * 2; }
+      if (bytes > 4.2 * 1024 * 1024 && Date.now() - lastCapacityWarnAt > 3600000) {
+        lastCapacityWarnAt = Date.now();
+        setTimeout(() => { if (typeof uiToast === 'function') uiToast('本機資料已接近儲存上限，請匯出 JSON 備份並考慮封存舊資料。', 'err'); }, 0);
+      }
+      return bytes;
+    } catch (_) { return 0; }
   }
 
   function safeGetRaw(key, fallback = '') {
@@ -5987,6 +6006,7 @@ body{background:radial-gradient(340px 240px at 88% -60px,rgba(242,193,78,.075),t
   let festivalSavedIncomeState = null;
   let festivalOpenedPlan = null;
   let festivalOpenedPlanEnd = 0;       // 開彈窗時套用方案的結束時間（跨界提醒）
+  let festivalPlanWasActiveAtOpen = false;
   let editingPlanId = null;
   let festPlanEndedOpen = false; // 已結束區展開狀態（本次開啟內記住）
   let planEditCats = new Set();
@@ -6016,7 +6036,7 @@ body{background:radial-gradient(340px 240px at 88% -60px,rgba(242,193,78,.075),t
       categoryIds: Array.isArray(p.categoryIds) ? [...new Set(p.categoryIds.map(String))] : [],
       enabled: p.enabled !== false,
       deleted: !!p.deleted,
-      updatedAt: Number(p.updatedAt) || 0
+      updatedAt: Math.min(Date.now(), Math.max(0, Number(p.updatedAt) || 0))
     };
   }
   function normalizeFestivalPlans(list) {
@@ -6031,7 +6051,7 @@ body{background:radial-gradient(340px 240px at 88% -60px,rgba(242,193,78,.075),t
     [...map.values()].forEach(p=>{ const key=p.name==='節日加成'?[p.name,p.start,p.end,p.amount,p.categoryIds.slice().sort().join(',')].join('|'):p.id; const prev=semantic.get(key); if(!prev||p.updatedAt>=prev.updatedAt) semantic.set(key,p); });
     return [...semantic.values()];
   }
-  function saveFestivalPlans() { safeSetStorage('driver_festival_plans_v1', festivalPlans); }
+  function saveFestivalPlans() { return safeSetStorage('driver_festival_plans_v1', festivalPlans); }
   // v18.9.2 分類單一加成設定 → 方案（同設定合併），只在還沒有方案資料時做一次
   function migrateFestivalPlans() {
     if (Array.isArray(festivalPlans)) { festivalPlans = normalizeFestivalPlans(festivalPlans); return; }
@@ -6138,8 +6158,13 @@ body{background:radial-gradient(340px 240px at 88% -60px,rgba(242,193,78,.075),t
     }
     const plan = currentFestivalPlan();
     if (plan) return { festivalPlanId: plan.id, festivalPlanName: plan.name, festivalPlanIcon: plan.icon };
-    if (festivalSnapshot) return { festivalPlanId: festivalSnapshot.id || '', festivalPlanName: festivalSnapshot.name || '節日加成', festivalPlanIcon: festivalSnapshot.icon || '🎉' };
     return { festivalPlanId: '', festivalPlanName: '節日加成', festivalPlanIcon: '🎉' };
+  }
+  function captureFestivalOpenedPlan() {
+    const fp = currentFestivalPlan();
+    festivalOpenedPlan = fp;
+    festivalOpenedPlanEnd = fp && fp.end ? parsePlanDateTime(fp.end).getTime() : 0;
+    festivalPlanWasActiveAtOpen = !!(fp && planActiveAt(fp, new Date()));
   }
   // mode: 'default' 切分類/開窗帶預設；'preserve' 日期變動保留手動金額
   function syncFestivalRow(mode) {
@@ -6175,7 +6200,7 @@ body{background:radial-gradient(340px 240px at 88% -60px,rgba(242,193,78,.075),t
         amount = manualForCategory ? festivalManualByCategory[String(selectedCategory)] : (mode === 'preserve' && !planChanged && prevValue > 0 ? prevValue : plan.amount);
         stateText = plan.end ? `至 ${fmtPlanDT(plan.end)}` : '進行中';
       }
-    } else if (currentTxType==='income' && festivalOpenedPlan && festivalOpenedPlanEnd && Date.now()>festivalOpenedPlanEnd && prevValue>0 && !festivalManualZero) {
+    } else if (currentTxType==='income' && festivalPlanWasActiveAtOpen && festivalOpenedPlan && festivalOpenedPlanEnd && Date.now()>festivalOpenedPlanEnd && prevValue>0 && !festivalManualZero) {
       plan=festivalOpenedPlan; festivalSelectedPlanId=plan.id; showRow=true; amount=prevValue; stateText='方案剛結束 · 儲存時提醒';
     } else {
       festivalSelectedPlanId = null;
@@ -6184,6 +6209,7 @@ body{background:radial-gradient(340px 240px at 88% -60px,rgba(242,193,78,.075),t
     row.hidden = !showRow;
     if (!showRow && quickTarget === 'festival') setQuickTarget('amount');
     if (showRow) {
+      if (plan && planActiveAt(plan, new Date())) { festivalOpenedPlan = plan; festivalOpenedPlanEnd = plan.end ? parsePlanDateTime(plan.end).getTime() : 0; festivalPlanWasActiveAtOpen = true; }
       const name = snapHere ? festivalSnapshot.name : (plan ? plan.name : '節日加成');
       const icon = snapHere ? festivalSnapshot.icon : (plan ? plan.icon : '🎉');
       document.getElementById('festivalBadge').textContent = icon || '🎉';
@@ -6214,6 +6240,7 @@ body{background:radial-gradient(340px 240px at 88% -60px,rgba(242,193,78,.075),t
       const next = festivalCandidates[(idx + 1) % festivalCandidates.length];
       festivalSelectedPlanId = next.id;
       festivalSnapshot = null;
+      festivalCandidateApplied = true;
       syncFestivalRow('switch');
       // syncFestivalRow 以 selectedPlanId 為準，但 snapHere 已清除，走候選分支帶預設
       const input2 = document.getElementById('inputFestivalBonus');
@@ -6229,7 +6256,7 @@ body{background:radial-gradient(340px 240px at 88% -60px,rgba(242,193,78,.075),t
   function resetFestivalEntryState() {
     festivalHistory = []; festivalAutoAmount = 0; festivalEditOverride = false; festivalWasActive = false;
     festivalSelectedPlanId = null; festivalCandidates = []; festivalSnapshot = null;
-    festivalCandidatePending = false; festivalCandidateApplied = false; festivalOpenedPlanEnd = 0; festivalOpenedPlan=null; festivalManualZero=false; festivalManualTouched=false; festivalManualByCategory={}; festivalSavedIncomeState=null;
+    festivalCandidatePending = false; festivalCandidateApplied = false; festivalOpenedPlanEnd = 0; festivalOpenedPlan=null; festivalPlanWasActiveAtOpen=false; festivalManualZero=false; festivalManualTouched=false; festivalManualByCategory={}; festivalSavedIncomeState=null;
   }
   // 分類管理唯讀方案 pill
   function festPillsHtml(catId) {
@@ -6276,9 +6303,9 @@ body{background:radial-gradient(340px 240px at 88% -60px,rgba(242,193,78,.075),t
         <div class="fest-plan-top"><span class="fest-plan-icon">${safeHtml(p.icon)}</span><span class="fest-plan-name">${safeHtml(p.name)}</span><span class="fest-plan-status">${st === 'ended' && !p.enabled ? '已結束 · 已停用' : PLAN_STATUS_LABEL[st]}</span></div>
         <div class="fest-plan-meta">${safeHtml(fmtPlanPeriod(p))}${remain ? ` · ${remain}` : ''}<br>預設加成 <b style="color:var(--cross)">$${p.amount.toLocaleString()}</b> · 套用：${safeHtml(cats)}</div>
         <div class="fest-plan-actions">
-          <button type="button" onclick="openFestPlanEdit('${p.id}')">${st === 'ended' ? '✎ 編輯／沿用' : '✎ 編輯'}</button>
-          <button type="button" class="danger" onclick="deleteFestPlan('${p.id}')">刪除</button>
-          <label>啟用<input type="checkbox" ${p.enabled ? 'checked' : ''} onchange="toggleFestPlan('${p.id}', this.checked)" aria-label="啟用${safeHtml(p.name)}方案"></label>
+          <button type="button" data-plan-action="edit" data-plan-id="${safeHtml(String(p.id))}">${st === 'ended' ? '✎ 編輯／沿用' : '✎ 編輯'}</button>
+          <button type="button" class="danger" data-plan-action="delete" data-plan-id="${safeHtml(String(p.id))}">刪除</button>
+          <label>啟用<input type="checkbox" ${p.enabled ? 'checked' : ''} data-plan-action="toggle" data-plan-id="${safeHtml(String(p.id))}" aria-label="啟用${safeHtml(p.name)}方案"></label>
         </div></div>`;
     };
     // v18.11.4：上區進行中/即將開始/未排程/未結束已停用展開，下區已結束收合（不論啟用/停用）
@@ -6300,6 +6327,11 @@ body{background:radial-gradient(340px 240px at 88% -60px,rgba(242,193,78,.075),t
         ? `<button type="button" class="fest-plan-ended-toggle" aria-expanded="${festPlanEndedOpen}" onclick="toggleFestPlanEnded()"><span>已結束 ${ended.length} 個</span><span class="chev" aria-hidden="true">›</span></button>
            <div class="fest-plan-ended-list" ${festPlanEndedOpen ? '' : 'hidden'}>${ended.map(cardHtml).join('')}</div>`
         : '');
+    host.querySelectorAll('[data-plan-action]').forEach(el => {
+      const id = el.dataset.planId;
+      if (el.dataset.planAction === 'toggle') el.addEventListener('change', () => toggleFestPlan(id, el.checked));
+      else el.addEventListener('click', () => el.dataset.planAction === 'edit' ? openFestPlanEdit(id) : deleteFestPlan(id));
+    });
   }
   function toggleFestPlanEnded() {
     festPlanEndedOpen = !festPlanEndedOpen;
@@ -6307,32 +6339,31 @@ body{background:radial-gradient(340px 240px at 88% -60px,rgba(242,193,78,.075),t
   }
   function touchPlan(plan) { plan.updatedAt = Math.max(Date.now(), (Number(plan.updatedAt) || 0) + 1); }
   function persistPlansAndSync() {
-    saveFestivalPlans();
+    if (!saveFestivalPlans()) { renderFestPlanList(); return false; }
     markLocalDirty();
     saveDataToCloud();
     renderFestPlanList();
     renderCategoryGrid();
     renderAll();
+    return true;
   }
   function toggleFestPlan(id, on) {
     const plan = festivalPlans.find(p => p.id === id);
     if (!plan) return;
     plan.enabled = !!on;
     touchPlan(plan);
-    persistPlansAndSync();
-    uiToast(on ? `已啟用「${plan.name}」方案` : `已停用「${plan.name}」方案`, 'ok');
+    if (persistPlansAndSync()) uiToast(on ? `已啟用「${plan.name}」方案` : `已停用「${plan.name}」方案`, 'ok');
   }
   function deleteFestPlan(id) {
     const plan = festivalPlans.find(p => p.id === id);
     if (!plan) return;
     plan.deleted = true;
     touchPlan(plan);
-    persistPlansAndSync();
+    if (!persistPlansAndSync()) return;
     uiToastUndo(`已刪除「${plan.name}」方案，舊帳不受影響`, () => {
       plan.deleted = false;
       touchPlan(plan);
-      persistPlansAndSync();
-      uiToast(`已還原「${plan.name}」方案`, 'ok');
+      if (persistPlansAndSync()) uiToast(`已還原「${plan.name}」方案`, 'ok');
     });
   }
   function openFestPlanEdit(id) {
@@ -6356,8 +6387,9 @@ body{background:radial-gradient(340px 240px at 88% -60px,rgba(242,193,78,.075),t
   function renderPlanCatChips() {
     const host = document.getElementById('planCats');
     host.innerHTML = (categories.income || []).filter(c => !c.archived).map(c =>
-      `<button type="button" class="plan-cat-chip ${planEditCats.has(String(c.id)) ? 'on' : ''}" onclick="togglePlanCat('${String(c.id).replace(/'/g, "\\'")}')" aria-pressed="${planEditCats.has(String(c.id))}">${safeHtml(c.icon || '📌')} ${safeHtml(c.name)}</button>`
+      `<button type="button" class="plan-cat-chip ${planEditCats.has(String(c.id)) ? 'on' : ''}" data-plan-cat-id="${safeHtml(String(c.id))}" aria-pressed="${planEditCats.has(String(c.id))}">${safeHtml(c.icon || '📌')} ${safeHtml(c.name)}</button>`
     ).join('') || '<span class="cat-icon-hint">沒有可用收入分類</span>';
+    host.querySelectorAll('[data-plan-cat-id]').forEach(el => el.addEventListener('click', () => togglePlanCat(el.dataset.planCatId)));
   }
   function togglePlanCat(id) {
     planEditCats.has(id) ? planEditCats.delete(id) : planEditCats.add(id);
@@ -6397,9 +6429,7 @@ body{background:radial-gradient(340px 240px at 88% -60px,rgba(242,193,78,.075),t
       Object.assign(plan, { name, icon, start, end, amount, categoryIds: [...planEditCats], enabled: document.getElementById('planEnabled').checked, deleted: false });
       touchPlan(plan);
     }
-    closeFestPlanEdit();
-    persistPlansAndSync();
-    uiToast(`已儲存「${name}」方案`, 'ok');
+    if (persistPlansAndSync()) { closeFestPlanEdit(); uiToast(`已儲存「${name}」方案`, 'ok'); }
   }
   function renderFestPlanStrip() {
     const strip = document.getElementById('festPlanStrip');
@@ -7116,7 +7146,9 @@ body{background:radial-gradient(340px 240px at 88% -60px,rgba(242,193,78,.075),t
     }
   }
 
+  let saveTxInFlight = false;
   var detailFilter = 'all';
+  var detailRenderLimit = 200;
   var detailOpen = new Set();
   const dtMoney = v => `${v < 0 ? '-' : ''}$${Math.abs(v).toLocaleString()}`;
   const dtIsReturn = t => t.type === 'expense' && (isFixedDeductExpense(t) || isOtherDeductExpense(t));
@@ -7194,14 +7226,22 @@ body{background:radial-gradient(340px 240px at 88% -60px,rgba(242,193,78,.075),t
     </div><div class="dt-detail-panel" ${expanded ? '' : 'hidden'}>${detailRowsHtml}</div></div><button type="button" class="dt-act dt-edit" data-id="${id}">修改</button><button type="button" class="dt-act dt-del" data-id="${id}">刪除</button></div>`;
   }
 
+  function detailFilterTotal(items) {
+    const a = aggregateTransactions(items);
+    if (detailFilter === 'return') return { label:'回金小計', value:a.returns };
+    if (detailFilter === 'festival') return { label:'加成小計', value:a.festival };
+    if (detailFilter === 'income') return { label:'實拿小計', value:a.take };
+    if (detailFilter === 'expense') return { label:'支出小計', value:-a.expense };
+    return { label:'小計', value:a.net };
+  }
   function dtDays(list) {
     const days = new Map();
     list.forEach(t => { if (!days.has(t.date)) days.set(t.date, []); days.get(t.date).push(t); });
     return [...days].map(([date, items]) => {
-      const net = aggregateTransactions(items).net;
+      const subtotal = detailFilterTotal(items); const net = subtotal.value;
       const wd = '日一二三四五六'[new Date(date + 'T00:00').getDay()];
       let sepDone=false; const rowsHtml=items.map(t=>{ let pre=''; if(!sepDone && isCrossMidnightTx(t)){ pre=crossSepHtml(t); sepDone=true; } return pre+dtRow(t); }).join('');
-      return `<section class="dt-day"><h3><span>${Number(date.slice(5, 7))}/${Number(date.slice(8, 10))}（${wd}）營業日</span><span>小計 ${dtMoney(net)}</span></h3><div class="dt-card">${rowsHtml}</div></section>`;
+      return `<section class="dt-day"><h3><span>${Number(date.slice(5, 7))}/${Number(date.slice(8, 10))}（${wd}）營業日</span><span>${subtotal.label} ${dtMoney(net)}</span></h3><div class="dt-card">${rowsHtml}</div></section>`;
     }).join('');
   }
 
@@ -7243,21 +7283,32 @@ body{background:radial-gradient(340px 240px at 88% -60px,rgba(242,193,78,.075),t
         : '<p class="dt-empty"><span class="empty-moon">🌙</span><strong>這期還沒有帳目</strong><span>夜還長，跑到第一趟就記下來吧。</span></p>';
       return;
     }
-    if (detailRange ? r.days <= 62 : viewMode === 'month') { box.innerHTML = dtDays(rows); return; }
+    const visibleRows = rows.slice(0, detailRenderLimit);
+    const moreHtml = rows.length > visibleRows.length ? `<button type="button" class="dt-load-more" onclick="loadMoreDetail()">載入更多（已顯示 ${visibleRows.length} / ${rows.length} 筆）</button>` : '';
+    if (detailRange ? r.days <= 62 : viewMode === 'month') { box.innerHTML = dtDays(visibleRows) + moreHtml; return; }
     const months = new Map();
-    rows.forEach(t => { const k = t.date.slice(0, 7); if (!months.has(k)) months.set(k, []); months.get(k).push(t); });
+    visibleRows.forEach(t => { const k = t.date.slice(0, 7); if (!months.has(k)) months.set(k, []); months.get(k).push(t); });
+    const monthTotals = new Map();
+    rows.forEach(t => { const k=t.date.slice(0,7); if(!monthTotals.has(k)) monthTotals.set(k,[]); monthTotals.get(k).push(t); });
     box.innerHTML = [...months].map(([k, items]) => {
-      const mAgg=aggregateTransactions(items); const sum = type => type==='income'?mAgg.gross:mAgg.expense+mAgg.returns-(items.filter(t=>t.type==='income').reduce((a,t)=>a+getTxReturnTotal(t),0));
+      const allItems = monthTotals.get(k) || items; const mAgg=aggregateTransactions(allItems);
+      const summaryHtml = (detailFilter==='return' || detailFilter==='festival')
+        ? `<b class="${detailFilter==='festival'?'fest-color':'deduct-color'}">${detailFilterTotal(allItems).label} ${dtMoney(detailFilterTotal(allItems).value)}</b>`
+        : `<b class="inc-color">+${dtMoney(mAgg.take)}</b><b class="exp-color">-${dtMoney(mAgg.expense)}</b>`;
       const open = detailOpen.has(k);
-      return `<details class="dt-month" data-m="${k}" ${open ? 'open' : ''}><summary><strong>${detailRange ? k.replace('-', '/') : Number(k.slice(5)) + ' 月'}</strong><span>${items.length} 筆</span><b class="inc-color">+${dtMoney(sum('income'))}</b><b class="exp-color">-${dtMoney(sum('expense'))}</b></summary>${dtDays(items)}</details>`;
-    }).join('');
+      return `<details class="dt-month" data-m="${k}" ${open ? 'open' : ''}><summary><strong>${detailRange ? k.replace('-', '/') : Number(k.slice(5)) + ' 月'}</strong><span>${allItems.length} 筆</span>${summaryHtml}</summary>${dtDays(items)}</details>`;
+    }).join('') + moreHtml;
     box.querySelectorAll('details').forEach(d => d.addEventListener('toggle', () => { d.open ? detailOpen.add(d.dataset.m) : detailOpen.delete(d.dataset.m); }));
   }
 
+  function loadMoreDetail() { detailRenderLimit += 200; renderDetail(); }
   function exportDetailCsv() {
     const cell = v => { let x = String(v ?? ''); if (/^[=+\-@]/.test(x)) x = "'" + x; return `"${x.replace(/"/g, '""')}"`; };
-    const lines = [['營業日', '實際日期時間', '時間', '類型', '分類', '金額', '回金', '小費', '節日加成', '節日方案', '備註']].concat(detailRows().map(t =>
-      [t.date, formatActualDateTime(t), formatTxTime(t), t.type === 'income' ? '收入' : (dtIsReturn(t) ? '回金支出' : '支出'), findCategoryInfo(t.type, t.category).name, t.amount, (t.type === 'income' ? getTxReturnTotal(t) : (dtIsReturn(t) ? t.amount : 0)), getTxTipAmount(t), getTxFestival(t), getTxFestival(t) > 0 ? `${t.festivalPlanIcon || '🎉'} ${t.festivalPlanName || '節日加成'}` : '', extractCleanNote(t)]));
+    const csvRows = detailRows();
+    const aggCsv = aggregateTransactions(csvRows);
+    const lines = [['營業日', '實際日期時間', '時間', '類型', '分類', '原始金額', '實收/支出金額', '回金', '小費', '節日加成', '節日方案', '備註']].concat(csvRows.map(t =>
+      [t.date, formatActualDateTime(t), formatTxTime(t), t.type === 'income' ? '收入' : (dtIsReturn(t) ? '回金支出' : '支出'), findCategoryInfo(t.type, t.category).name, t.rawAmount !== undefined ? t.rawAmount : t.amount, t.amount, (t.type === 'income' ? getTxReturnTotal(t) : (dtIsReturn(t) ? t.amount : 0)), getTxTipAmount(t), getTxFestival(t), getTxFestival(t) > 0 ? `${t.festivalPlanIcon || '🎉'} ${t.festivalPlanName || '節日加成'}` : '', extractCleanNote(t)]))
+      .concat([['合計','','','','',aggCsv.gross,aggCsv.net,aggCsv.returns,aggCsv.tip,aggCsv.festival,'','']]);
     const a = document.createElement('a');
     a.href = URL.createObjectURL(new Blob(['\ufeff' + lines.map(l => l.map(cell).join(',')).join('\r\n')], { type: 'text/csv;charset=utf-8' }));
     a.download = detailRange ? `流水帳_${dtRangeInfo().from}_${dtRangeInfo().to}.csv` : `流水帳_${currentYear}${viewMode === 'month' ? '-' + String(currentMonth + 1).padStart(2, '0') : ''}.csv`;
@@ -7276,13 +7327,13 @@ body{background:radial-gradient(340px 240px at 88% -60px,rgba(242,193,78,.075),t
   });
   document.getElementById('dtSeg').addEventListener('click', e => {
     const b = e.target.closest('button'); if (!b) return;
-    detailFilter = b.dataset.f;
+    detailFilter = b.dataset.f; detailRenderLimit = 200;
     document.querySelectorAll('#dtSeg button').forEach(x => x.classList.toggle('on', x === b));
     renderDetail();
   });
   document.getElementById('dtMode').addEventListener('click', e => {
     const b = e.target.closest('button'); if (!b) return;
-    detailRange = b.dataset.m === 'range';
+    detailRange = b.dataset.m === 'range'; detailRenderLimit = 200;
     if (!detailRange && viewMode !== b.dataset.m) toggleViewMode();
         document.getElementById('dtRange').hidden = !detailRange;
     document.body.classList.toggle('dt-custom', detailRange);
@@ -7293,7 +7344,7 @@ body{background:radial-gradient(340px 240px at 88% -60px,rgba(242,193,78,.075),t
     document.querySelectorAll('#dtChips button').forEach(x => x.classList.remove('on'));
     renderDetail();
   }));
-  document.getElementById('dtSearch').addEventListener('input', () => renderDetail());
+  document.getElementById('dtSearch').addEventListener('input', () => { detailRenderLimit = 200; renderDetail(); });
   document.getElementById('dtSearchClear').addEventListener('click', () => { document.getElementById('dtSearch').value = ''; renderDetail(); });
   document.getElementById('dtExport').addEventListener('click', exportDetailCsv);
   document.getElementById('dtList').addEventListener('click', e => {
@@ -7481,7 +7532,7 @@ body{background:radial-gradient(340px 240px at 88% -60px,rgba(242,193,78,.075),t
   }
   function renderAll() {
     renderFestPlanStrip();
-    if (!document.getElementById('analysisPaneLedger').hidden || false) renderDetail();
+    if (document.body.dataset.tab === 'chart' && analysisPane === 'ledger') renderDetail();
     try { syncViewModePill(); } catch (_) {}
     renderCalendar();
     renderSelectedDayView();
@@ -7997,7 +8048,7 @@ body{background:radial-gradient(340px 240px at 88% -60px,rgba(242,193,78,.075),t
     if (foldSummary) foldSummary.textContent = `$${totalRevenue.toLocaleString()} 營收`;
 
     const rowsWithData = rows.filter(row => row && row.count > 0);
-    const peak = rowsWithData.reduce((best, row) => !best || (row.revenue) > (best.revenue - (best.bonus || 0)) ? row : best, null);
+    const peak = rowsWithData.reduce((best, row) => !best || row.revenue > best.revenue ? row : best, null);
     const peakEl = document.getElementById('weeklyPeakNote');
     if (peakEl) {
       if (!peak) peakEl.textContent = isWeek ? '本週尚無收入紀錄' : '本期間尚無收入紀錄';
@@ -8307,7 +8358,7 @@ body{background:radial-gradient(340px 240px at 88% -60px,rgba(242,193,78,.075),t
       const active = selectedDrillCategoryId === item.catId;
       const avgAmount = item.count ? Math.round((isIncome ? item.gross : item.amount) / item.count) : 0;
       return `<div class="category-stat-card${active?' active':''}" style="--cat-color:${safeCategoryColor(item.color)};--share:${pct}%" data-category-index="${itemIndex}" role="button" tabindex="${item.count ? '0' : '-1'}" aria-disabled="${item.count ? 'false' : 'true'}">
-        <span class="category-stat-name"><i class="legend-dot"></i><span><strong>${safeHtml(item.icon)} ${safeHtml(item.name)}</strong><span class="category-stat-meta">${item.count.toLocaleString()} ${isIncome?'趟':'筆'} · 均價 $${avgAmount.toLocaleString()}${item.archived?' · 已封存':''}${isIncome && item.festival > 0 ? ` · <span class="fest-tag">含節日加成 $${item.festival.toLocaleString()}</span>` : ''}</span></span></span>
+        <span class="category-stat-name"><i class="legend-dot"></i><span><strong>${safeHtml(item.icon)} ${safeHtml(item.name)}</strong><span class="category-stat-meta">${item.count.toLocaleString()} ${isIncome?'趟':'筆'} · 均價 $${avgAmount.toLocaleString()}${item.archived?' · 已封存':''}${isIncome && item.festival > 0 ? ` · <span class="fest-tag">節日加成另計 $${item.festival.toLocaleString()}</span>` : ''}</span></span></span>
         <span class="category-stat-amount"><strong class="${isIncome?'inc-color':isReturn?'deduct-color':'exp-color'}">$${item.amount.toLocaleString()}</strong><span class="category-stat-pct">${pct}%</span></span>
         ${item.count ? `<button type="button" class="category-ledger-btn" data-ledger-index="${itemIndex}">流水帳</button>` : ''}
       </div>`;
@@ -8315,7 +8366,7 @@ body{background:radial-gradient(340px 240px at 88% -60px,rgba(242,193,78,.075),t
     if (!cards) cards = `<div class="category-empty-state">${totalAmount ? '目前沒有符合條件的分類。' : (includeEmpty ? '尚未建立分類。' : `本期間尚無${isIncome?'收入':'營運支出'}紀錄。開啟「含空分類」可查看分類清單。`)}</div>`;
     const returnRows = chartMode === 'expense' ? (()=>{
       const returns = [...returnBuckets.values()].sort((a,b)=>b.amount-a.amount);
-      return `<div class="ret-wrap" id="returnSummary"><div class="ret-title"><b>↩️ 回金合計</b><strong>$${returnTotal.toLocaleString()}</strong></div><div class="ret-sub">回金獨立統計，不列入營運支出。</div>${returns.length ? returns.map(r=>`<div class="ret-item"><div class="ret-row"><span>${safeHtml(r.icon)} ${safeHtml(r.name)} <small>${r.count}筆 · ${returnTotal ? Math.round(r.amount/returnTotal*100) : 0}%</small></span><strong>$${r.amount.toLocaleString()}</strong><button type="button" class="category-ledger-btn" onclick="jumpToLedger('return',{returnSource:'${r.id}'})">流水帳</button></div></div>`).join('') : '<div class="ret-sub">本期間無回金紀錄</div>'}</div>`;
+      return `<div class="ret-wrap" id="returnSummary"><div class="ret-title"><b>↩️ 回金合計</b><strong>$${returnTotal.toLocaleString()}</strong></div><div class="ret-sub">回金獨立統計，不列入營運支出。</div>${returns.length ? returns.map(r=>`<div class="ret-item"><div class="ret-row"><span>${safeHtml(r.icon)} ${safeHtml(r.name)} <small>${r.count}筆 · ${returnTotal ? Math.round(r.amount/returnTotal*100) : 0}%</small></span><strong>$${r.amount.toLocaleString()}</strong><button type="button" class="category-ledger-btn" data-return-source="${r.id}">流水帳</button></div></div>`).join('') : '<div class="ret-sub">本期間無回金紀錄</div>'}</div>`;
     })() : '';
     breakdownEl.innerHTML = `<div class="breakdown-title">分類明細 <span id="categoryCountNote" class="category-count-note"></span></div><div class="category-stat-list">${cards}</div>${returnRows}`;
     breakdownEl.querySelectorAll('.category-stat-card').forEach(card => {
@@ -8325,7 +8376,8 @@ body{background:radial-gradient(340px 240px at 88% -60px,rgba(242,193,78,.075),t
         card.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && !e.target.closest('.category-ledger-btn')) { e.preventDefault(); toggleDrillCategory(item.catId); } });
       }
     });
-    breakdownEl.querySelectorAll('.category-ledger-btn').forEach(btn => {
+    breakdownEl.querySelectorAll('[data-return-source]').forEach(btn => btn.addEventListener('click', e => { e.stopPropagation(); jumpToLedger('return',{returnSource:btn.dataset.returnSource}); }));
+    breakdownEl.querySelectorAll('.category-ledger-btn[data-ledger-index]').forEach(btn => {
       const item = items[Number(btn.dataset.ledgerIndex)];
       btn.addEventListener('click', e => {
         e.stopPropagation();
@@ -8377,10 +8429,10 @@ body{background:radial-gradient(340px 240px at 88% -60px,rgba(242,193,78,.075),t
   }
 
   function renderAnalysisPane() {
-    renderWorkStats();
-    if (analysisPane === 'weekly') refreshWeeklyPane();
-    if (analysisPane === 'ledger') renderDetail();
-    renderChart(getFilteredTransactions());
+    if (analysisPane === 'work') renderWorkStats();
+    else if (analysisPane === 'weekly') refreshWeeklyPane();
+    else if (analysisPane === 'ledger') renderDetail();
+    else if (analysisPane === 'categories') renderChart(getFilteredTransactions());
   }
 
   // Chart.js 已改成獨立檔、需要時才載入；載入完成後若仍停在分析分頁就補畫圖表。
@@ -8441,12 +8493,14 @@ body{background:radial-gradient(340px 240px at 88% -60px,rgba(242,193,78,.075),t
   function clearDetailExtraFilter() {
     detailCategoryFilter = null;
     detailReturnSource = null;
+    detailRenderLimit = 200;
     renderDetail();
   }
   function jumpToLedger(filter, extra) {
     detailFilter = ['all','income','expense','return','festival'].includes(filter) ? filter : 'all';
     detailCategoryFilter = extra && extra.category ? extra.category : null;
     detailReturnSource = extra && extra.returnSource ? extra.returnSource : null;
+    detailRenderLimit = 200;
     detailRange = false;
     const rangeEl = document.getElementById('dtRange');
     if (rangeEl) rangeEl.hidden = true;
@@ -8760,10 +8814,18 @@ body{background:radial-gradient(340px 240px at 88% -60px,rgba(242,193,78,.075),t
   }());
 
   const _modalFocusReturn = new Map();
+  const _modalStack = [];
+  let _modalZ = 100;
+  let _modalPopClosing = false;
   function setModalOpen(id, open, focusSelector) {
     const backdrop = document.getElementById(id);
     if (!backdrop) return;
     if (open) {
+      if (!_modalStack.includes(id)) {
+        _modalStack.push(id);
+        backdrop.style.zIndex = String(++_modalZ);
+        try { history.pushState({ ledgerModal: id }, '', location.href); } catch (_) {}
+      }
       _modalFocusReturn.set(id, document.activeElement);
       backdrop.removeAttribute('inert');
       backdrop.setAttribute('aria-hidden', 'false');
@@ -8774,7 +8836,14 @@ body{background:radial-gradient(340px 240px at 88% -60px,rgba(242,193,78,.075),t
         if (target) target.focus({ preventScroll: true });
       }, 30);
     } else {
+      const stackIdx = _modalStack.indexOf(id);
+      if (stackIdx >= 0) _modalStack.splice(stackIdx, 1);
       backdrop.classList.remove('open');
+      if (!_modalPopClosing && history.state && history.state.ledgerModal === id) {
+        _modalPopClosing = true;
+        try { history.back(); } catch (_) { _modalPopClosing = false; }
+        setTimeout(() => { _modalPopClosing = false; }, 0);
+      }
       backdrop.setAttribute('aria-hidden', 'true');
       backdrop.setAttribute('inert', '');
       const previous = _modalFocusReturn.get(id);
@@ -8783,7 +8852,7 @@ body{background:radial-gradient(340px 240px at 88% -60px,rgba(242,193,78,.075),t
     }
   }
   document.addEventListener('keydown', event => {
-    const backdrop = Array.from(document.querySelectorAll('.modal-backdrop.open')).pop();
+    const backdrop = document.getElementById(_modalStack[_modalStack.length-1]) || Array.from(document.querySelectorAll('.modal-backdrop.open')).pop();
     if (!backdrop) return;
     if (event.key === 'Escape') {
       event.preventDefault();
@@ -8795,6 +8864,8 @@ body{background:radial-gradient(340px 240px at 88% -60px,rgba(242,193,78,.075),t
         festPlanBackdrop: closeFestPlanModal,
         festPlanEditBackdrop: closeFestPlanEdit,
         uiSheetBackdrop: () => document.getElementById('uiSheetCancel').click(),
+        daySummaryBackdrop: closeDaySummary,
+        numpadBackdrop: () => closeNumpad(false),
         shiftReminderBackdrop: () => handleShiftReminderAction('continue')
       }[backdrop.id];
       if (close) close();
@@ -8807,6 +8878,23 @@ body{background:radial-gradient(340px 240px at 88% -60px,rgba(242,193,78,.075),t
     const first = focusable[0], last = focusable[focusable.length - 1];
     if (event.shiftKey && (document.activeElement === first || !backdrop.contains(document.activeElement))) { event.preventDefault(); last.focus(); }
     else if (!event.shiftKey && (document.activeElement === last || !backdrop.contains(document.activeElement))) { event.preventDefault(); first.focus(); }
+  });
+
+  window.addEventListener('popstate', () => {
+    if (_modalPopClosing) { _modalPopClosing = false; return; }
+    const topId = _modalStack[_modalStack.length - 1];
+    if (!topId) return;
+    const close = {
+      modalBackdrop: closeModal, shiftModalBackdrop: closeShiftModal, catModalBackdrop: closeCatModal,
+      addCategoryModalBackdrop: closeAddCategoryForm, festPlanBackdrop: closeFestPlanModal,
+      festPlanEditBackdrop: closeFestPlanEdit, daySummaryBackdrop: closeDaySummary,
+      numpadBackdrop: () => closeNumpad(false),
+      uiSheetBackdrop: () => document.getElementById('uiSheetCancel').click(),
+      shiftReminderBackdrop: () => handleShiftReminderAction('continue')
+    }[topId];
+    _modalPopClosing = true;
+    if (close) close(); else setModalOpen(topId, false);
+    setTimeout(() => { _modalPopClosing = false; }, 0);
   });
 
   function openModal() {
@@ -8833,7 +8921,7 @@ body{background:radial-gradient(340px 240px at 88% -60px,rgba(242,193,78,.075),t
     document.getElementById('inputDate').value = initDate;
     updateBusinessDateHint();
 
-    setTxType(initType);
+    setTxType(initType); festivalSavedIncomeState=null;
     const defCatId = getDefaultCategoryId(initType);
     if (defCatId) {
       selectCategory(defCatId);
@@ -8841,7 +8929,7 @@ body{background:radial-gradient(340px 240px at 88% -60px,rgba(242,193,78,.075),t
       selectCategory(lastSavedCategory);
     }
     updateCalcPreview();
-    { const fp = currentFestivalPlan(); festivalOpenedPlan=fp; festivalOpenedPlanEnd = fp && fp.end ? parsePlanDateTime(fp.end).getTime() : 0; }
+    captureFestivalOpenedPlan();
     setModalOpen('modalBackdrop', true, '#inputAmount');
   }
 
@@ -8863,7 +8951,7 @@ body{background:radial-gradient(340px 240px at 88% -60px,rgba(242,193,78,.075),t
       categories[tx.type]=[...(categories[tx.type]||[]),{id:String(tx.category),name:String(tx.category||'已封存分類'),icon:'📝',color:'#8E8E93',defaultCalc:'opt3',fixedReturn:20,archived:true,updatedAt:0}];
     }
     selectedCategory=String(tx.category);
-    setTxType(tx.type);
+    setTxType(tx.type); festivalSavedIncomeState=null;
     selectCategory(tx.category);
 
     document.getElementById('inputAmount').value = tx.rawAmount != null ? tx.rawAmount : getTxGrossRevenue(tx);
@@ -8903,7 +8991,7 @@ body{background:radial-gradient(340px 240px at 88% -60px,rgba(242,193,78,.075),t
       syncFestivalRow('default');
       updateCalcPreview();
     }
-    { const fp=currentFestivalPlan(); festivalOpenedPlan=fp; festivalOpenedPlanEnd=fp&&fp.end?parsePlanDateTime(fp.end).getTime():0; }
+    captureFestivalOpenedPlan();
     setModalOpen('modalBackdrop', true, '#inputAmount');
   }
 
@@ -8920,7 +9008,7 @@ body{background:radial-gradient(340px 240px at 88% -60px,rgba(242,193,78,.075),t
     if (type !== currentTxType) {
       festivalHistory = [];
       if (currentTxType==='income' && type==='expense') {
-        festivalSavedIncomeState={category:selectedCategory,value:document.getElementById('inputFestivalBonus')?.value||'0',manualTouched:festivalManualTouched,manualZero:festivalManualZero,byCategory:{...festivalManualByCategory},snapshot:festivalSnapshot,selectedPlanId:festivalSelectedPlanId,candidateApplied:festivalCandidateApplied};
+        festivalSavedIncomeState={category:selectedCategory,value:document.getElementById('inputFestivalBonus')?.value||'0',manualTouched:festivalManualTouched,manualZero:festivalManualZero,byCategory:{...festivalManualByCategory},snapshot:festivalSnapshot,selectedPlanId:festivalSelectedPlanId,candidateApplied:festivalCandidateApplied,candidatePending:festivalCandidatePending};
       }
     }
     currentTxType = type;
@@ -8944,10 +9032,10 @@ body{background:radial-gradient(340px 240px at 88% -60px,rgba(242,193,78,.075),t
       }
     }
     if (type==='income' && festivalSavedIncomeState) {
-      selectedCategory=festivalSavedIncomeState.category; festivalManualTouched=festivalSavedIncomeState.manualTouched; festivalManualZero=festivalSavedIncomeState.manualZero; festivalManualByCategory=festivalSavedIncomeState.byCategory; festivalSnapshot=festivalSavedIncomeState.snapshot; festivalSelectedPlanId=festivalSavedIncomeState.selectedPlanId; festivalCandidateApplied=festivalSavedIncomeState.candidateApplied;
+      selectedCategory=festivalSavedIncomeState.category; festivalManualTouched=festivalSavedIncomeState.manualTouched; festivalManualZero=festivalSavedIncomeState.manualZero; festivalManualByCategory=festivalSavedIncomeState.byCategory; festivalSnapshot=festivalSavedIncomeState.snapshot; festivalSelectedPlanId=festivalSavedIncomeState.selectedPlanId; festivalCandidateApplied=festivalSavedIncomeState.candidateApplied; festivalCandidatePending=!!festivalSavedIncomeState.candidatePending;
       renderCategoryGrid();
       if (typeof syncFestivalRow==='function') syncFestivalRow('preserve');
-      const festEl=document.getElementById('inputFestivalBonus'); if(festEl && festivalManualTouched) festEl.value=festivalSavedIncomeState.value;
+      const festEl=document.getElementById('inputFestivalBonus'); if(festEl) festEl.value=festivalSavedIncomeState.value;
       festivalSavedIncomeState=null;
     } else if (typeof syncFestivalRow === 'function') syncFestivalRow(editingTxId ? 'preserve' : 'default');
     updateCalcPreview();
@@ -9151,12 +9239,12 @@ body{background:radial-gradient(340px 240px at 88% -60px,rgba(242,193,78,.075),t
       if (bad && !firstInvalid) firstInvalid = input || box;
     };
 
-    const amountBad = !Number.isFinite(raw) || raw <= 0;
+    const amountBad = !Number.isFinite(raw) || raw <= 0 || raw > 1000000 || !Number.isInteger(raw);
     if (opts.showErrors) txAmountErrorShown = true;
     if (amountEl.value.trim() !== '' && raw === 0) txAmountErrorShown = true; // 明確輸入 0 立即提示
     const showAmountError = amountBad && txAmountErrorShown;
     mark(amountBox, amountEl, showAmountError);
-    if (showAmountError) errors.push(rawText===''?'請輸入總金額':!Number.isFinite(raw)?'總金額格式不正確，請輸入數字':raw<0?'總金額不能為負數':'總金額不能為 0，請輸入金額');
+    if (showAmountError) errors.push(rawText===''?'請輸入總金額':!Number.isFinite(raw)?'總金額格式不正確，請輸入數字':raw<0?'總金額不能為負數':raw>1000000?'總金額不可超過 $1,000,000，請確認是否多打一個 0':!Number.isInteger(raw)?'總金額請輸入整數（小數會造成對帳差異）':'總金額不能為 0，請輸入金額');
     if (opts.showErrors && amountBad && amountBox) {
       amountBox.classList.remove('shake'); void amountBox.offsetWidth; amountBox.classList.add('shake');
       setTimeout(() => amountBox.classList.remove('shake'), 360);
@@ -9185,6 +9273,12 @@ body{background:radial-gradient(340px 240px at 88% -60px,rgba(242,193,78,.075),t
     if (returnError) errors.push(returnError);
     if (currentTxType === 'income' && typeof syncFestivalRow === 'function' && document.getElementById('modalBackdrop')?.classList.contains('open')) syncFestivalRow('preserve');
     const festVal = currentTxType === 'income' ? getFestivalValue() : 0;
+    const tipVal = currentTxType === 'income' ? Math.max(0, moneyInt(document.getElementById('inputTipFee')?.value,0)) : 0;
+    const tipBad = tipVal > 1000000;
+    mark(null, document.getElementById('inputTipFee'), tipBad);
+    if (tipBad) errors.push('小費不可超過 $1,000,000，請確認金額');
+    const noteVal = document.getElementById('inputNote')?.value || '';
+    if (noteVal.length > 500) errors.push('備註不可超過 500 字');
     const festBad = festVal > 10000;
     mark(document.getElementById('festivalRow'), document.getElementById('inputFestivalBonus'), festBad);
     if (festBad) errors.push(`節日加成 $${festVal.toLocaleString()} 超過上限 $10,000，請確認金額`);
@@ -9222,7 +9316,7 @@ body{background:radial-gradient(340px 240px at 88% -60px,rgba(242,193,78,.075),t
     // 儲存按鈕保持可按：按了才觸發紅框+錯誤訊息+聚焦，使用者看得到不能存的原因
     ['submitTxBtn', 'txHeaderSaveBtn'].forEach(id => {
       const btn = document.getElementById(id);
-      if (btn) btn.disabled = false;
+      if (btn) btn.disabled = !!saveTxInFlight;
     });
     if (!valid && opts.focus && firstInvalid && typeof firstInvalid.focus === 'function') firstInvalid.focus();
     return valid;
@@ -9272,6 +9366,13 @@ body{background:radial-gradient(340px 240px at 88% -60px,rgba(242,193,78,.075),t
   }
 
   async function saveTransaction() {
+    if (saveTxInFlight) return;
+    saveTxInFlight = true;
+    const btns = ['submitTxBtn','txHeaderSaveBtn'].map(id=>document.getElementById(id)).filter(Boolean);
+    btns.forEach(b=>{ b.disabled = true; b.setAttribute('aria-busy','true'); });
+    try { await saveTransactionCore(); } finally { saveTxInFlight = false; btns.forEach(b=>{ b.disabled = false; b.removeAttribute('aria-busy'); }); }
+  }
+  async function saveTransactionCore() {
     const rawAmount = Math.max(0,moneyInt(document.getElementById('inputAmount').value,0));
     const date = document.getElementById('inputDate').value;
     const userNote = document.getElementById('inputNote').value.trim();
@@ -9285,7 +9386,7 @@ body{background:radial-gradient(340px 240px at 88% -60px,rgba(242,193,78,.075),t
       const festNow = getFestivalValue();
       const planNow = currentFestivalPlan();
       const endedPlan=planNow||festivalOpenedPlan;
-      if (festNow > 0 && festivalOpenedPlanEnd && Date.now() > festivalOpenedPlanEnd && endedPlan && endedPlan.end && parsePlanDateTime(endedPlan.end).getTime() === festivalOpenedPlanEnd) {
+      if (festNow > 0 && festivalPlanWasActiveAtOpen && festivalOpenedPlanEnd && Date.now() > festivalOpenedPlanEnd && endedPlan && endedPlan.end && parsePlanDateTime(endedPlan.end).getTime() === festivalOpenedPlanEnd) {
         if (!(await uiConfirm(`「${endedPlan.name}」方案已於 ${fmtPlanDT(endedPlan.end)} 結束，仍要加上加成 $${festNow.toLocaleString()}？`, { title: '方案剛結束', okText: '仍要加上', danger: false }))) return;
       }
       if (festNow > rawAmount) {
@@ -9655,10 +9756,10 @@ body{background:radial-gradient(340px 240px at 88% -60px,rgba(242,193,78,.075),t
     }
     editingCatIndex = null;
     touchCategory(cat);
-    saveCategoriesAndSync();
+    const savedCat = saveCategoriesAndSync();
     renderManageCatList();
     renderCategoryGrid();
-    uiToast('已更新分類', 'ok');
+    if (savedCat) uiToast('已更新分類', 'ok');
   }
 
   function updateCategoryDefaultCalc(idx, val) {
@@ -9719,11 +9820,11 @@ body{background:radial-gradient(340px 240px at 88% -60px,rgba(242,193,78,.075),t
       const next = list.find(c => !c.archived && !isSystemManagedCategory(manageCatType, c));
       selectedCategory = next ? next.id : '';
     }
-    saveCategoriesAndSync();
+    const savedArchive = saveCategoriesAndSync();
     renderManageCatList();
     renderCategoryGrid();
     renderAll();
-    uiToast(`已封存「${target.name}」，舊帳仍保留`, 'ok');
+    if (savedArchive) uiToast(`已封存「${target.name}」，舊帳仍保留`, 'ok');
   }
 
   function restoreCategory(idx) {
@@ -9732,11 +9833,11 @@ body{background:radial-gradient(340px 240px at 88% -60px,rgba(242,193,78,.075),t
     if (!target) return;
     target.archived = false;
     touchCategory(target);
-    saveCategoriesAndSync();
+    const savedRestore = saveCategoriesAndSync();
     renderManageCatList();
     renderCategoryGrid();
     renderAll();
-    uiToast(`已還原「${target.name}」`, 'ok');
+    if (savedRestore) uiToast(`已還原「${target.name}」`, 'ok');
   }
 
   function addNewCategory() {
@@ -9764,10 +9865,10 @@ body{background:radial-gradient(340px 240px at 88% -60px,rgba(242,193,78,.075),t
     document.getElementById('newCatName').value = '';
     closeAddCategoryForm();
     categoryStatusFilter = 'active';
-    saveCategoriesAndSync();
+    const savedNewCat = saveCategoriesAndSync();
     renderManageCatList();
     renderCategoryGrid();
-    uiToast(`已新增「${name}」`, 'ok');
+    if (savedNewCat) uiToast(`已新增「${name}」`, 'ok');
   }
 
   function touchCategory(category) {
@@ -9776,9 +9877,10 @@ body{background:radial-gradient(340px 240px at 88% -60px,rgba(242,193,78,.075),t
   }
 
   function saveCategoriesAndSync() {
-    safeSetStorage('driver_categories_v1', categories);
+    if (!safeSetStorage('driver_categories_v1', categories)) return false;
     markLocalDirty();
     saveDataToCloud();
+    return true;
   }
 
   function exportData(format) {
@@ -9792,7 +9894,12 @@ body{background:radial-gradient(340px 240px at 88% -60px,rgba(242,193,78,.075),t
         targets,
         targetsTs:Number(safeGetRaw('driver_targets_ts_v1','0'))||0,
         deletedIds,
-        shifts
+        shifts,
+        settings: {
+          businessCutoffHour: getBusinessCutoffHour(),
+          quickAmounts: getQuickAmounts(),
+          defaultCategories: defaultCats || {}
+        }
       };
       const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json;charset=utf-8;' });
       downloadBlob(blob, `運轉帳本備份_${formatDateYMD(new Date())}.json`);
@@ -9805,11 +9912,14 @@ body{background:radial-gradient(340px 240px at 88% -60px,rgba(242,193,78,.075),t
       };
       const rows = transactions.map(t => {
         const cat = findCategoryInfo(t.type, t.category);
-        const typeStr = t.type === 'income' ? '收入' : '支出';
+        const typeStr = t.type === 'income' ? '收入' : (dtIsReturn(t) ? '回金支出' : '支出');
         const rawAmt = t.rawAmount !== undefined ? t.rawAmount : t.amount;
         const tipAmt = getTxTipAmount(t);
-        return [t.date, formatActualDateTime(t), formatTxTime(t), typeStr, cat.name, rawAmt, t.amount, getTxReturnTotal(t), tipAmt, getTxFestival(t), getTxFestival(t) > 0 ? `${t.festivalPlanIcon || '🎉'} ${t.festivalPlanName || '節日加成'}` : '', extractCleanNote(t)].map(csvCell).join(',');
+        const retAmt = t.type === 'income' ? getTxReturnTotal(t) : (dtIsReturn(t) ? t.amount : 0);
+        return [t.date, formatActualDateTime(t), formatTxTime(t), typeStr, cat.name, rawAmt, t.amount, retAmt, tipAmt, getTxFestival(t), getTxFestival(t) > 0 ? `${t.festivalPlanIcon || '🎉'} ${t.festivalPlanName || '節日加成'}` : '', extractCleanNote(t)].map(csvCell).join(',');
       });
+      const aggCsv = aggregateTransactions(transactions);
+      rows.push(['合計','','','','',aggCsv.gross,aggCsv.net,aggCsv.returns,aggCsv.tip,aggCsv.festival,'',''].map(csvCell).join(','));
       const csvContent = '\uFEFF' + [headers.map(csvCell).join(','), ...rows].join('\r\n');
       const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
       downloadBlob(blob, `運轉帳本報表_${formatDateYMD(new Date())}.csv`);
@@ -9840,7 +9950,18 @@ body{background:radial-gradient(340px 240px at 88% -60px,rgba(242,193,78,.075),t
     let id = idValue || createRecordId();
     if ((tombstones||deletedIds) && (tombstones||deletedIds)[id]) return null; // 已刪除墓碑：不復活、不換新ID
     if (String(t.date) > getBusinessDateStr(new Date())) return null;
-    const deduction0=Math.min(rawAmount,numeric(t.deduction)), other0=Math.min(100000000,numeric(t.otherReturnAmount)), tip0=numeric(t.tipFee), fest0=Math.min(1000000,numeric(t.festivalBonus));
+    if (rawAmount > 1000000 || amount > 2000000) return null;
+    const noteText = String(t.note ?? '');
+    const noteNum = re => { const m = noteText.match(re); return m ? Math.round(parseFloat(m[1]) || 0) : 0; };
+    let deduction0=Math.min(rawAmount,numeric(t.deduction)), other0=numeric(t.otherReturnAmount);
+    let tip0=t.tipFee==null||t.tipFee==='' ? noteNum(/\[含小費\$(\d+(?:\.\d+)?)\]/) : numeric(t.tipFee);
+    let fest0=t.festivalBonus==null||t.festivalBonus==='' ? noteNum(/\[節日加成\$(\d+(?:\.\d+)?)\]/) : numeric(t.festivalBonus);
+    if (!deduction0) deduction0 = Math.min(rawAmount, noteNum(/固定回金\$(\d+(?:\.\d+)?)\(原\$/) || noteNum(/回\$(\d+(?:\.\d+)?)\)/));
+    const mode0 = ['opt1','opt2','opt3'].includes(t.calcMode) ? t.calcMode : null;
+    if (t.type==='expense') { deduction0=0; other0=0; tip0=0; fest0=0; }
+    else if (mode0==='opt3') deduction0=0;
+    else if (mode0==='opt1' || mode0==='opt2') other0=0;
+    if (tip0>1000000 || fest0>10000 || other0>rawAmount || deduction0+other0>rawAmount) return null;
     if (t.type==='income') { const expected=Math.max(0,rawAmount-deduction0-other0+tip0+fest0); if (Math.abs(expected-amount)>1) return null; }
     else if (rawAmount!==amount) return null;
     const calcMode = ['opt1', 'opt2', 'opt3'].includes(t.calcMode) ? t.calcMode : null;
@@ -9850,13 +9971,13 @@ body{background:radial-gradient(340px 240px at 88% -60px,rgba(242,193,78,.075),t
       ? Math.floor(importedTxTime) : 0;
     return {
       id, type: t.type, category: String(t.category ?? '未分類').trim().slice(0, 100) || '未分類',
-      amount, rawAmount, deduction: Math.min(rawAmount, numeric(t.deduction)), tipFee: numeric(t.tipFee),
-      otherReturnAmount: Math.min(100000000, numeric(t.otherReturnAmount)), festivalBonus: Math.min(1000000, numeric(t.festivalBonus)),
+      amount, rawAmount, deduction: deduction0, tipFee: tip0,
+      otherReturnAmount: other0, festivalBonus: fest0,
       festivalPlanId: String(t.festivalPlanId || '').slice(0, 64), festivalPlanName: String(t.festivalPlanName || '').slice(0, 20), festivalPlanIcon: t.festivalPlanIcon ? firstGrapheme(t.festivalPlanIcon,'🎉') : '',
       calcMode, fixedReturn: t.fixedReturn == null ? null : Math.min(1000000, numeric(t.fixedReturn)),
-      date: t.date, note: String(t.note ?? '').slice(0, 1000),
+      date: t.date, note: String(t.note ?? '').slice(0, 500),
       ...(txTime ? { txTime } : {}),
-      updatedAt: Number.isFinite(updatedAt) && updatedAt > 0 ? Math.min(updatedAt, Date.now() + 300000) : Date.now()
+      updatedAt: Number.isFinite(updatedAt) && updatedAt > 0 ? Math.min(updatedAt, Date.now() + 300000) : 0
     };
   }
 
@@ -9872,7 +9993,7 @@ body{background:radial-gradient(340px 240px at 88% -60px,rgba(242,193,78,.075),t
         festivalShowRow: c.festivalShowRow !== false,
         festivalStart: validLedgerDate(String(c.festivalStart || '')) ? c.festivalStart : '',
         festivalEnd: validLedgerDate(String(c.festivalEnd || '')) ? c.festivalEnd : '',
-        updatedAt: Number(c.updatedAt) || Date.now()
+        updatedAt: Math.min(Date.now(), Math.max(0, Number(c.updatedAt) || 0))
       }));
     return { income: cleanType('income'), expense: cleanType('expense') };
   }
@@ -9880,7 +10001,7 @@ body{background:radial-gradient(340px 240px at 88% -60px,rgba(242,193,78,.075),t
   function sanitizeImportedShifts(input) {
     if (!Array.isArray(input)) return null;
     return input.filter(s => s && typeof s === 'object' && !Array.isArray(s) && s.id != null && Number.isFinite(Number(s.start)) && Number(s.start) > 0 && (s.end == null || s.end === '' || (Number.isFinite(Number(s.end)) && Number(s.end) > Number(s.start))))
-      .slice(0, 10000).map(s => ({ id: String(s.id).slice(0, 128), start: Number(s.start), end: s.end == null || s.end === '' ? null : Number(s.end), updatedAt: Math.max(0,moneyInt(s.updatedAt,0)) }));
+      .slice(0, 10000).map(s => ({ id: String(s.id).slice(0, 128), start: Number(s.start), end: s.end == null || s.end === '' ? null : Number(s.end), updatedAt: Math.min(Date.now(), Math.max(0,moneyInt(s.updatedAt,0))) }));
   }
 
   function sanitizeImportedTargets(input) {
@@ -9904,10 +10025,10 @@ body{background:radial-gradient(340px 240px at 88% -60px,rgba(242,193,78,.075),t
         const parsed = JSON.parse(e.target.result);
         const importedTxs = Array.isArray(parsed)
           ? parsed
-          : (parsed && Array.isArray(parsed.transactions) ? parsed.transactions : null);
-
-        if (!importedTxs) {
-          uiAlert('檔案格式不正確：找不到帳目資料。');
+          : (parsed && Array.isArray(parsed.transactions) ? parsed.transactions : []);
+        const hasSettingsPayload = !!(parsed && !Array.isArray(parsed) && (parsed.settings || parsed.categories || parsed.festivalPlans || parsed.targets || parsed.shifts));
+        if (!importedTxs.length && !hasSettingsPayload) {
+          uiAlert('檔案格式不正確：找不到帳目或設定資料。');
           return;
         }
 
@@ -9919,7 +10040,7 @@ body{background:radial-gradient(340px 240px at 88% -60px,rgba(242,193,78,.075),t
         const cleanTxs = importedTxs.map((t,i)=>sanitizeImportedTransaction(t,i,stagedDeleted)).filter(Boolean);
         const rejectedOther=Math.max(0,importedTxs.length-cleanTxs.length-rejectedDeleted-rejectedFuture);
 
-        if (cleanTxs.length === 0) {
+        if (cleanTxs.length === 0 && !hasSettingsPayload) {
           uiAlert('檔案內沒有有效的收支紀錄。');
           return;
         }
@@ -9932,7 +10053,7 @@ body{background:radial-gradient(340px 240px at 88% -60px,rgba(242,193,78,.075),t
         deletedIds=stagedDeleted;
 
         const existingMap = new Map(transactions.map(t => [String(t.id), t]));
-        cleanTxs.forEach(t => { const prev=existingMap.get(String(t.id)); if(!prev || (Number(t.updatedAt)||0)>=(Number(prev.updatedAt)||0)) existingMap.set(String(t.id), t); });
+        cleanTxs.forEach(t => { const prev=existingMap.get(String(t.id)); if(!prev || (Number(t.updatedAt)||0)>(Number(prev.updatedAt)||0)) existingMap.set(String(t.id), t); });
         Object.keys(deletedIds).forEach(id=>existingMap.delete(String(id)));
         const nextTransactions = Array.from(existingMap.values());
         const parsedCategories = parsed && !Array.isArray(parsed) ? sanitizeImportedCategories(parsed.categories) : null;
@@ -9940,27 +10061,43 @@ body{background:radial-gradient(340px 240px at 88% -60px,rgba(242,193,78,.075),t
         if (parsedCategories) {
           ['income', 'expense'].forEach(type => {
             const map = new Map((categories[type] || []).map(c => [String(c.id), c]));
-            parsedCategories[type].forEach(c => { const prev=map.get(String(c.id)); if(!prev || (Number(c.updatedAt)||0)>=(Number(prev.updatedAt)||0)) map.set(String(c.id), c); });
+            parsedCategories[type].forEach(c => { const prev=map.get(String(c.id)); if(!prev || (Number(c.updatedAt)||0)>(Number(prev.updatedAt)||0)) map.set(String(c.id), c); });
             nextCategories[type] = Array.from(map.values());
           });
         }
         const parsedPlans = parsed && !Array.isArray(parsed) && Array.isArray(parsed.festivalPlans) ? normalizeFestivalPlans(parsed.festivalPlans) : null;
         const nextPlans = parsedPlans ? normalizeFestivalPlans([...festivalPlans, ...parsedPlans]) : festivalPlans;
         const parsedTargets = parsed && !Array.isArray(parsed) ? sanitizeImportedTargets(parsed.targets) : {};
-        const importedTargetsTs=moneyInt(parsed&&parsed.targetsTs,0), localTargetsTs=moneyInt(safeGetRaw('driver_targets_ts_v1','0'),0);
-        const nextTargets = importedTargetsTs>=localTargetsTs ? { ...targets, ...parsedTargets } : targets;
-        const parsedShifts = parsed && !Array.isArray(parsed) ? sanitizeImportedShifts(parsed.shifts) : null;
+        const importedTargetsTs=Math.min(Date.now(),moneyInt(parsed&&parsed.targetsTs,0)), localTargetsTs=moneyInt(safeGetRaw('driver_targets_ts_v1','0'),0);
+        const nextTargets = importedTargetsTs>localTargetsTs ? { ...targets, ...parsedTargets } : targets;
+        const parsedShiftsRaw = parsed && !Array.isArray(parsed) ? sanitizeImportedShifts(parsed.shifts) : null;
+        const parsedShifts = parsedShiftsRaw ? parsedShiftsRaw.filter(x => !stagedDeleted[String(x.id)]) : null;
         let nextShifts = shifts;
         if (parsedShifts) {
-          const shiftMap = new Map(shifts.map(x => [String(x.id), x]));
-          parsedShifts.forEach(x => { const prev=shiftMap.get(String(x.id)); if(!prev || (Number(x.updatedAt)||0)>=(Number(prev.updatedAt)||0)) shiftMap.set(String(x.id), x); });
+          const shiftMap = new Map(shifts.filter(x=>!stagedDeleted[String(x.id)]).map(x => [String(x.id), x]));
+          parsedShifts.forEach(x => { const prev=shiftMap.get(String(x.id)); if(!prev || (Number(x.updatedAt)||0)>(Number(prev.updatedAt)||0)) shiftMap.set(String(x.id), x); });
           nextShifts = Array.from(shiftMap.values());
         }
         const importWrites = [['driver_ledger_v1', nextTransactions],['driver_deleted_ids_v1',deletedIds]];
         if (parsedCategories) importWrites.push(['driver_categories_v1', nextCategories]);
         if (parsedPlans) importWrites.push(['driver_festival_plans_v1', nextPlans]);
-        if (Object.keys(parsedTargets).length && importedTargetsTs>=localTargetsTs) { importWrites.push(['driver_targets_v1', nextTargets]); importWrites.push(['driver_targets_ts_v1',String(importedTargetsTs||Date.now())]); }
+        if (Object.keys(parsedTargets).length && importedTargetsTs>localTargetsTs) { importWrites.push(['driver_targets_v1', nextTargets]); importWrites.push(['driver_targets_ts_v1',String(importedTargetsTs||Date.now())]); }
         if (parsedShifts) importWrites.push(['driver_shifts_v1', nextShifts]);
+        const importedSettings = parsed && !Array.isArray(parsed) && parsed.settings && typeof parsed.settings === 'object' ? parsed.settings : null;
+        let nextDefaultCats = defaultCats;
+        if (importedSettings) {
+          const cutoff = Number(importedSettings.businessCutoffHour);
+          if ([0,2,4,6].includes(cutoff)) importWrites.push(['driver_business_cutoff_v1', String(cutoff)]);
+          if (Array.isArray(importedSettings.quickAmounts)) {
+            const qa = importedSettings.quickAmounts.map(v=>moneyInt(v,0)).filter(v=>v>0&&v<=1000000);
+            if (qa.length>=2 && qa.length<=8 && new Set(qa).size===qa.length) importWrites.push(['driver_quick_amounts_v1', qa]);
+          }
+          if (importedSettings.defaultCategories && typeof importedSettings.defaultCategories === 'object') {
+            nextDefaultCats = { ...(defaultCats||{}) };
+            ['income','expense'].forEach(tp=>{ const id=importedSettings.defaultCategories[tp]; if (id!=null) nextDefaultCats[tp]=String(id).slice(0,128); });
+            importWrites.push(['driver_default_cat_v1', nextDefaultCats]);
+          }
+        }
         const importBefore = new Map(importWrites.map(([key]) => [key, safeGetRaw(key, null)]));
         let writesOk = true;
         for (const [key, value] of importWrites) {
@@ -9982,6 +10119,8 @@ body{background:radial-gradient(340px 240px at 88% -60px,rgba(242,193,78,.075),t
         if (parsedPlans) festivalPlans = nextPlans;
         targets = nextTargets;
         shifts = nextShifts;
+        defaultCats = nextDefaultCats;
+        if (importedSettings) { try { renderQuickAmountButtons(); syncBusinessCutoffSetting(); } catch (_) {} }
         if (parsedCategories) ensureDefaultCategories();
         if (parsedShifts) updateShiftBackupHint();
         requireFullPush();
@@ -10477,7 +10616,8 @@ body{background:radial-gradient(340px 240px at 88% -60px,rgba(242,193,78,.075),t
       });
       const data = await res.json();
       if (!data || data.success !== true || data.ack !== true) throw new Error(data&&data.message?data.message:'ack 格式不符');
-      if (Array.isArray(data.skippedIds) && data.skippedIds.length) { requireFullPush(); setSyncFailure(`有 ${data.skippedIds.length} 筆因版本較舊被雲端跳過，將完整同步確認`); setSyncLabel('待補傳'); return false; }
+      const skippedNonTx = [].concat(data.skippedShiftIds||[], data.skippedCategoryIds||[], data.skippedPlanIds||[], data.targetsSkipped ? ['targets'] : []);
+      if ((Array.isArray(data.skippedIds) && data.skippedIds.length) || skippedNonTx.length) { requireFullPush(); setSyncFailure(`有 ${(data.skippedIds||[]).length + skippedNonTx.length} 項因版本較舊被雲端跳過，將完整同步拉回確認`); setSyncLabel('待補傳'); setTimeout(()=>syncWithCloud(true),0); return false; }
       const rev = Number(data.revision) || 0;
       lastPushTs = startTs; safeSetStorage('driver_last_push_ts_v1', String(startTs));
       // 只有「我們自己是唯一寫入者」時才推進版本號；否則下次開啟會自動完整讀取一次。
@@ -10620,6 +10760,11 @@ body{background:radial-gradient(340px 240px at 88% -60px,rgba(242,193,78,.075),t
         if (cloudTs>localTs || (!localWasPending && !cloudTs)) { targets={...targets,...data.targets}; safeSetStorage('driver_targets_v1',targets); if(cloudTs) safeSetStorage('driver_targets_ts_v1',String(cloudTs)); }
       }
 
+      if (Array.isArray(data.recordSheets)) {
+        const prevSheets = safeGetStorage('driver_record_sheets_v1', null);
+        if (Array.isArray(prevSheets) && prevSheets.some(n => !data.recordSheets.includes(n))) requireFullPush();
+        safeSetStorage('driver_record_sheets_v1', data.recordSheets);
+      }
       const cloudIds = new Set(cloudTxs.map(t => String(t.id)));
       const mergedIds = new Set(transactions.map(t => String(t.id)));
       const partial = data.partial === true && /^\d{4}-\d{2}-\d{2}$/.test(String(data.from || ''));
@@ -10631,10 +10776,10 @@ body{background:radial-gradient(340px 240px at 88% -60px,rgba(242,193,78,.075),t
       const categoryNeedsPush = categoryListsNeedPush(categories, data.categories);
       const needPushBack = localWasPending || transactionNeedsPush || tombstoneNeedsPush || shiftNeedsPush || categoryNeedsPush || (typeof festivalPlansNeedPush !== 'undefined' && festivalPlansNeedPush) || (Array.isArray(data.festivalPlans) && JSON.stringify(normalizeFestivalPlans(data.festivalPlans)) !== JSON.stringify(festivalPlans));
 
-      safeSetStorage('driver_ledger_v1', transactions);
-      safeSetStorage('driver_shifts_v1', shifts);
+      const localWritesOk = safeSetStorage('driver_ledger_v1', transactions) && safeSetStorage('driver_shifts_v1', shifts);
       updateShiftBackupHint();
       renderAll();
+      if (!localWritesOk) { setSyncFailure('本機儲存失敗，同步結果未保存'); setSyncLabel('待補傳'); retry = true; return; }
       if (conflictCount) uiToast(`有 ${conflictCount} 筆帳目在兩支手機都被修改，已採用較新的版本`);
 
       if (needPushBack) {
@@ -10702,17 +10847,18 @@ body{background:radial-gradient(340px 240px at 88% -60px,rgba(242,193,78,.075),t
       const cloudDeleted = new Set(res.data.deletedIds.map(String));
       const allDeletesSaved = Object.keys(deletedIds).every(id => cloudDeleted.has(String(id)));
       transactions = merged;
-      safeSetStorage('driver_ledger_v1', transactions);
+      let localWritesOk = safeSetStorage('driver_ledger_v1', transactions);
       mergeCloudDeletedIds(res.data.deletedIds);
 
       if (Array.isArray(res.data.shifts)) {
         const ms = mergeShifts(shifts, res.data.shifts);
         if (ms.length < shifts.length) autoBackupShifts('pre-push-merge');
         shifts = ms;
-        safeSetStorage('driver_shifts_v1', shifts);
+        localWritesOk = safeSetStorage('driver_shifts_v1', shifts) && localWritesOk;
         updateShiftBackupHint();
       }
       renderAll();
+      if (!localWritesOk) { setSyncFailure('本機儲存失敗，雲端已收到但本機未保存'); setSyncLabel('待補傳'); return false; }
       if (!allSaved || !allDeletesSaved) {
         setSyncLabel('待補傳');
         return false;
@@ -11320,10 +11466,14 @@ body{background:radial-gradient(340px 240px at 88% -60px,rgba(242,193,78,.075),t
       const showUpdateBar=()=>{ if(document.getElementById('swUpdateBar'))return; const b=document.createElement('button');b.id='swUpdateBar';b.type='button';b.textContent='有新版本，點此更新 ›';b.style.cssText='position:fixed;left:12px;right:12px;bottom:calc(env(safe-area-inset-bottom,0px) + 86px);z-index:10000;border:0;border-radius:14px;padding:13px;background:var(--accent,#0a84ff);color:#fff;font:inherit;font-weight:850;box-shadow:0 8px 24px rgba(0,0,0,.3)';b.onclick=()=>location.reload();document.body.appendChild(b); };
       navigator.serviceWorker.register('./sw.js').then(reg=>{
         if(reg.waiting) showUpdateBar();
+        reg.update().catch(()=>{});
+        setInterval(()=>reg.update().catch(()=>{}), 30*60*1000);
         reg.addEventListener('updatefound',()=>{const w=reg.installing;if(w)w.addEventListener('statechange',()=>{if(w.state==='installed'&&navigator.serviceWorker.controller)showUpdateBar();});});
         document.addEventListener('visibilitychange',()=>{if(!document.hidden)reg.update().catch(()=>{});});
       }).catch(() => {});
       navigator.serviceWorker.addEventListener('message', ev => { if (ev.data && ev.data.type === 'update') showUpdateBar(); });
+      let _swControllerSeen = !!navigator.serviceWorker.controller;
+      navigator.serviceWorker.addEventListener('controllerchange', () => { if (_swControllerSeen) showUpdateBar(); _swControllerSeen = true; });
     });
   }
 
