@@ -1,6 +1,6 @@
 // 運轉帳本離線快取；API 請求不經過 Service Worker。
-// v18.16.0：方案刪除防呆＋同步優化。
-const CACHE = 'driver-ledger-cache-v18-16-0';
+// v18.17.0：使用者選定 11 項（切換動畫/卡片統一/黏性日期/下拉關閉/金額統一/圖表標籤平均線/星點/圖表滑月/搜尋歷史/備份提醒/上線光暈儲存星點）。
+const CACHE = 'driver-ledger-cache-v18-17-0';
 const CACHE_PREFIX = 'driver-ledger-cache-';
 const LEGACY_CACHE = 'ledger-v1';
 
