@@ -4624,6 +4624,89 @@ body{background:radial-gradient(340px 240px at 88% -60px,rgba(242,193,78,.075),t
 .heat-top-row b{color:var(--income);text-align:right}
 .heat-top-row small{color:var(--text-muted);text-align:right}
 .heat-rank{width:18px;height:18px;border-radius:50%;display:grid;place-items:center;background:color-mix(in srgb,var(--income) 18%,transparent);color:var(--income);font-size:10.5px;font-weight:900}
+
+/* ===== v18.17.0 使用者選定 11 項（克制夜間深色 / XS Max 414px） ===== */
+:root{--card-radius:20px;--card-pad-x:16px;--card-pad-y:16px;--inner-radius:14px;--money-gap:.14em}
+/* 1) 頁面切換淡入滑動＋底欄選中圖示微放大 */
+@keyframes pageInRight{from{opacity:0;transform:translateX(14px)}to{opacity:1;transform:none}}
+@keyframes pageInLeft{from{opacity:0;transform:translateX(-14px)}to{opacity:1;transform:none}}
+.tab-view.page-in-right{animation:pageInRight .26s var(--ease) both}
+.tab-view.page-in-left{animation:pageInLeft .26s var(--ease) both}
+.tab-nav-btn svg{transition:transform .22s var(--ease)}
+.tab-nav-btn.active svg{transform:scale(1.13) translateY(-1px)}
+.tab-nav-btn.active span{font-weight:900}
+/* 2) 卡片圓角/內距統一＋設定分組標題 */
+.calendar-card,.summary-card,.chart-card,.work-card,.period-compare-card,.set-card,.shift-kpi-card,.dt-sum,.dt-card{border-radius:var(--card-radius)}
+.summary-card{padding:var(--card-pad-y) var(--card-pad-x)}
+.calendar-card{padding:14px 12px 12px}
+#chartView .fold-inner{padding:14px var(--card-pad-x) var(--card-pad-y)}
+#chartView .fold-head{padding:15px var(--card-pad-x)}
+#analysisPaneWeekly .period-compare-card{padding:var(--card-pad-y) var(--card-pad-x) 12px;border-radius:var(--card-radius)}
+.analysis-work-panel{padding:var(--card-pad-y) var(--card-pad-x);border-radius:var(--inner-radius)}
+.dt-sum{padding:var(--card-pad-y) var(--card-pad-x)}
+.set-row{padding:10px var(--card-pad-x)}
+.set-sync-info{padding:14px var(--card-pad-x) 4px}
+.set-sync-actions{padding:10px var(--card-pad-x) 14px}
+.sync-history{padding:2px var(--card-pad-x) 8px}
+#settingsView .fold{padding:15px var(--card-pad-x)!important}
+.set-group-title{display:flex;align-items:center;gap:8px;margin:16px 4px 8px;font-size:12.5px;font-weight:850;letter-spacing:.06em;color:var(--text-muted)}
+.set-group-title::after{content:'';flex:1;height:1px;background:linear-gradient(90deg,var(--border-strong),transparent)}
+.set-group-title:first-child{margin-top:2px}
+.backup-remind-row select{flex:none;min-height:44px;border:1px solid var(--border-strong);border-radius:12px;background:var(--card-elevated);color:var(--text);font:inherit;font-size:14px;padding:0 10px}
+.backup-remind-note{padding:0 var(--card-pad-x) 12px;font-size:12.5px;line-height:1.6;color:var(--text-muted);font-variant-numeric:tabular-nums}
+.backup-remind-note.overdue{color:#FFB86B;font-weight:750}
+.backup-overdue-bar{display:flex;align-items:center;gap:8px;width:calc(100% - 24px);max-width:402px;margin:8px auto 0;padding:10px 12px;border-radius:14px;border:1px solid rgba(242,193,78,.45);background:color-mix(in srgb,#F2C14E 12%,var(--card));color:var(--text);font-size:13px;font-weight:750;text-align:left;cursor:pointer}
+.backup-overdue-bar[hidden]{display:none!important}
+.backup-overdue-bar .bo-txt{flex:1;min-width:0}
+.backup-overdue-bar .bo-go{flex:none;color:#F2C14E;font-weight:900}
+/* 3) 流水帳黏性日期標籤 */
+#analysisPaneLedger .dt-day h3{position:static;padding:7px 6px;margin:14px 0 6px;border-radius:10px}
+.dt-sticky-date{position:fixed;top:calc(env(safe-area-inset-top,0px) + 64px);left:max(14px,calc(50% - 193px));z-index:19;display:inline-flex;visibility:hidden;opacity:0;transform:translateY(-4px);transition:opacity .18s var(--ease),transform .18s var(--ease);align-items:center;gap:6px;width:max-content;max-width:100%;margin:8px 0 2px;padding:5px 11px;border-radius:999px;border:1px solid var(--border-strong);background:color-mix(in srgb,var(--card-elevated) 92%,transparent);color:var(--text);font-size:12.5px;font-weight:850;font-variant-numeric:tabular-nums;box-shadow:0 6px 18px rgba(0,0,0,.35);pointer-events:none}
+.dt-sticky-date.show{visibility:visible;opacity:1;transform:none}
+.dt-sticky-date .ds-dot{width:6px;height:6px;border-radius:50%;background:var(--accent);flex:none}
+/* 4) 彈窗下拉關閉 */
+.bottom-sheet.sheet-dragging{transition:none!important;animation:none!important}
+.sheet-grabber{touch-action:none;cursor:grab;width:64px;height:20px;padding:7px 13px;margin:-6px auto 2px;background-clip:content-box;box-sizing:border-box}
+.sheet-header,.tx-titlebar{touch-action:none}
+.bottom-sheet{will-change:transform}
+/* 5) 金額千分位與 $ 間距統一（$ 與數字間 .14em、等寬數字） */
+.kpi-unit,.combo-cur{display:inline-block;margin-right:var(--money-gap)}
+#dayTakeHome small{margin-right:var(--money-gap)}
+.net-amount,.dt-amt,.dt-net strong,.dt-cells b,.day-kpi-val,.kpi-cell strong,.order-day-revenue,.compare-current strong,.compare-delta-box strong{font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+/* 6) 圖表最高值標籤＋平均線（canvas 外小字說明，避免遮擋） */
+.chart-annot{display:flex;flex-wrap:wrap;gap:4px 14px;margin:6px 2px 2px;font-size:11.5px;color:var(--text-muted);font-variant-numeric:tabular-nums}
+.chart-annot b{color:var(--text);font-weight:850}
+.chart-annot .ca-avg i{display:inline-block;width:16px;border-top:2px dashed #F2C14E;vertical-align:middle;margin-right:5px}
+.chart-annot .ca-max i{display:inline-block;width:7px;height:7px;border-radius:50%;background:#7DD3FC;vertical-align:middle;margin-right:5px}
+/* 7) 深色背景星點極淡裝飾（僅深色、pointer-events none、不影響捲動） */
+html[data-theme="dark"] body::before{content:'';position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.5;background-image:radial-gradient(1px 1px at 12% 8%,rgba(255,255,255,.20),transparent 60%),radial-gradient(1px 1px at 78% 5%,rgba(255,255,255,.14),transparent 60%),radial-gradient(1.2px 1.2px at 34% 16%,rgba(255,255,255,.12),transparent 60%),radial-gradient(1px 1px at 62% 22%,rgba(255,255,255,.16),transparent 60%),radial-gradient(1px 1px at 90% 30%,rgba(255,255,255,.10),transparent 60%),radial-gradient(1px 1px at 6% 38%,rgba(255,255,255,.10),transparent 60%),radial-gradient(1.2px 1.2px at 48% 44%,rgba(255,255,255,.09),transparent 60%),radial-gradient(1px 1px at 84% 56%,rgba(255,255,255,.10),transparent 60%),radial-gradient(1px 1px at 22% 64%,rgba(255,255,255,.08),transparent 60%),radial-gradient(1px 1px at 68% 78%,rgba(255,255,255,.08),transparent 60%),radial-gradient(1px 1px at 40% 90%,rgba(255,255,255,.07),transparent 60%)}
+header.app-header,.container,.tabbar{position:relative}
+header.app-header{z-index:20}.container{z-index:1}.tabbar{z-index:25}
+.backup-overdue-bar,.sync-fail-bar{position:relative;z-index:1}
+/* 8) 分析圖表左右滑切換月份提示 */
+.chart-swipe-hint{font-size:11px;color:var(--text-muted);margin:4px 2px 0}
+.order-chart-wrap,.compare-chart-wrap,.chart-wrapper{touch-action:pan-y}
+/* 9) 流水帳搜尋歷史 */
+.dt-search-history{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:0 0 8px}
+.dt-search-history[hidden]{display:none!important}
+.dt-search-history .dsh-label{font-size:11.5px;color:var(--text-muted);font-weight:750}
+.dt-search-history .dsh-chip{min-height:36px;padding:0 12px;border-radius:999px;border:1px solid var(--border-strong);background:var(--card-elevated);color:var(--text);font:inherit;font-size:13px;font-weight:700;cursor:pointer;max-width:46vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dt-search-history .dsh-clear{min-height:36px;padding:0 10px;border:0;background:none;color:var(--text-muted);font:inherit;font-size:12.5px;font-weight:750;cursor:pointer}
+/* 11) 上線中呼吸光暈＋儲存成功星點 */
+@keyframes shiftBreathe{0%,100%{box-shadow:0 0 0 1px rgba(62,213,152,.28),0 0 14px rgba(62,213,152,.10)}50%{box-shadow:0 0 0 1px rgba(62,213,152,.5),0 0 22px rgba(62,213,152,.20)}}
+.shift-kpi-card.online,.shift-kpi-card:has(.shift-card.online){animation:shiftBreathe 3.2s ease-in-out infinite;border-color:rgba(62,213,152,.4)}
+@keyframes saveStar{0%{opacity:0;transform:translate(0,0) scale(.5)}25%{opacity:1}100%{opacity:0;transform:translate(var(--sx,0),var(--sy,-34px)) scale(1.1)}}
+.save-stars{position:fixed;z-index:10001;pointer-events:none;width:0;height:0}
+.save-stars i{position:absolute;left:0;top:0;font-style:normal;font-size:13px;color:#FFD60A;animation:saveStar .85s ease-out both;text-shadow:0 0 8px rgba(255,214,10,.65)}
+/* reduced-motion：全部新動畫停用 */
+@media (prefers-reduced-motion:reduce){
+.tab-view.page-in-right,.tab-view.page-in-left{animation:none}
+.tab-nav-btn svg{transition:none}
+.tab-nav-btn.active svg{transform:none}
+.shift-kpi-card.online,.shift-kpi-card:has(.shift-card.online){animation:none}
+.save-stars{display:none!important}
+.bottom-sheet{transition:none!important}
+}
 </style>
 </head>
 <body data-tab="calendar">
@@ -4655,6 +4738,7 @@ body{background:radial-gradient(340px 240px at 88% -60px,rgba(242,193,78,.075),t
 </header>
 
 <button type="button" class="sync-fail-bar" id="syncFailBar" hidden onclick="syncWithCloud(true)" aria-label="同步失敗，點此重試"><span class="sync-fail-dot"></span><span>同步失敗</span><span class="sf-reason" id="syncFailReason"></span><span class="sf-retry">重試 ›</span></button>
+<button type="button" class="backup-overdue-bar" id="backupOverdueBar" hidden onclick="openBackupExport()" aria-label="備份已逾期，點此前往匯出備份"><span aria-hidden="true">🗂️</span><span class="bo-txt" id="backupOverdueText">備份已逾期，建議匯出 JSON 備份</span><span class="bo-go">匯出 ›</span></button>
 <div class="container">
 
   <!-- 首頁：月行事曆 + 當日收支明細 -->
@@ -4838,7 +4922,9 @@ body{background:radial-gradient(340px 240px at 88% -60px,rgba(242,193,78,.075),t
               <span><i class="ops-legend-return"></i>回金</span>
               <span><i class="ops-legend-trips"></i>趟數</span>
             </div>
-            <div class="chart-wrapper weekly-chart-wrap order-chart-wrap"><canvas id="orderDailyChart"></canvas></div>
+            <div class="chart-wrapper weekly-chart-wrap order-chart-wrap" id="orderChartWrap"><canvas id="orderDailyChart"></canvas></div>
+            <div class="chart-annot" id="orderChartAnnot" aria-live="polite"></div>
+            <div class="chart-swipe-hint" id="orderChartSwipeHint">左右滑圖表可切換月份</div>
             <div class="order-detail-head"><strong id="orderDetailHeading">每日接單明細</strong><small>點選日期查看日曆帳目</small></div>
             <div class="order-daily-list" id="orderDailyList"></div>
             <div class="weekly-hourly-list ops-week-only" id="weeklyHourlyList"></div>
@@ -4859,7 +4945,8 @@ body{background:radial-gradient(340px 240px at 88% -60px,rgba(242,193,78,.075),t
         </div>
       </div>
       <div class="compare-trend-head"><strong>每日營收對照</strong><div class="compare-legend"><span><i class="legend-current"></i><b id="compareCurrentLegend">本期</b></span><span><i class="legend-previous"></i><b id="comparePreviousLegend">上期同期</b></span></div></div>
-      <div class="compare-chart-wrap"><canvas id="periodTrendChart" aria-label="本期與上期營收趨勢線圖"></canvas></div>
+      <div class="compare-chart-wrap" id="compareChartWrap"><canvas id="periodTrendChart" aria-label="本期與上期營收趨勢線圖"></canvas></div>
+      <div class="chart-annot" id="compareChartAnnot" aria-live="polite"></div>
       <div class="compare-footnote" id="compareFootnote">依收入原始金額比較，未扣回金。</div>
     </section>
         </section>
@@ -4901,7 +4988,7 @@ body{background:radial-gradient(340px 240px at 88% -60px,rgba(242,193,78,.075),t
           <span class="selection-note-copy"><strong id="selectedCategoryLabel"></strong><small id="selectedCategoryMeta"></small></span>
           <button type="button" class="selection-note-clear" onclick="clearDrillCategorySelection()">取消</button>
         </div>
-        <div class="chart-wrapper">
+        <div class="chart-wrapper" id="categoryChartWrap">
           <canvas id="categoryChart"></canvas>
           <div class="doughnut-center-overlay">
             <span class="doughnut-center-label" id="doughnutCenterLabel">本期營收</span>
@@ -4944,7 +5031,9 @@ body{background:radial-gradient(340px 240px at 88% -60px,rgba(242,193,78,.075),t
       <span class="dt-search-wrap"><input type="search" id="dtSearch" placeholder="搜尋分類、備註、金額" aria-label="搜尋流水帳"><button type="button" id="dtSearchClear" aria-label="清除搜尋" hidden>✕</button></span>
       <button type="button" id="dtExport">匯出 CSV</button>
     </div>
+    <div class="dt-search-history" id="dtSearchHistory" hidden></div>
     <div class="dt-filter-chip" id="dtFilterChip" hidden></div><div class="dt-count" id="dtCount" aria-live="polite"></div>
+    <div class="dt-sticky-date" id="dtStickyDate" aria-hidden="true"><span class="ds-dot"></span><span id="dtStickyDateText"></span></div>
     <div id="dtList"></div>
     </div>
   </section>
@@ -4954,6 +5043,7 @@ body{background:radial-gradient(340px 240px at 88% -60px,rgba(242,193,78,.075),t
 
   <!-- 設定分頁 -->
   <div id="settingsView" class="tab-view" style="display:none;">
+    <div class="set-group-title">一般</div>
     <div class="set-card">
       <button type="button" class="set-row" onclick="cycleTheme()">
         <span class="set-ico"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor" stroke="none"/></svg></span>
@@ -4992,13 +5082,15 @@ body{background:radial-gradient(340px 240px at 88% -60px,rgba(242,193,78,.075),t
         <span class="set-chev">›</span>
       </button>
     </div>
-    <div class="app-version">運轉帳本 v18.16.0</div>
+    <div class="app-version">運轉帳本 v18.17.0</div>
+    <div class="set-group-title">同步</div>
     <div class="set-card">
       <div class="set-sync-info" id="settingsSyncInfo">同步狀態讀取中…</div>
       <div class="sync-history" id="syncHistory">尚無同步紀錄</div>
       <div class="set-sync-actions"><button type="button" class="btn-primary-x" onclick="syncWithCloud(true)">立即完整同步</button><button type="button" class="btn-ghost-x" onclick="restorePreSyncSnapshot()">還原同步前快照</button></div>
     </div>
     <!-- 資料管理 -->
+    <div class="set-group-title">資料與備份</div>
     <div class="chart-card fold" id="backupCard">
       <div class="fold-head" onclick="toggleFold('backupCard')">
         <span class="fold-title">資料管理</span>
@@ -5006,8 +5098,18 @@ body{background:radial-gradient(340px 240px at 88% -60px,rgba(242,193,78,.075),t
       </div>
       <div class="fold-body"><div class="fold-inner">
         <div class="backup-bar">
+          <label class="set-row backup-remind-row" for="backupRemindSelect" style="border-radius:14px;margin-bottom:6px">
+            <span class="set-ico" aria-hidden="true">⏰</span>
+            <span class="set-txt"><strong>備份提醒</strong><small>逾期未匯出 JSON 時在首頁提示</small></span>
+            <select id="backupRemindSelect" aria-label="備份提醒間隔" onchange="setBackupReminder(this.value)">
+              <option value="weekly">每週</option>
+              <option value="monthly">每月</option>
+              <option value="off">關閉</option>
+            </select>
+          </label>
+          <div class="backup-remind-note" id="backupRemindNote" aria-live="polite"></div>
           <div class="backup-grid">
-            <button type="button" class="backup-tile" onclick="exportData('json')">
+            <button type="button" class="backup-tile" id="backupExportJsonBtn" onclick="exportData('json')">
               <span class="bt-ico"><svg viewBox="0 0 24 24"><path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 20h16"/></svg></span>
               <span class="bt-lab">匯出 JSON</span>
               <span class="bt-sub">完整備份</span>
@@ -5443,7 +5545,9 @@ body{background:radial-gradient(340px 240px at 88% -60px,rgba(242,193,78,.075),t
     try { return getComputedStyle(document.documentElement).getPropertyValue(name).trim() || fb; } catch (_) { return fb; }
   }
   const _reduceMotion = !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
-  function _fmtD(n) { return `$${Number(n || 0).toLocaleString()}`; }
+  function fmtNum(n) { return Number(n || 0).toLocaleString('zh-TW'); }
+  function fmtMoney(n) { const v = Number(n || 0); return `${v < 0 ? '-' : ''}$${Math.abs(v).toLocaleString('zh-TW')}`; }
+  function _fmtD(n) { return fmtMoney(n); }
   function animNum(el, to, fmt, html) {
     if (!el) return;
     to = Number(to) || 0;
@@ -5552,7 +5656,7 @@ body{background:radial-gradient(340px 240px at 88% -60px,rgba(242,193,78,.075),t
     document.addEventListener('pointerdown', e => { if (!e.target.closest('.tx-swipe.open')) closeSwipes(); }, { passive: true });
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', _initV13); else _initV13();
-  function kpiMoney(n) { return `<span class="kpi-unit">$</span>${Number(n || 0).toLocaleString()}`; }
+  function kpiMoney(n) { return `<span class="kpi-unit">$</span>${fmtNum(n)}`; }
 
   const API_URL = 'https://script.google.com/macros/s/AKfycbwpHAJeapad907Fh3CCKeU2rPN_DKKDqG5Ti6Puv8xqLWO_MPPPpS2rJPKsPQczgzKI/exec';
   // v18.14.2 同步存取碼：預設未啟用；使用者在設定填入後才隨請求送出，Code.gs 有設定才驗證。
@@ -5923,7 +6027,7 @@ body{background:radial-gradient(340px 240px at 88% -60px,rgba(242,193,78,.075),t
     if (!host) return;
     host.innerHTML = getQuickAmounts().map(v => `<button type="button" class="quick-amt-btn" data-amount="${v}" onclick="addQuickAmount(${v}, this)">${v}</button>`).join('');
     const hint = document.getElementById('quickAmountSettingHint');
-    if (hint) hint.textContent = `目前 ${getQuickAmounts().map(v => '$'+v.toLocaleString()).join('、')}`;
+    if (hint) hint.textContent = `目前 ${getQuickAmounts().map(v => '$'+v.toLocaleString('zh-TW')).join('、')}`;
   }
   async function configureQuickAmounts() {
     const current = getQuickAmounts().join(', ');
@@ -6073,6 +6177,7 @@ body{background:radial-gradient(340px 240px at 88% -60px,rgba(242,193,78,.075),t
     const count = countPendingSyncItems();
     info.textContent = `目前狀態：${_lastSyncState}\n待補傳：${count} 項\n最後成功同步：${formatLastSyncFull()}`;
     renderSyncHistory();
+    renderBackupReminder();
   }
 
   function renderSyncMeta(stateText = '準備中') {
@@ -6508,7 +6613,7 @@ body{background:radial-gradient(340px 240px at 88% -60px,rgba(242,193,78,.075),t
     const cur = Math.max(0, parseInt(input?.value, 10) || 0);
     const curPlan = currentFestivalPlan();
     const manualDirty = !festivalCandidatePending && curPlan && cur !== curPlan.amount;
-    if (manualDirty && !(await uiConfirm(`加成金額已手動改為 $${cur.toLocaleString()}，切換方案會改回預設金額，確定切換？`, { title: '切換節日方案', okText: '切換', danger: false }))) return;
+    if (manualDirty && !(await uiConfirm(`加成金額已手動改為 $${cur.toLocaleString('zh-TW')}，切換方案會改回預設金額，確定切換？`, { title: '切換節日方案', okText: '切換', danger: false }))) return;
     delete festivalManualByCategory[String(selectedCategory)]; festivalManualTouched=false; festivalManualZero=false;
     if (festivalCandidatePending) {
       festivalSnapshot = null;
@@ -6543,7 +6648,7 @@ body{background:radial-gradient(340px 240px at 88% -60px,rgba(242,193,78,.075),t
     if (!plans.length) return '';
     const shown = plans.slice(0, 3).map(p => {
       const st = planStatus(p);
-      return `<button type="button" class="fest-pill st-${st}" onclick="openFestPlanModal()" title="${safeHtml(PLAN_STATUS_LABEL[st] || '')}">${safeHtml(p.icon)} ${safeHtml(p.name)} +$${p.amount.toLocaleString()}</button>`;
+      return `<button type="button" class="fest-pill st-${st}" onclick="openFestPlanModal()" title="${safeHtml(PLAN_STATUS_LABEL[st] || '')}">${safeHtml(p.icon)} ${safeHtml(p.name)} +$${p.amount.toLocaleString('zh-TW')}</button>`;
     }).join('');
     const more = plans.length > 3 ? `<button type="button" class="fest-pill" onclick="openFestPlanModal()">另 ${plans.length - 3} 個</button>` : '';
     return `<div>${shown}${more}</div>`;
@@ -6580,7 +6685,7 @@ body{background:radial-gradient(340px 240px at 88% -60px,rgba(242,193,78,.075),t
       const remain = fmtPlanRemain(p);
       return `<div class="fest-plan-card st-${st}">
         <div class="fest-plan-top"><span class="fest-plan-icon">${safeHtml(p.icon)}</span><span class="fest-plan-name">${safeHtml(p.name)}</span><span class="fest-plan-status">${st === 'ended' && !p.enabled ? '已結束 · 已停用' : PLAN_STATUS_LABEL[st]}</span></div>
-        <div class="fest-plan-meta">${safeHtml(fmtPlanPeriod(p))}${remain ? ` · ${remain}` : ''}<br>預設加成 <b style="color:var(--cross)">$${p.amount.toLocaleString()}</b>${p.amountIncluded ? ' · 跳錶已含加成' : ''} · 套用：${safeHtml(cats)}</div>
+        <div class="fest-plan-meta">${safeHtml(fmtPlanPeriod(p))}${remain ? ` · ${remain}` : ''}<br>預設加成 <b style="color:var(--cross)">$${p.amount.toLocaleString('zh-TW')}</b>${p.amountIncluded ? ' · 跳錶已含加成' : ''} · 套用：${safeHtml(cats)}</div>
         <div class="fest-plan-actions">
           <button type="button" data-plan-action="edit" data-plan-id="${safeHtml(String(p.id))}">${st === 'ended' ? '✎ 編輯／沿用' : '✎ 編輯'}</button>
           <button type="button" class="danger" data-plan-action="delete" data-plan-id="${safeHtml(String(p.id))}">刪除</button>
@@ -6639,7 +6744,7 @@ body{background:radial-gradient(340px 240px at 88% -60px,rgba(242,193,78,.075),t
     if (!plan) return;
     const period = (plan.start || plan.end) ? `${plan.start ? plan.start.replace('T',' ') : '未設定'} – ${plan.end ? plan.end.replace('T',' ') : '未設定'}` : '未排程';
     const active = planStatus(plan) === 'active';
-    const msg = `確定刪除「${plan.icon || '🎉'} ${plan.name}」方案？\n期間：${period}\n預設加成：$${Number(plan.amount||0).toLocaleString()}${plan.amountIncluded ? '（跳錶已含）' : ''}\n\n已記的帳不受影響（名稱與金額快照保留）。${active ? '\n\n⚠️ 此方案正在進行中，刪除後記帳不再自動帶入加成。' : ''}`;
+    const msg = `確定刪除「${plan.icon || '🎉'} ${plan.name}」方案？\n期間：${period}\n預設加成：$${Number(plan.amount||0).toLocaleString('zh-TW')}${plan.amountIncluded ? '（跳錶已含）' : ''}\n\n已記的帳不受影響（名稱與金額快照保留）。${active ? '\n\n⚠️ 此方案正在進行中，刪除後記帳不再自動帶入加成。' : ''}`;
     const ok = await uiConfirm(msg, { title: '刪除節日方案', okText: '確定刪除', danger: true });
     if (!ok) return;
     const prevPlans=JSON.parse(JSON.stringify(festivalPlans));
@@ -6738,7 +6843,7 @@ body{background:radial-gradient(340px 240px at 88% -60px,rgba(242,193,78,.075),t
     if (fest <= 0) return '';
     const icon = tx.festivalPlanIcon || '🎉';
     const name = tx.festivalPlanName || '節日加成';
-    return `${icon} ${name} +$${fest.toLocaleString()}`;
+    return `${icon} ${name} +$${fest.toLocaleString('zh-TW')}`;
   }
 
   function extractCleanNote(tx) {
@@ -6760,9 +6865,9 @@ body{background:radial-gradient(340px 240px at 88% -60px,rgba(242,193,78,.075),t
       const tip = getTxTipAmount(tx);
       let raw = Number(tx.rawAmount) || 0;
       if (!raw && ret > 0) raw = (Number(tx.amount) || 0) + ret - tip - getTxFestival(tx);
-      if (ret > 0 && raw > 0) parts.push(`原${raw.toLocaleString()}`);
-      if (ret > 0) parts.push(`回${ret.toLocaleString()}`);
-      if (tip > 0) parts.push(`小費$${tip.toLocaleString()}`);
+      if (ret > 0 && raw > 0) parts.push(`原${raw.toLocaleString('zh-TW')}`);
+      if (ret > 0) parts.push(`回${ret.toLocaleString('zh-TW')}`);
+      if (tip > 0) parts.push(`小費$${tip.toLocaleString('zh-TW')}`);
       const fest = getTxFestival(tx);
       if (fest > 0) parts.push(txFestivalLabel(tx));
     }
@@ -6882,9 +6987,9 @@ body{background:radial-gradient(340px 240px at 88% -60px,rgba(242,193,78,.075),t
     document.getElementById('daySummaryTitle').textContent=`🌙 ${d.getMonth()+1}/${d.getDate()}（${wk}）營業日摘要`;
     document.getElementById('daySummarySub').textContent=`${period} · 工時 ${formatDuration(ms)}${cross?` · 含跨午夜 ${cross} 筆`:''}`;
     document.getElementById('daySummaryGrid').innerHTML=
-      `<div><small>淨利</small><b style="color:var(--income)">$${net.toLocaleString()}</b></div><div><small>時薪</small><b>${rate?`$${rate.toLocaleString()}/h`:'--'}</b></div>`+
-      `<div><small>趟數／均價</small><b><span style="color:var(--trip)">${trips} 趟</span> · <span style="color:var(--avg)">$${avg.toLocaleString()}</span></b></div><div><small>回金／小費</small><b><span style="color:var(--deduct)">$${ded.toLocaleString()}</span> / <span style="color:var(--tip)">$${tip.toLocaleString()}</span></b></div>`+
-      `<div><small>${festNames.size?[...festNames.keys()].map(safeHtml).join('、'):'🎉 節日加成'}</small><b style="color:var(--cross)">$${fest.toLocaleString()}</b></div><div><small>實拿</small><b style="color:var(--income)">$${inc.toLocaleString()}</b></div>`;
+      `<div><small>淨利</small><b style="color:var(--income)">$${net.toLocaleString('zh-TW')}</b></div><div><small>時薪</small><b>${rate?`$${rate.toLocaleString('zh-TW')}/h`:'--'}</b></div>`+
+      `<div><small>趟數／均價</small><b><span style="color:var(--trip)">${trips} 趟</span> · <span style="color:var(--avg)">$${avg.toLocaleString('zh-TW')}</span></b></div><div><small>回金／小費</small><b><span style="color:var(--deduct)">$${ded.toLocaleString('zh-TW')}</span> / <span style="color:var(--tip)">$${tip.toLocaleString('zh-TW')}</span></b></div>`+
+      `<div><small>${festNames.size?[...festNames.keys()].map(safeHtml).join('、'):'🎉 節日加成'}</small><b style="color:var(--cross)">$${fest.toLocaleString('zh-TW')}</b></div><div><small>實拿</small><b style="color:var(--income)">$${inc.toLocaleString('zh-TW')}</b></div>`;
     setModalOpen('daySummaryBackdrop',true);
   }
   function closeDaySummary(){ setModalOpen('daySummaryBackdrop',false); }
@@ -7381,7 +7486,7 @@ body{background:radial-gradient(340px 240px at 88% -60px,rgba(242,193,78,.075),t
     }
     const delta = currentRevenue - previousRevenue;
     const pct = previousRevenue > 0 ? (delta / previousRevenue) * 100 : null;
-    const deltaText = `${delta > 0 ? '+' : delta < 0 ? '−' : ''}$${Math.abs(delta).toLocaleString()}`;
+    const deltaText = `${delta > 0 ? '+' : delta < 0 ? '−' : ''}$${Math.abs(delta).toLocaleString('zh-TW')}`;
     const direction = delta > 0 ? '增加' : delta < 0 ? '減少' : '持平';
     const chipText = isWeek ? `${fmtMD(currentStart)}–${fmtMD(currentEnd)}` : currentPeriodName;
     const chip = document.getElementById('comparePeriodChip');
@@ -7396,7 +7501,7 @@ body{background:radial-gradient(340px 240px at 88% -60px,rgba(242,193,78,.075),t
     if (chip) chip.textContent = chipText;
     if (heading) heading.textContent = isWeek ? '本週對前週' : '本期對上期';
     if (currentLabelEl) currentLabelEl.textContent = currentLabel;
-    if (currentValueEl) currentValueEl.textContent = `$${currentRevenue.toLocaleString()}`;
+    if (currentValueEl) currentValueEl.textContent = `$${currentRevenue.toLocaleString('zh-TW')}`;
     if (deltaValueEl) {
       deltaValueEl.textContent = deltaText;
       deltaValueEl.classList.toggle('is-up', delta > 0);
@@ -7420,6 +7525,11 @@ body{background:radial-gradient(340px 240px at 88% -60px,rgba(242,193,78,.075),t
       }
     }
 
+    const _curVals = currentBins.filter(v => v != null);
+    const _maxCur = _curVals.length ? Math.max(..._curVals) : 0;
+    const _maxIdx = _curVals.length ? currentBins.indexOf(_maxCur) : -1;
+    const _avgCur = _curVals.length ? Math.round(currentRevenue / _curVals.length) : 0;
+    updateChartAnnot('compareChartAnnot', _maxIdx >= 0 && _maxCur > 0 ? (labels[_maxIdx] || '') : '', _maxCur, _avgCur, viewMode === 'year' && !isWeek ? '每月平均' : '每日平均');
     if (periodTrendChartInstance) {
       periodTrendChartInstance.destroy();
       periodTrendChartInstance = null;
@@ -7430,15 +7540,16 @@ body{background:radial-gradient(340px 240px at 88% -60px,rgba(242,193,78,.075),t
         type: 'line',
         data: { labels, datasets: [
           { label: isWeek ? '本週' : currentPeriodName, data: currentBins, borderColor: '#64D2FF', backgroundColor: 'rgba(100,210,255,.12)', borderWidth: 2.5, pointRadius: ctx => ctx.raw != null && ctx.raw === Math.max(...currentBins.filter(v => v != null)) && ctx.raw > 0 ? 4 : 0, pointBackgroundColor: '#64D2FF', pointHoverRadius: 5, tension: .32, fill: true, spanGaps: false },
-          { label: isWeek ? '前週同期' : `${previousPeriodName}同期`, data: previousBins, borderColor: '#A1A1AA', backgroundColor: 'transparent', borderWidth: 1.8, borderDash: [5, 4], pointRadius: 0, pointHoverRadius: 4, tension: .32, fill: false, spanGaps: false }
+          { label: isWeek ? '前週同期' : `${previousPeriodName}同期`, data: previousBins, borderColor: '#A1A1AA', backgroundColor: 'transparent', borderWidth: 1.8, borderDash: [5, 4], pointRadius: 0, pointHoverRadius: 4, tension: .32, fill: false, spanGaps: false },
+          { label: '平均', data: currentBins.map(v => v == null ? null : (_avgCur || null)), borderColor: '#F2C14E', backgroundColor: 'transparent', borderWidth: 1.6, borderDash: [6, 5], pointRadius: 0, pointHoverRadius: 0, tension: 0, fill: false, spanGaps: false }
         ] },
         options: {
           responsive: true, maintainAspectRatio: false,
           interaction: { mode: 'index', intersect: false },
-          plugins: { legend: { display: false }, tooltip: { displayColors: true, callbacks: { label: ctx => `${ctx.dataset.label}：$${Number(ctx.raw || 0).toLocaleString()}` } } },
+          plugins: { legend: { display: false }, tooltip: { displayColors: true, callbacks: { label: ctx => `${ctx.dataset.label}：$${Number(ctx.raw || 0).toLocaleString('zh-TW')}` } } },
           scales: {
             x: { grid: { display: false }, ticks: { font: { size: 10 }, color: cssVar('--text-muted', '#8E8E93'), maxTicksLimit: isWeek ? 7 : (viewMode === 'month' ? 7 : 6), maxRotation: 0 } },
-            y: { beginAtZero: true, grid: { color: 'rgba(128,128,128,.07)' }, ticks: { font: { size: 10 }, color: cssVar('--text-muted', '#8E8E93'), maxTicksLimit: 4, callback: value => `$${Number(value).toLocaleString()}` } }
+            y: { beginAtZero: true, grid: { color: 'rgba(128,128,128,.07)' }, ticks: { font: { size: 10 }, color: cssVar('--text-muted', '#8E8E93'), maxTicksLimit: 4, callback: value => `$${Number(value).toLocaleString('zh-TW')}` } }
           }
         }
       });
@@ -7449,7 +7560,7 @@ body{background:radial-gradient(340px 240px at 88% -60px,rgba(242,193,78,.075),t
   var detailFilter = 'all';
   var detailRenderLimit = 200;
   var detailOpen = new Set();
-  const dtMoney = v => `${v < 0 ? '-' : ''}$${Math.abs(v).toLocaleString()}`;
+  const dtMoney = v => fmtMoney(v);
   const dtIsReturn = t => t.type === 'expense' && (isFixedDeductExpense(t) || isOtherDeductExpense(t));
 
   var detailRange = false;
@@ -7507,12 +7618,12 @@ body{background:radial-gradient(340px 240px at 88% -60px,rgba(242,193,78,.075),t
     const expanded = detailOpen.has('tx:'+String(t.id));
     const detailRowsHtml = [
       ['營業日', t.date || '—'], ...(validTxTime(t) ? [['實際日期時間', formatActualDateTime(t)]] : []), ['類型', inc ? '收入' : (dtIsReturn(t) ? '回金支出' : '一般支出')],
-      ['分類', `${cat.icon || ''} ${cat.name || '未分類'}`], ['帳目金額', `${inc ? '+' : '-'}$${Number(t.amount || 0).toLocaleString()}`],
-      ...(inc && (t.rawAmount != null || getTxReturnTotal(t) > 0 || getTxTipAmount(t) > 0 || getTxFestival(t) > 0) ? [['原始總金額', `$${getTxGrossRevenue(t).toLocaleString()}`]] : []),
-      ...(inc && Number(t.deduction) > 0 ? [['自動回金', `$${Number(t.deduction).toLocaleString()}`]] : []),
-      ...(inc && Number(t.otherReturnAmount) > 0 ? [['其他回金', `$${Number(t.otherReturnAmount).toLocaleString()}`]] : []),
-      ...(inc && Number(t.tipFee) > 0 ? [['小費', `$${Number(t.tipFee).toLocaleString()}`]] : []),
-      ...(inc && getTxFestival(t) > 0 ? [[`${t.festivalPlanIcon || '🎉'} ${t.festivalPlanName || '節日加成'}加成`, `$${getTxFestival(t).toLocaleString()}`]] : []),
+      ['分類', `${cat.icon || ''} ${cat.name || '未分類'}`], ['帳目金額', `${inc ? '+' : '-'}$${Number(t.amount || 0).toLocaleString('zh-TW')}`],
+      ...(inc && (t.rawAmount != null || getTxReturnTotal(t) > 0 || getTxTipAmount(t) > 0 || getTxFestival(t) > 0) ? [['原始總金額', `$${getTxGrossRevenue(t).toLocaleString('zh-TW')}`]] : []),
+      ...(inc && Number(t.deduction) > 0 ? [['自動回金', `$${Number(t.deduction).toLocaleString('zh-TW')}`]] : []),
+      ...(inc && Number(t.otherReturnAmount) > 0 ? [['其他回金', `$${Number(t.otherReturnAmount).toLocaleString('zh-TW')}`]] : []),
+      ...(inc && Number(t.tipFee) > 0 ? [['小費', `$${Number(t.tipFee).toLocaleString('zh-TW')}`]] : []),
+      ...(inc && getTxFestival(t) > 0 ? [[`${t.festivalPlanIcon || '🎉'} ${t.festivalPlanName || '節日加成'}加成`, `$${getTxFestival(t).toLocaleString('zh-TW')}`]] : []),
       ...(inc && t.calcMode ? [['計算方式', ({opt1:'固定回金',opt2:'固定＋百回',opt3:'其他'}[t.calcMode] || t.calcMode)]] : []),
       ...(validTxTime(t) ? [['記錄時間', new Date(validTxTime(t)).toLocaleString('zh-TW', { hour12: false })]] : []),
       ['備註', extractCleanNote(t) || '無'],
@@ -7521,7 +7632,7 @@ body{background:radial-gradient(340px 240px at 88% -60px,rgba(242,193,78,.075),t
     return `<div class="dt-swipe ${expanded ? 'expanded' : ''}${isCrossMidnightTx(t) ? ' late' : ''}" data-txid="${id}"><div class="dt-main"><div class="dt-row" role="button" tabindex="0" aria-expanded="${expanded}" aria-label="${expanded ? '收合' : '展開'}${safeHtml(cat.name)}帳目詳細資訊">
       <span class="dt-ico" style="--cat:${safeCategoryColor(cat.color)}">${safeHtml(cat.icon)}</span>
       <span class="dt-name">${safeHtml(cat.name)}<small>${noteHtml}</small></span>
-      <span class="dt-amt ${inc ? 'inc-color' : 'exp-color'}">${inc ? '+' : '-'}$${Number(t.amount || 0).toLocaleString()}${inc && getTxReturnTotal(t) > 0 ? `<small>回金 -$${getTxReturnTotal(t).toLocaleString()}</small>` : ''}${inc && getTxFestival(t) > 0 ? `<small class="dt-fest">${safeHtml(txFestivalLabel(t))}</small>` : ''}</span>
+      <span class="dt-amt ${inc ? 'inc-color' : 'exp-color'}">${inc ? '+' : '-'}$${Number(t.amount || 0).toLocaleString('zh-TW')}${inc && getTxReturnTotal(t) > 0 ? `<small>回金 -$${getTxReturnTotal(t).toLocaleString('zh-TW')}</small>` : ''}${inc && getTxFestival(t) > 0 ? `<small class="dt-fest">${safeHtml(txFestivalLabel(t))}</small>` : ''}</span>
     </div><div class="dt-detail-panel" ${expanded ? '' : 'hidden'}>${detailRowsHtml}</div></div><button type="button" class="dt-act dt-edit" data-id="${id}">修改</button><button type="button" class="dt-act dt-del" data-id="${id}">刪除</button></div>`;
   }
 
@@ -7540,7 +7651,7 @@ body{background:radial-gradient(340px 240px at 88% -60px,rgba(242,193,78,.075),t
       const subtotal = detailFilterTotal(items); const net = subtotal.value;
       const wd = '日一二三四五六'[new Date(date + 'T00:00').getDay()];
       let sepDone=false; const rowsHtml=items.map(t=>{ let pre=''; if(!sepDone && isCrossMidnightTx(t)){ pre=crossSepHtml(t); sepDone=true; } return pre+dtRow(t); }).join('');
-      return `<section class="dt-day"><h3><span>${Number(date.slice(5, 7))}/${Number(date.slice(8, 10))}（${wd}）營業日</span><span>${subtotal.label} ${dtMoney(net)}</span></h3><div class="dt-card">${rowsHtml}</div></section>`;
+      return `<section class="dt-day" data-date="${date}" data-label="${Number(date.slice(5, 7))}/${Number(date.slice(8, 10))}（${wd}）營業日"><h3><span>${Number(date.slice(5, 7))}/${Number(date.slice(8, 10))}（${wd}）營業日</span><span>${subtotal.label} ${dtMoney(net)}</span></h3><div class="dt-card">${rowsHtml}</div></section>`;
     }).join('');
   }
 
@@ -7564,6 +7675,7 @@ body{background:radial-gradient(340px 240px at 88% -60px,rgba(242,193,78,.075),t
     const q = document.getElementById('dtSearch').value.trim();
     const clearBtn = document.getElementById('dtSearchClear');
     if (clearBtn) clearBtn.hidden = !q;
+    renderDtSearchHistory();
     const chip = document.getElementById('dtFilterChip');
     if (chip) {
       const label = detailCategoryFilter ? `分類：${detailCategoryFilter.label}` : detailReturnSource ? (detailReturnSource === 'fixed' ? '固定回金' : '其他回金') : '';
@@ -7580,11 +7692,12 @@ body{background:radial-gradient(340px 240px at 88% -60px,rgba(242,193,78,.075),t
       box.innerHTML = searching
         ? '<p class="dt-empty"><span class="empty-moon">🌙</span><strong>搜尋不到符合的帳目</strong><span>換個關鍵字，或清除搜尋與篩選再看。</span></p>'
         : '<p class="dt-empty"><span class="empty-moon">🌙</span><strong>這期還沒有帳目</strong><span>夜還長，跑到第一趟就記下來吧。</span></p>';
+      updateDtStickyDate();
       return;
     }
     const visibleRows = rows.slice(0, detailRenderLimit);
     const moreHtml = rows.length > visibleRows.length ? `<button type="button" class="dt-load-more" onclick="loadMoreDetail()">載入更多（已顯示 ${visibleRows.length} / ${rows.length} 筆）</button>` : '';
-    if (detailRange ? r.days <= 62 : viewMode === 'month') { box.innerHTML = dtDays(visibleRows) + moreHtml; return; }
+    if (detailRange ? r.days <= 62 : viewMode === 'month') { box.innerHTML = dtDays(visibleRows) + moreHtml; updateDtStickyDate(); return; }
     const months = new Map();
     visibleRows.forEach(t => { const k = t.date.slice(0, 7); if (!months.has(k)) months.set(k, []); months.get(k).push(t); });
     const monthTotals = new Map();
@@ -7598,6 +7711,7 @@ body{background:radial-gradient(340px 240px at 88% -60px,rgba(242,193,78,.075),t
       return `<details class="dt-month" data-m="${k}" ${open ? 'open' : ''}><summary><strong>${detailRange ? k.replace('-', '/') : Number(k.slice(5)) + ' 月'}</strong><span>${allItems.length} 筆</span>${summaryHtml}</summary>${dtDays(items)}</details>`;
     }).join('') + moreHtml;
     box.querySelectorAll('details').forEach(d => d.addEventListener('toggle', () => { d.open ? detailOpen.add('m:'+d.dataset.m) : detailOpen.delete('m:'+d.dataset.m); }));
+    updateDtStickyDate();
   }
 
   function loadMoreDetail() { detailRenderLimit += 200; renderDetail(); }
@@ -7679,7 +7793,7 @@ body{background:radial-gradient(340px 240px at 88% -60px,rgba(242,193,78,.075),t
     const max = rows.length ? rows[0][1].total : 1;
     host.hidden = false;
     host.innerHTML = `<h4>🎉 節日加成分方案（均價不含加成）</h4>` + rows.map(([name, v]) =>
-      `<div class="fest-bd-row"><span>${safeHtml(name)} <small>${v.count} 筆 · 平均 $${Math.round(v.total / v.count).toLocaleString()}</small></span><b style="color:var(--cross)">$${v.total.toLocaleString()}</b><span class="fest-bd-bar"><i style="width:${Math.max(4, Math.round(v.total / max * 100))}%"></i></span></div>`
+      `<div class="fest-bd-row"><span>${safeHtml(name)} <small>${v.count} 筆 · 平均 $${Math.round(v.total / v.count).toLocaleString('zh-TW')}</small></span><b style="color:var(--cross)">$${v.total.toLocaleString('zh-TW')}</b><span class="fest-bd-bar"><i style="width:${Math.max(4, Math.round(v.total / max * 100))}%"></i></span></div>`
     ).join('');
   }
 
@@ -7731,7 +7845,7 @@ body{background:radial-gradient(340px 240px at 88% -60px,rgba(242,193,78,.075),t
       const cls = p > 0.05 ? 'up' : p < -0.05 ? 'down' : 'flat';
       return `<b class="${cls}">${arrow} ${Math.abs(p).toFixed(0)}%</b>`;
     };
-    el.innerHTML = `${curLabel} vs ${prevLabel}：淨利 ${fmtPct(cur.net, prev.net)} · 營收 ${fmtPct(cur.gross, prev.gross)} · 趟數 ${cur.trips.toLocaleString()} / ${prev.trips.toLocaleString()} 趟`;
+    el.innerHTML = `${curLabel} vs ${prevLabel}：淨利 ${fmtPct(cur.net, prev.net)} · 營收 ${fmtPct(cur.gross, prev.gross)} · 趟數 ${cur.trips.toLocaleString('zh-TW')} / ${prev.trips.toLocaleString('zh-TW')} 趟`;
   }
   function renderYearReview() {
     const el = document.getElementById('yearReview');
@@ -7754,9 +7868,9 @@ body{background:radial-gradient(340px 240px at 88% -60px,rgba(242,193,78,.075),t
     if (!st.trips && !st.net) { el.hidden = true; el.innerHTML = ''; return; }
     el.hidden = false;
     el.innerHTML = `<h4>🌙 ${y} 年度回顧</h4><div class="year-review-grid">
-      <div><span>總趟數</span><strong>${st.trips.toLocaleString()} 趟</strong><small>淨利 $${st.net.toLocaleString()}</small></div>
-      <div><span>最高單日實拿</span><strong>${bestDay ? '$' + Math.round(bestDay.v).toLocaleString() : '—'}</strong><small>${bestDay ? bestDay.d.slice(5).replace('-', '/') : ''}</small></div>
-      <div><span>🎉 節日加成</span><strong style="color:var(--cross)">$${st.fest.toLocaleString()}</strong><small>${bestMonth ? '最佳月份 ' + Number(bestMonth.m.slice(5)) + ' 月' : ''}</small></div>
+      <div><span>總趟數</span><strong>${st.trips.toLocaleString('zh-TW')} 趟</strong><small>淨利 $${st.net.toLocaleString('zh-TW')}</small></div>
+      <div><span>最高單日實拿</span><strong>${bestDay ? '$' + Math.round(bestDay.v).toLocaleString('zh-TW') : '—'}</strong><small>${bestDay ? bestDay.d.slice(5).replace('-', '/') : ''}</small></div>
+      <div><span>🎉 節日加成</span><strong style="color:var(--cross)">$${st.fest.toLocaleString('zh-TW')}</strong><small>${bestMonth ? '最佳月份 ' + Number(bestMonth.m.slice(5)) + ' 月' : ''}</small></div>
     </div>`;
   }
   const HEAT_SLOTS = [
@@ -7812,23 +7926,23 @@ body{background:radial-gradient(340px 240px at 88% -60px,rgba(242,193,78,.075),t
     const cells = grid.map((row, wd) =>
       `<span class="heat-day">${wk[wd]}</span>` + row.map((c, bin) => {
         const isBest = best && best.wd === wd && best.bin === bin;
-        return `<button type="button" class="heat-cell lv${level(c.take)}${isBest ? ' best' : ''}" data-wd="${wd}" data-bin="${bin}" aria-label="週${wk[wd]} ${range(bin)} 實拿 $${Math.round(c.take).toLocaleString()} ${c.count}趟">${isBest ? '★' : ''}</button>`;
+        return `<button type="button" class="heat-cell lv${level(c.take)}${isBest ? ' best' : ''}" data-wd="${wd}" data-bin="${bin}" aria-label="週${wk[wd]} ${range(bin)} 實拿 $${Math.round(c.take).toLocaleString('zh-TW')} ${c.count}趟">${isBest ? '★' : ''}</button>`;
       }).join('')
     ).join('');
     const top3 = ranked.slice(0, 3).map((c, i) =>
-      `<div class="heat-top-row"><span class="heat-rank">${i + 1}</span><span>週${wk[c.wd]} ${range(c.bin)}</span><b>$${Math.round(c.take).toLocaleString()}</b><small>${c.count} 趟</small></div>`).join('');
+      `<div class="heat-top-row"><span class="heat-rank">${i + 1}</span><span>週${wk[c.wd]} ${range(c.bin)}</span><b>$${Math.round(c.take).toLocaleString('zh-TW')}</b><small>${c.count} 趟</small></div>`).join('');
     box.innerHTML = `<div class="heat-box"><div class="heat-title"><span>🔥 最賺時段</span><small>星期×時段 · 依實拿</small></div>
       <div class="heat-grid heat-grid4">${head}${cells}</div>
       <div class="heat-legend"><span>少</span>${[1,2,3,4,5].map(l => `<i class="lv${l}"></i>`).join('')}<span>多</span><span class="heat-legend-star">★ 最賺</span></div>
       <div class="heat-top"><div class="heat-top-title">最賺 TOP3 時段</div>${top3}</div>
-      <div class="heat-detail" id="heatDetail">${best ? `★ 週${wk[best.wd]} ${range(best.bin)} · 實拿 <b>$${Math.round(best.take).toLocaleString()}</b> · ${best.count} 趟（點格子看其他時段）` : ''}</div></div>`;
+      <div class="heat-detail" id="heatDetail">${best ? `★ 週${wk[best.wd]} ${range(best.bin)} · 實拿 <b>$${Math.round(best.take).toLocaleString('zh-TW')}</b> · ${best.count} 趟（點格子看其他時段）` : ''}</div></div>`;
     box.querySelectorAll('.heat-cell').forEach(cell => cell.addEventListener('click', () => {
       box.querySelectorAll('.heat-cell.sel').forEach(x => x.classList.remove('sel'));
       cell.classList.add('sel');
       const wd = Number(cell.dataset.wd), bin = Number(cell.dataset.bin);
       const c = grid[wd][bin];
       const d = document.getElementById('heatDetail');
-      if (d) d.innerHTML = `週${wk[wd]} ${range(bin)} · 實拿 <b>$${Math.round(c.take).toLocaleString()}</b> · ${c.count} 趟`;
+      if (d) d.innerHTML = `週${wk[wd]} ${range(bin)} · 實拿 <b>$${Math.round(c.take).toLocaleString('zh-TW')}</b> · ${c.count} 趟`;
     }));
   }
   function renderAll() {
@@ -7844,7 +7958,7 @@ body{background:radial-gradient(340px 240px at 88% -60px,rgba(242,193,78,.075),t
     const inc = agg.gross, opExp = agg.expense, totalDeduction = agg.returns, grossRevenue = agg.gross, festivalTotal = agg.festival;
     const net = agg.net;
 
-    animNum(document.getElementById('netAmount'), net, v => `${v < 0 ? '-' : ''}$${Math.abs(v).toLocaleString()}`);
+    animNum(document.getElementById('netAmount'), net, v => `${v < 0 ? '-' : ''}$${Math.abs(v).toLocaleString('zh-TW')}`);
     document.getElementById('netAmount').style.color = net >= 0 ? 'var(--text)' : 'var(--income)';
     animNum(document.getElementById('totalIncome'), inc, _fmtD);
     animNum(document.getElementById('totalExpense'), opExp, _fmtD);
@@ -7869,8 +7983,8 @@ body{background:radial-gradient(340px 240px at 88% -60px,rgba(242,193,78,.075),t
     const isMet = targetVal > 0 && targetInc >= targetVal;
     const isOver = targetVal > 0 && targetInc > targetVal;
     document.getElementById('targetLabel').textContent = isMet
-      ? `${viewMode === 'month' ? '本月' : '年度'}營收目標 $${targetVal.toLocaleString()}`
-      : `${viewMode === 'month' ? '本月' : '年度'}營收目標 ($${targetVal.toLocaleString()})：達成率 ${targetPct}%`;
+      ? `${viewMode === 'month' ? '本月' : '年度'}營收目標 $${targetVal.toLocaleString('zh-TW')}`
+      : `${viewMode === 'month' ? '本月' : '年度'}營收目標 ($${targetVal.toLocaleString('zh-TW')})：達成率 ${targetPct}%`;
     document.getElementById('targetPct').textContent = `${targetPct}%`;
     document.getElementById('targetProgressBar').style.width = `${displayPct}%`;
     const gap = Math.max(0, targetVal - targetInc);
@@ -7879,9 +7993,9 @@ body{background:radial-gradient(340px 240px at 88% -60px,rgba(242,193,78,.075),t
     const end = viewMode === 'month' ? new Date(currentYear, currentMonth + 1, 0) : new Date(currentYear, 11, 31);
     const daysLeft = today > end ? 0 : Math.round((end - (today > start ? today : start)) / 864e5) + 1;
     document.getElementById('targetPlan').innerHTML = !(targetVal > 0) ? '' : !gap
-      ? `<div class="target-plan-row target-plan-done"><span>✓ 已達成目標</span><b>$${(targetInc - targetVal).toLocaleString()}</b></div>`
-      : `<div class="target-plan-row target-plan-gap"><span>◎ 還差金額</span><b>$${gap.toLocaleString()}</b></div>` + (daysLeft
-        ? `<button type="button" class="target-plan-row target-plan-daily" aria-label="每日建議營收，點擊試算休假天數" title="點擊試算休假天數" onclick="openTargetRestCalculator(${daysLeft},${gap})"><span>↗ 每日建議營收</span><b>$${Math.ceil(gap / daysLeft).toLocaleString()}</b></button>`
+      ? `<div class="target-plan-row target-plan-done"><span>✓ 已達成目標</span><b>$${(targetInc - targetVal).toLocaleString('zh-TW')}</b></div>`
+      : `<div class="target-plan-row target-plan-gap"><span>◎ 還差金額</span><b>$${gap.toLocaleString('zh-TW')}</b></div>` + (daysLeft
+        ? `<button type="button" class="target-plan-row target-plan-daily" aria-label="每日建議營收，點擊試算休假天數" title="點擊試算休假天數" onclick="openTargetRestCalculator(${daysLeft},${gap})"><span>↗ 每日建議營收</span><b>$${Math.ceil(gap / daysLeft).toLocaleString('zh-TW')}</b></button>`
         : '<div class="target-plan-row target-plan-period-ended"><span>這段期間</span><b>已結束</b></div>');
     const tBox = document.getElementById('targetBox');
     const tBadge = document.getElementById('targetMetBadge');
@@ -7905,14 +8019,14 @@ body{background:radial-gradient(340px 240px at 88% -60px,rgba(242,193,78,.075),t
     }
     if (tHint) {
       tHint.textContent = isOver
-        ? `已超出目標 $${(targetInc - targetVal).toLocaleString()} · 點此修改 ✎`
+        ? `已超出目標 $${(targetInc - targetVal).toLocaleString('zh-TW')} · 點此修改 ✎`
         : (isMet ? '恭喜達標！點此可調整下一階段目標 ✎' : '點此修改目標 ✎');
     }
 
     const incomeTxList = periodList.filter(t => t.type === 'income');
     const totalCount = incomeTxList.length;
     const orderFoldSummary = document.getElementById('orderFoldSummary');
-    if (orderFoldSummary) orderFoldSummary.textContent = `$${inc.toLocaleString()} · ${totalCount} 趟`;
+    if (orderFoldSummary) orderFoldSummary.textContent = `$${inc.toLocaleString('zh-TW')} · ${totalCount} 趟`;
     const dailyAvgPrice = agg.avgPrice;
     const activeDaysSet = new Set(incomeTxList.map(t => t.date));
     const activeDaysCount = activeDaysSet.size;
@@ -7921,7 +8035,7 @@ body{background:radial-gradient(340px 240px at 88% -60px,rgba(242,193,78,.075),t
     animNum(document.getElementById('statDailyAvgPrice'), dailyAvgPrice, _fmtD);
     animNum(document.getElementById('statDailyAvgRevenue'), dailyAvgRevenue, _fmtD);
     const tripsEl = document.getElementById('statTotalTrips');
-    if (tripsEl) tripsEl.textContent = `${totalCount.toLocaleString()} 趟`;
+    if (tripsEl) tripsEl.textContent = `${totalCount.toLocaleString('zh-TW')} 趟`;
 
     // 營運分析分頁沒開啟時不重畫（切過去時 switchTab 會畫），記帳與同步後更快。
     if (isChartTabVisible()) {
@@ -8003,7 +8117,7 @@ body{background:radial-gradient(340px 240px at 88% -60px,rgba(242,193,78,.075),t
         + (incomeLevel ? ` income-lvl-${incomeLevel}` : '');
       cell.dataset.date = dStr;
       cell.onclick = () => selectDate(dStr);
-      const incomeLabel = `$${dayInc.toLocaleString()}`;
+      const incomeLabel = `$${dayInc.toLocaleString('zh-TW')}`;
       if (incomeLevel) cell.title = `當日收入 ${incomeLabel} · 熱度 ${incomeLevel}/4`;
       const badgeHtml = (dayInc > 0 || dayExp > 0)
         ? `<div class="cal-badge-inc" title="當日收入 ${incomeLabel}" aria-label="當日收入 ${incomeLabel}">${dayInc}</div>`
@@ -8088,7 +8202,7 @@ body{background:radial-gradient(340px 240px at 88% -60px,rgba(242,193,78,.075),t
     const dayTake = dayGross - dayDeduct + dayTip + dayFest;
     const dayNet = dayTake - dayExpense;
     const dayAvgPrice = dayOrderCount > 0 ? Math.round(dayGross / dayOrderCount) : 0;
-    animNum(document.getElementById('dayTakeHome'), dayTake, v => `<small>$</small>${Math.round(v).toLocaleString()}`, true);
+    animNum(document.getElementById('dayTakeHome'), dayTake, v => `<small>$</small>${Math.round(v).toLocaleString('zh-TW')}`, true);
     animNum(document.getElementById('dayNetProfit'), dayNet, kpiMoney, true);
     animNum(document.getElementById('dayExpenseTotal'), dayExpense, kpiMoney, true);
     animNum(document.getElementById('dayReturnTotal'), dayDeduct, kpiMoney, true);
@@ -8097,7 +8211,7 @@ body{background:radial-gradient(340px 240px at 88% -60px,rgba(242,193,78,.075),t
     const dayKpiGridEl = document.getElementById('dayKpiGrid');
     if (dayKpiGridEl) { dayKpiGridEl.classList.toggle('no-fest', !(dayFest > 0)); dayKpiGridEl.classList.toggle('has-fest', dayFest > 0); }
     const formulaEl = document.getElementById('dayKpiFormula');
-    if (formulaEl) formulaEl.textContent = `營收 $${dayGross.toLocaleString()} − 回金 $${dayDeduct.toLocaleString()} ＋ 小費 $${dayTip.toLocaleString()}${dayFest > 0 ? ` ＋ 節日加成 $${dayFest.toLocaleString()}` : ''} ＝ 實拿 $${dayTake.toLocaleString()}；實拿 − 支出 $${dayExpense.toLocaleString()} ＝ 淨利 $${dayNet.toLocaleString()} · 均價 $${dayAvgPrice.toLocaleString()}`;
+    if (formulaEl) formulaEl.textContent = `營收 $${dayGross.toLocaleString('zh-TW')} − 回金 $${dayDeduct.toLocaleString('zh-TW')} ＋ 小費 $${dayTip.toLocaleString('zh-TW')}${dayFest > 0 ? ` ＋ 節日加成 $${dayFest.toLocaleString('zh-TW')}` : ''} ＝ 實拿 $${dayTake.toLocaleString('zh-TW')}；實拿 − 支出 $${dayExpense.toLocaleString('zh-TW')} ＝ 淨利 $${dayNet.toLocaleString('zh-TW')} · 均價 $${dayAvgPrice.toLocaleString('zh-TW')}`;
     renderShiftCard();
 
     const listEl = document.getElementById('listView');
@@ -8158,7 +8272,7 @@ body{background:radial-gradient(340px 240px at 88% -60px,rgba(242,193,78,.075),t
           </div>
           <div class="tx-right">
             <span class="tx-amount-stack">
-              <span class="tx-amount ${isInc ? 'inc-color' : 'exp-color'}">${isInc ? '+' : '-'}$${Number(t.amount || 0).toLocaleString()}</span>
+              <span class="tx-amount ${isInc ? 'inc-color' : 'exp-color'}">${isInc ? '+' : '-'}$${Number(t.amount || 0).toLocaleString('zh-TW')}</span>
               ${deductBadge}
             </span>
           </div>
@@ -8197,13 +8311,13 @@ body{background:radial-gradient(340px 240px at 88% -60px,rgba(242,193,78,.075),t
         dayOrderCount += 1;
         itemSignedSum += Number(t.amount) || 0;
         const _ret=getTxReturnTotal(t);
-        itemLines.push(`• [收入] ${cat.name} +$${t.amount.toLocaleString()}${_ret>0?`（原$${getTxGrossRevenue(t).toLocaleString()} 回-$${_ret.toLocaleString()}${getTxTipAmount(t)>0?` 小費+$${getTxTipAmount(t).toLocaleString()}`:''}）`:''}${getTxFestival(t) > 0 ? `（含${txFestivalLabel(t)}）` : ''}${noteSuffix}`);
+        itemLines.push(`• [收入] ${cat.name} +$${t.amount.toLocaleString('zh-TW')}${_ret>0?`（原$${getTxGrossRevenue(t).toLocaleString('zh-TW')} 回-$${_ret.toLocaleString('zh-TW')}${getTxTipAmount(t)>0?` 小費+$${getTxTipAmount(t).toLocaleString('zh-TW')}`:''}）`:''}${getTxFestival(t) > 0 ? `（含${txFestivalLabel(t)}）` : ''}${noteSuffix}`);
       } else {
         dayExp += t.amount;
         itemSignedSum -= Number(t.amount) || 0;
         const _isRet = isFixedDeductExpense(t) || isOtherDeductExpense(t);
         if (_isRet) { dayDeduct += t.amount; manualReturn += Number(t.amount) || 0; }
-        itemLines.push(`• [${_isRet?'回金支出':'支出'}] ${cat.name} -$${t.amount.toLocaleString()}${_isRet?'（已計入上方回金）':''}${noteSuffix}`);
+        itemLines.push(`• [${_isRet?'回金支出':'支出'}] ${cat.name} -$${t.amount.toLocaleString('zh-TW')}${_isRet?'（已計入上方回金）':''}${noteSuffix}`);
       }
     });
 
@@ -8211,15 +8325,15 @@ body{background:radial-gradient(340px 240px at 88% -60px,rgba(242,193,78,.075),t
 
     const summaryText = [
       `📅 運轉帳本明細 (${selectedDateStr.slice(5).replace('-','/')} 營業日)`,
-      `單數：${dayOrderCount} 筆｜均價：$${dayAvgPrice.toLocaleString()}`,
-      `營收：$${agg.gross.toLocaleString()}｜回金：$${dayDeduct.toLocaleString()}｜小費：$${dayTip.toLocaleString()}｜節日加成：$${dayFest.toLocaleString()}`,
-      `實收：$${dayInc.toLocaleString()}｜支出：$${dayExp.toLocaleString()}｜淨利：$${dayNet.toLocaleString()}`,
+      `單數：${dayOrderCount} 筆｜均價：$${dayAvgPrice.toLocaleString('zh-TW')}`,
+      `營收：$${agg.gross.toLocaleString('zh-TW')}｜回金：$${dayDeduct.toLocaleString('zh-TW')}｜小費：$${dayTip.toLocaleString('zh-TW')}｜節日加成：$${dayFest.toLocaleString('zh-TW')}`,
+      `實收：$${dayInc.toLocaleString('zh-TW')}｜支出：$${dayExp.toLocaleString('zh-TW')}｜淨利：$${dayNet.toLocaleString('zh-TW')}`,
       `------------------`,
       ...(itemLines.length > 0 ? itemLines : ['（當日無收支紀錄）']),
       ...(itemLines.length > 0 ? [`------------------`, (()=>{ const diff=dayNet-itemSignedSum;
-        if (diff===0) return `明細合計：$${itemSignedSum.toLocaleString()}（＝淨利 $${dayNet.toLocaleString()}）`;
-        if (manualReturn>0 && diff===manualReturn) return `明細合計：$${itemSignedSum.toLocaleString()}（加回已計入實收的手動回金 $${manualReturn.toLocaleString()} ＝ 淨利 $${dayNet.toLocaleString()}）`;
-        return `明細合計：$${itemSignedSum.toLocaleString()}｜淨利：$${dayNet.toLocaleString()}（差額 $${diff.toLocaleString()}${manualReturn>0?`，含已計入實收的手動回金 $${manualReturn.toLocaleString()}`:''}）`; })()] : [])
+        if (diff===0) return `明細合計：$${itemSignedSum.toLocaleString('zh-TW')}（＝淨利 $${dayNet.toLocaleString('zh-TW')}）`;
+        if (manualReturn>0 && diff===manualReturn) return `明細合計：$${itemSignedSum.toLocaleString('zh-TW')}（加回已計入實收的手動回金 $${manualReturn.toLocaleString('zh-TW')} ＝ 淨利 $${dayNet.toLocaleString('zh-TW')}）`;
+        return `明細合計：$${itemSignedSum.toLocaleString('zh-TW')}｜淨利：$${dayNet.toLocaleString('zh-TW')}（差額 $${diff.toLocaleString('zh-TW')}${manualReturn>0?`，含已計入實收的手動回金 $${manualReturn.toLocaleString('zh-TW')}`:''}）`; })()] : [])
     ].join('\n');
 
     const btn = document.getElementById('summaryCopyBtn');
@@ -8352,20 +8466,26 @@ body{background:radial-gradient(340px 240px at 88% -60px,rgba(242,193,78,.075),t
     const totalCount = rows.reduce((sum, row) => sum + (row ? row.count : 0), 0);
     const totalReturns = rows.reduce((sum, row) => sum + (row ? row.returns : 0), 0);
     const hero = document.getElementById('weeklyTotalAmount');
-    if (hero) hero.textContent = `${totalCount.toLocaleString()} 趟`;
+    if (hero) hero.textContent = `${totalCount.toLocaleString('zh-TW')} 趟`;
     const heroLabel = document.getElementById('opsRevenueLabel');
     if (heroLabel) heroLabel.textContent = isWeek ? '本週接單' : (viewMode === 'month' ? '本月接單' : '本年接單');
     const foldSummary = document.getElementById('orderFoldSummary');
-    if (foldSummary) foldSummary.textContent = `$${totalRevenue.toLocaleString()} 營收`;
+    if (foldSummary) foldSummary.textContent = `$${totalRevenue.toLocaleString('zh-TW')} 營收`;
 
     const rowsWithData = rows.filter(row => row && row.count > 0);
     const peak = rowsWithData.reduce((best, row) => !best || row.revenue > best.revenue ? row : best, null);
     const peakEl = document.getElementById('weeklyPeakNote');
     if (peakEl) {
       if (!peak) peakEl.textContent = isWeek ? '本週尚無收入紀錄' : '本期間尚無收入紀錄';
-      else if (isWeek) peakEl.textContent = `單日最高 ${peak.day.getMonth() + 1}/${peak.day.getDate()} · $${peak.revenue.toLocaleString()}`;
-      else peakEl.textContent = `最高${viewMode === 'month' ? '日' : '月'}營收 $${peak.revenue.toLocaleString()}`;
+      else if (isWeek) peakEl.textContent = `單日最高 ${peak.day.getMonth() + 1}/${peak.day.getDate()} · $${peak.revenue.toLocaleString('zh-TW')}`;
+      else peakEl.textContent = `最高${viewMode === 'month' ? '日' : '月'}營收 $${peak.revenue.toLocaleString('zh-TW')}`;
     }
+    const _revRows = rows.filter(row => row && row.count > 0);
+    const _avgRev = _revRows.length ? Math.round(totalRevenue / _revRows.length) : 0;
+    const _peakLabel = !peak ? '' : isWeek ? `${peak.day.getMonth() + 1}/${peak.day.getDate()}` : viewMode === 'month' ? `${Number(peak.key.slice(8, 10))}日` : `${Number(peak.key.slice(5, 7))}月`;
+    updateChartAnnot('orderChartAnnot', _peakLabel, peak ? peak.revenue : 0, _avgRev, `有營收 ${_revRows.length} 天平均`);
+    const _swipeHint = document.getElementById('orderChartSwipeHint');
+    if (_swipeHint) _swipeHint.textContent = isWeek ? '左右滑圖表可切換週' : viewMode === 'month' ? '左右滑圖表可切換月份' : '左右滑圖表可切換年份';
     const chartHeading = document.getElementById('orderChartHeading');
     const chartCanvas = document.getElementById('orderDailyChart');
     if (chartHeading && isWeek) chartHeading.textContent = '本週每日營收';
@@ -8387,6 +8507,11 @@ body{background:radial-gradient(340px 240px at 88% -60px,rgba(242,193,78,.075),t
             borderRadius: 5, maxBarThickness: isWeek ? 25 : viewMode === 'month' ? 18 : 28, yAxisID: 'y'
           },
           {
+            type: 'line', label: '平均', data: rows.map(() => _avgRev || null), yAxisID: 'y',
+            borderColor: '#F2C14E', backgroundColor: 'transparent', borderWidth: 1.6, borderDash: [6, 5],
+            pointRadius: 0, pointHoverRadius: 0, tension: 0, fill: false
+          },
+          {
             type: 'line', label: '趟數', data: rows.map(row => row ? row.count : 0), yAxisID: 'yTrips',
             borderColor: '#72C8FF', backgroundColor: 'rgba(114,200,255,.14)', pointBackgroundColor: '#72C8FF', pointBorderColor: '#10251E',
             pointRadius: ctx => { const vals = rows.map(r => r ? r.count : 0); return ctx.raw > 0 && ctx.raw === Math.max(...vals) ? 4.5 : (isWeek ? 3 : 2); }, pointHoverRadius: 5, borderWidth: 2, tension: .32, fill: false
@@ -8399,16 +8524,17 @@ body{background:radial-gradient(340px 240px at 88% -60px,rgba(242,193,78,.075),t
             label: context => {
               const row = rows[context.dataIndex];
               if (!row) return '尚無接單';
-              if (context.dataset.label === '營收') return `營收：$${(row.revenue).toLocaleString()}${row.bonus ? `（🎉加成 $${row.bonus.toLocaleString()} 另計實拿）` : ''}`;
-              if (context.dataset.label === '回金') return `回金：$${row.returns.toLocaleString()}`;
+              if (context.dataset.label === '營收') return `營收：$${(row.revenue).toLocaleString('zh-TW')}${row.bonus ? `（🎉加成 $${row.bonus.toLocaleString('zh-TW')} 另計實拿）` : ''}`;
+              if (context.dataset.label === '回金') return `回金：$${row.returns.toLocaleString('zh-TW')}`;
+              if (context.dataset.label === '平均') return `平均營收：$${_avgRev.toLocaleString('zh-TW')}`;
               const parts = [`趟數：${row.count} 趟`];
-              if (isWeek && row.workMs > 0) parts.push(`上線 ${formatDuration(row.workMs)} · 時薪 $${Math.round((row.take||0) / (row.workMs / 3600000)).toLocaleString()}/h`);
+              if (isWeek && row.workMs > 0) parts.push(`上線 ${formatDuration(row.workMs)} · 時薪 $${Math.round((row.take||0) / (row.workMs / 3600000)).toLocaleString('zh-TW')}/h`);
               return parts;
             }
           } } },
           scales: {
             x: { grid: { display: false }, ticks: { font: { size: 10 }, color: cssVar('--text-muted','#8E8E93'), maxRotation: 0, autoSkip: true, maxTicksLimit: isWeek ? 7 : viewMode === 'month' ? 10 : 12 } },
-            y: { type: 'linear', position: 'left', beginAtZero: true, grid: { color: 'rgba(128,128,128,.07)' }, ticks: { font: { size: 10 }, color: cssVar('--text-muted','#8E8E93'), maxTicksLimit: 5, callback: value => `$${Number(value).toLocaleString()}` } },
+            y: { type: 'linear', position: 'left', beginAtZero: true, grid: { color: 'rgba(128,128,128,.07)' }, ticks: { font: { size: 10 }, color: cssVar('--text-muted','#8E8E93'), maxTicksLimit: 5, callback: value => `$${Number(value).toLocaleString('zh-TW')}` } },
             yTrips: { type: 'linear', position: 'right', beginAtZero: true, display: true, grid: { drawOnChartArea: false }, ticks: { color: '#34D399', precision: 0, maxTicksLimit: 4, callback: value => `${value}趟` } }
           }
         }
@@ -8425,7 +8551,7 @@ body{background:radial-gradient(340px 240px at 88% -60px,rgba(242,193,78,.075),t
           const label = isWeek || viewMode === 'month'
             ? `${d.getMonth() + 1}/${d.getDate()}（${weekdayNames[d.getDay()]}）`
             : `${currentYear}年 ${Number(row.key.slice(5, 7))}月`;
-          return `<button type="button" class="order-day-row"><span class="order-day-top"><span class="order-day-title">${label}</span><strong class="order-day-revenue">$${Number(row.revenue || 0).toLocaleString()}</strong></span><span class="order-day-bottom"><span>${Number(row.count || 0)} 趟</span><span>回金 $${Number(row.returns || 0).toLocaleString()}${row.bonus ? ` · <span class="fest-tag">🎉 +$${row.bonus.toLocaleString()}</span>` : ''}</span></span></button>`;
+          return `<button type="button" class="order-day-row"><span class="order-day-top"><span class="order-day-title">${label}</span><strong class="order-day-revenue">$${Number(row.revenue || 0).toLocaleString('zh-TW')}</strong></span><span class="order-day-bottom"><span>${Number(row.count || 0)} 趟</span><span>回金 $${Number(row.returns || 0).toLocaleString('zh-TW')}${row.bonus ? ` · <span class="fest-tag">🎉 +$${row.bonus.toLocaleString('zh-TW')}</span>` : ''}</span></span></button>`;
         }).join('');
         dailyListEl.querySelectorAll('.order-day-row').forEach((button, index) => button.addEventListener('click', () => openOrderDate(detailRows[index].latestDate)));
       }
@@ -8443,7 +8569,7 @@ body{background:radial-gradient(340px 240px at 88% -60px,rgba(242,193,78,.075),t
         hourlyEl.innerHTML = weekRows.length ? `<div class="weekly-hourly-head">⏱️ 每日上線時數與時薪</div>${weekRows.map(row => {
           const rate = row.workMs > 0 ? Math.round((row.take||0) / (row.workMs / 3600000)) : 0;
           const isBest = rate > 0 && rate === maxRate;
-          return `<button type="button" class="weekly-hourly-row${isBest ? ' best-day' : ''}"><span>${row.day.getMonth()+1}/${row.day.getDate()} ${weekdayNames[row.day.getDay()]}</span><span>${row.workMs ? formatDuration(row.workMs) : '未打卡'}</span><strong class="weekly-hr-tag">${row.workMs ? `$${rate.toLocaleString()}/h` : '—'}</strong></button>`;
+          return `<button type="button" class="weekly-hourly-row${isBest ? ' best-day' : ''}"><span>${row.day.getMonth()+1}/${row.day.getDate()} ${weekdayNames[row.day.getDay()]}</span><span>${row.workMs ? formatDuration(row.workMs) : '未打卡'}</span><strong class="weekly-hr-tag">${row.workMs ? `$${rate.toLocaleString('zh-TW')}/h` : '—'}</strong></button>`;
         }).join('')}` : '<div class="weekly-hourly-head">本週尚無上線紀錄</div>';
         hourlyEl.querySelectorAll('.weekly-hourly-row').forEach((button, index) => button.addEventListener('click', () => selectDate(weekRows[index].key)));
       }
@@ -8454,7 +8580,7 @@ body{background:radial-gradient(340px 240px at 88% -60px,rgba(242,193,78,.075),t
       else {
         const catSums = new Map();
         incomes.forEach(tx => { const key = normalizeCategoryKey('income', tx.category); catSums.set(key, (catSums.get(key) || 0) + getTxGrossRevenue(tx)); });
-        breakdownEl.innerHTML = [...catSums.entries()].sort((a,b)=>b[1]-a[1]).map(([id,amount]) => { const cat=findCategoryInfo('income',id); return `<div class="stat-row"><span>${safeHtml(cat.icon)} ${safeHtml(cat.name)}</span><strong class="inc-color">$${amount.toLocaleString()}</strong></div>`; }).join('');
+        breakdownEl.innerHTML = [...catSums.entries()].sort((a,b)=>b[1]-a[1]).map(([id,amount]) => { const cat=findCategoryInfo('income',id); return `<div class="stat-row"><span>${safeHtml(cat.icon)} ${safeHtml(cat.name)}</span><strong class="inc-color">$${amount.toLocaleString('zh-TW')}</strong></div>`; }).join('');
       }
     }
     document.querySelectorAll('.ops-week-only').forEach(el => { el.hidden = !isWeek; });
@@ -8582,7 +8708,7 @@ body{background:radial-gradient(340px 240px at 88% -60px,rgba(242,193,78,.075),t
       }
       totalAmount += amount;
     });
-    if (centerValueEl) centerValueEl.textContent = `$${totalAmount.toLocaleString()}`;
+    if (centerValueEl) centerValueEl.textContent = `$${totalAmount.toLocaleString('zh-TW')}`;
 
     let returnBuckets = new Map();
     let returnTotal = 0;
@@ -8632,7 +8758,7 @@ body{background:radial-gradient(340px 240px at 88% -60px,rgba(242,193,78,.075),t
     centerLabelEl.textContent = isIncome ? '本期營收' : isReturn ? '本期回金' : '本期支出';
     centerValueEl.className = `doughnut-center-value ${isIncome ? 'inc-color' : isReturn ? 'deduct-color' : 'exp-color'}`;
     centerValueEl.style.color = '';
-    centerValueEl.textContent = `$${totalAmount.toLocaleString()}`;
+    centerValueEl.textContent = `$${totalAmount.toLocaleString('zh-TW')}`;
     centerValueEl.classList.remove('is-selected');
     if (centerMetaEl) centerMetaEl.textContent = selectedPieItem ? '' : '點選圓環查看分類';
     const selectionNoticeEl = document.getElementById('categorySelectionNotice');
@@ -8640,12 +8766,12 @@ body{background:radial-gradient(340px 240px at 88% -60px,rgba(242,193,78,.075),t
       selectionNoticeEl.hidden = !selectedPieItem;
       if (selectedPieItem) {
         const selectedPct = totalAmount ? (selectedPieItem.amount / totalAmount * 100).toFixed(1) : '0.0';
-        const selectedCount = isIncome ? `${selectedPieItem.count.toLocaleString()} 趟` : `${selectedPieItem.count.toLocaleString()} 筆`;
+        const selectedCount = isIncome ? `${selectedPieItem.count.toLocaleString('zh-TW')} 趟` : `${selectedPieItem.count.toLocaleString('zh-TW')} 筆`;
         selectionNoticeEl.style.setProperty('--selected-color', safeCategoryColor(selectedPieItem.color));
         document.getElementById('selectedCategoryLabel').textContent = `目前選取：${selectedPieItem.icon} ${selectedPieItem.name}`;
         document.getElementById('selectedCategoryMeta').textContent = `佔本期 ${selectedPct}% · ${selectedCount}`;
         centerLabelEl.textContent = `${selectedPieItem.icon} ${selectedPieItem.name}`;
-        centerValueEl.textContent = `$${selectedPieItem.amount.toLocaleString()}`;
+        centerValueEl.textContent = `$${selectedPieItem.amount.toLocaleString('zh-TW')}`;
         centerValueEl.style.color = safeCategoryColor(selectedPieItem.color);
         centerValueEl.classList.add('is-selected');
         if (centerMetaEl) centerMetaEl.textContent = `佔本期 ${selectedPct}%`;
@@ -8670,15 +8796,15 @@ body{background:radial-gradient(340px 240px at 88% -60px,rgba(242,193,78,.075),t
       const active = selectedDrillCategoryId === item.catId;
       const avgAmount = item.count ? Math.round((isIncome ? item.gross : item.amount) / item.count) : 0;
       return `<div class="category-stat-card${active?' active':''}" style="--cat-color:${safeCategoryColor(item.color)};--share:${pct}%" data-category-index="${itemIndex}" role="button" tabindex="${item.count ? '0' : '-1'}" aria-disabled="${item.count ? 'false' : 'true'}">
-        <span class="category-stat-name"><i class="legend-dot"></i><span><strong>${safeHtml(item.icon)} ${safeHtml(item.name)}</strong><span class="category-stat-meta">${item.count.toLocaleString()} ${isIncome?'趟':'筆'} · 均價 $${avgAmount.toLocaleString()}${item.archived?' · 已封存':''}${isIncome && item.festival > 0 ? ` · <span class="fest-tag">節日加成另計 $${item.festival.toLocaleString()}</span>` : ''}</span></span></span>
-        <span class="category-stat-amount"><strong class="${isIncome?'inc-color':isReturn?'deduct-color':'exp-color'}">$${item.amount.toLocaleString()}</strong><span class="category-stat-pct">${pct}%</span></span>
+        <span class="category-stat-name"><i class="legend-dot"></i><span><strong>${safeHtml(item.icon)} ${safeHtml(item.name)}</strong><span class="category-stat-meta">${item.count.toLocaleString('zh-TW')} ${isIncome?'趟':'筆'} · 均價 $${avgAmount.toLocaleString('zh-TW')}${item.archived?' · 已封存':''}${isIncome && item.festival > 0 ? ` · <span class="fest-tag">節日加成另計 $${item.festival.toLocaleString('zh-TW')}</span>` : ''}</span></span></span>
+        <span class="category-stat-amount"><strong class="${isIncome?'inc-color':isReturn?'deduct-color':'exp-color'}">$${item.amount.toLocaleString('zh-TW')}</strong><span class="category-stat-pct">${pct}%</span></span>
         ${item.count ? `<button type="button" class="category-ledger-btn" data-ledger-index="${itemIndex}">流水帳</button>` : ''}
       </div>`;
     }).join('');
     if (!cards) cards = `<div class="category-empty-state">${totalAmount ? '目前沒有符合條件的分類。' : (includeEmpty ? '尚未建立分類。' : `本期間尚無${isIncome?'收入':'營運支出'}紀錄。開啟「含空分類」可查看分類清單。`)}</div>`;
     const returnRows = chartMode === 'expense' ? (()=>{
       const returns = [...returnBuckets.values()].sort((a,b)=>b.amount-a.amount);
-      return `<div class="ret-wrap" id="returnSummary"><div class="ret-title"><b>↩️ 回金合計</b><strong>$${returnTotal.toLocaleString()}</strong></div><div class="ret-sub">回金獨立統計，不列入營運支出。</div>${returns.length ? returns.map(r=>`<div class="ret-item"><div class="ret-row"><span>${safeHtml(r.icon)} ${safeHtml(r.name)} <small>${r.count}筆 · ${returnTotal ? Math.round(r.amount/returnTotal*100) : 0}%</small></span><strong>$${r.amount.toLocaleString()}</strong><button type="button" class="category-ledger-btn" data-return-source="${r.id}">流水帳</button></div></div>`).join('') : '<div class="ret-sub">本期間無回金紀錄</div>'}</div>`;
+      return `<div class="ret-wrap" id="returnSummary"><div class="ret-title"><b>↩️ 回金合計</b><strong>$${returnTotal.toLocaleString('zh-TW')}</strong></div><div class="ret-sub">回金獨立統計，不列入營運支出。</div>${returns.length ? returns.map(r=>`<div class="ret-item"><div class="ret-row"><span>${safeHtml(r.icon)} ${safeHtml(r.name)} <small>${r.count}筆 · ${returnTotal ? Math.round(r.amount/returnTotal*100) : 0}%</small></span><strong>$${r.amount.toLocaleString('zh-TW')}</strong><button type="button" class="category-ledger-btn" data-return-source="${r.id}">流水帳</button></div></div>`).join('') : '<div class="ret-sub">本期間無回金紀錄</div>'}</div>`;
     })() : '';
     breakdownEl.innerHTML = `<div class="breakdown-title">分類明細 <span id="categoryCountNote" class="category-count-note"></span></div><div class="category-stat-list">${cards}</div>${returnRows}`;
     breakdownEl.querySelectorAll('.category-stat-card').forEach(card => {
@@ -8707,7 +8833,7 @@ body{background:radial-gradient(340px 240px at 88% -60px,rgba(242,193,78,.075),t
       const matched = periodList.filter(tx => isReturn ? (targetItem.catId === 'fixed' ? ((tx.type==='income' && (Number(tx.deduction)||0)>0) || isFixedDeductExpense(tx)) : ((tx.type==='income' && (Number(tx.otherReturnAmount)||0)>0) || isOtherDeductExpense(tx))) : isIncome ? tx.type==='income' && normalizeCategoryKey('income',tx.category)===targetItem.catId : tx.type==='expense' && !isFixedDeductExpense(tx) && !isOtherDeductExpense(tx) && normalizeCategoryKey('expense',tx.category)===targetItem.catId).sort((a,b)=>String(b.date).localeCompare(String(a.date))||transactionSortTimestamp(b)-transactionSortTimestamp(a));
       const matchedShown = matched.slice(0,200);
       const drillAmt = tx => isReturn ? (tx.type==='income' ? (targetItem.catId==='fixed' ? (Number(tx.deduction)||0) : (Number(tx.otherReturnAmount)||0)) : (Number(tx.amount)||0)) : isIncome ? getTxGrossRevenue(tx) : (Number(tx.amount)||0);
-      drillEl.innerHTML = `<div class="cat-drilldown-box"><div class="cat-drilldown-header"><span>${safeHtml(targetItem.icon)} ${safeHtml(targetItem.name)} 明細（${matched.length} 筆${matched.length>matchedShown.length?`，先顯示 ${matchedShown.length} 筆，完整請看流水帳`:''}）</span><button type="button" class="header-btn btn-sm" data-drill-collapse>收合 ✕</button></div><div class="cat-drilldown-list">${matchedShown.map(tx=>`<div class="cat-drilldown-item"><div class="min0"><div class="drill-date">${safeHtml(tx.date)}</div><div class="drill-sub">${formatTxSubtitle(tx) ? formatTxSubtitleHtml(tx) : '無備註'}</div></div><strong class="drill-amt ${isIncome?'inc-color':isReturn?'deduct-color':'exp-color'}">$${drillAmt(tx).toLocaleString()}</strong></div>`).join('')}</div></div>`;
+      drillEl.innerHTML = `<div class="cat-drilldown-box"><div class="cat-drilldown-header"><span>${safeHtml(targetItem.icon)} ${safeHtml(targetItem.name)} 明細（${matched.length} 筆${matched.length>matchedShown.length?`，先顯示 ${matchedShown.length} 筆，完整請看流水帳`:''}）</span><button type="button" class="header-btn btn-sm" data-drill-collapse>收合 ✕</button></div><div class="cat-drilldown-list">${matchedShown.map(tx=>`<div class="cat-drilldown-item"><div class="min0"><div class="drill-date">${safeHtml(tx.date)}</div><div class="drill-sub">${formatTxSubtitle(tx) ? formatTxSubtitleHtml(tx) : '無備註'}</div></div><strong class="drill-amt ${isIncome?'inc-color':isReturn?'deduct-color':'exp-color'}">$${drillAmt(tx).toLocaleString('zh-TW')}</strong></div>`).join('')}</div></div>`;
       drillEl.querySelector('[data-drill-collapse]')?.addEventListener('click', () => toggleDrillCategory(targetItem.catId));
     }
   }
@@ -8770,9 +8896,12 @@ body{background:radial-gradient(340px 240px at 88% -60px,rgba(242,193,78,.075),t
       if (el) el.style.display = k === tab ? 'block' : 'none';
     });
     const target = document.getElementById(views[tab]);
-    target.classList.remove('fade-in');
+    const _order = { calendar: 0, chart: 1, settings: 2 };
+    const _prevTab = document.body.dataset.tab || 'calendar';
+    target.classList.remove('fade-in', 'page-in-left', 'page-in-right');
     void target.offsetWidth;
     target.classList.add('fade-in');
+    if (_prevTab !== tab) target.classList.add((_order[tab] ?? 0) >= (_order[_prevTab] ?? 0) ? 'page-in-right' : 'page-in-left');
     target.classList.remove('skel-flash'); void target.offsetWidth; target.classList.add('skel-flash');
     setTimeout(() => target.classList.remove('skel-flash'), 750);
     document.getElementById('tabCalendar').classList.toggle('active', tab === 'calendar');
@@ -8874,8 +9003,8 @@ body{background:radial-gradient(340px 240px at 88% -60px,rgba(242,193,78,.075),t
     if (!numpadState) return;
     const v = numpadState.text === '' ? 0 : parseInt(numpadState.text, 10) || 0;
     document.getElementById('numpadField').textContent = numpadFieldLabel(numpadState.target);
-    document.getElementById('numpadValue').textContent = '$' + v.toLocaleString();
-    document.getElementById('numpadPreview').textContent = (currentTxType === 'income' ? '實拿 $' : '支出 $') + numpadTakePreview(numpadState.inputId, v).toLocaleString();
+    document.getElementById('numpadValue').textContent = '$' + v.toLocaleString('zh-TW');
+    document.getElementById('numpadPreview').textContent = (currentTxType === 'income' ? '實拿 $' : '支出 $') + numpadTakePreview(numpadState.inputId, v).toLocaleString('zh-TW');
   }
   function openNumpad(inputId, target) {
     const el = document.getElementById(inputId);
@@ -9392,10 +9521,10 @@ body{background:radial-gradient(340px 240px at 88% -60px,rgba(242,193,78,.075),t
           const badge = document.createElement('span');
           badge.className = 'cat-fest-badge';
           badge.textContent = plans[0].icon || '🎉';
-          badge.title = `${plans[0].name}加成預設 $${plans[0].amount.toLocaleString()}`;
+          badge.title = `${plans[0].name}加成預設 $${plans[0].amount.toLocaleString('zh-TW')}`;
           const amt = document.createElement('span');
           amt.className = 'cat-fest-amt';
-          amt.textContent = `+$${plans[0].amount.toLocaleString()}`;
+          amt.textContent = `+$${plans[0].amount.toLocaleString('zh-TW')}`;
           div.append(badge, amt);
         }
       }
@@ -9580,20 +9709,20 @@ body{background:radial-gradient(340px 240px at 88% -60px,rgba(242,193,78,.075),t
     const festForFare = currentTxType === 'income' ? getFestivalValue() : 0;
     const festIncluded = festForFare > 0 && festivalIncludedMode();
     const fareRaw = festIncluded ? raw - festForFare : raw;
-    if (!amountBad && festIncluded && fareRaw <= 0) errors.push(`總金額 $${raw.toLocaleString()} 已含加成 $${festForFare.toLocaleString()}，車資不能為 0，請輸入大於加成的跳錶金額`);
+    if (!amountBad && festIncluded && fareRaw <= 0) errors.push(`總金額 $${raw.toLocaleString('zh-TW')} 已含加成 $${festForFare.toLocaleString('zh-TW')}，車資不能為 0，請輸入大於加成的跳錶金額`);
     if (!amountBad && fareRaw > 0 && currentTxType === 'income') {
       const fixedFee = Math.max(0, Math.max(0,moneyInt(document.getElementById('inputFixedReturn')?.value,0)));
       if (currentCalcMode === 'opt1' && fixedFee > fareRaw) {
-        fixedBad = true; returnError = `固定回金 $${fixedFee.toLocaleString()} 大於車資 $${fareRaw.toLocaleString()}`;
+        fixedBad = true; returnError = `固定回金 $${fixedFee.toLocaleString('zh-TW')} 大於車資 $${fareRaw.toLocaleString('zh-TW')}`;
       } else if (currentCalcMode === 'opt2') {
         const totalReturn = fixedFee + calculateHundredReturn(fareRaw, fixedFee);
         if (totalReturn > fareRaw) {
-          fixedBad = true; returnError = `回金 $${totalReturn.toLocaleString()}（固定＋百回）大於車資 $${fareRaw.toLocaleString()}`;
+          fixedBad = true; returnError = `回金 $${totalReturn.toLocaleString('zh-TW')}（固定＋百回）大於車資 $${fareRaw.toLocaleString('zh-TW')}`;
         }
       } else if (currentCalcMode === 'opt3') {
         const otherReturn = getOtherReturnValue();
         if (otherReturn > fareRaw) {
-          otherBad = true; returnError = `其他回金 $${otherReturn.toLocaleString()} 大於車資 $${fareRaw.toLocaleString()}`;
+          otherBad = true; returnError = `其他回金 $${otherReturn.toLocaleString('zh-TW')} 大於車資 $${fareRaw.toLocaleString('zh-TW')}`;
         }
       }
     }
@@ -9617,13 +9746,13 @@ body{background:radial-gradient(340px 240px at 88% -60px,rgba(242,193,78,.075),t
     if (noteVal.length > 500) errors.push('備註不可超過 500 字');
     const festBad = festVal > 10000;
     mark(document.getElementById('festivalRow'), document.getElementById('inputFestivalBonus'), festBad);
-    if (festBad) errors.push(`節日加成 $${festVal.toLocaleString()} 超過上限 $10,000，請確認金額`);
+    if (festBad) errors.push(`節日加成 $${festVal.toLocaleString('zh-TW')} 超過上限 $10,000，請確認金額`);
     // 實拿上限與後端/匯入一致（$2,000,000）：總金額+小費+加成扣回金後不可超過。
     if (!amountBad && fareRaw > 0 && currentTxType === 'income') {
       const _fixedFee2 = currentCalcMode === 'opt3' ? 0 : Math.max(0, moneyInt(document.getElementById('inputFixedReturn')?.value,0));
       const _calc2 = calculateIncomeValues(Math.max(0,fareRaw), currentCalcMode, _fixedFee2, tipVal, festVal);
       const _take2 = Math.max(0, _calc2.finalAmount - getOtherReturnValue());
-      if (_take2 > 2000000) errors.push(`實拿 $${_take2.toLocaleString()} 超過上限 $2,000,000，請確認總金額/小費是否多打一個 0`);
+      if (_take2 > 2000000) errors.push(`實拿 $${_take2.toLocaleString('zh-TW')} 超過上限 $2,000,000，請確認總金額/小費是否多打一個 0`);
     }
 
     const date = dateEl.value;
@@ -9670,7 +9799,7 @@ body{background:radial-gradient(340px 240px at 88% -60px,rgba(242,193,78,.075),t
       const rawExpense = Math.max(0,moneyInt(document.getElementById('inputAmount')?.value,0));
       const resultEl = document.getElementById('calcResultText');
       const retEl = document.getElementById('calcReturnText');
-      if (resultEl) resultEl.textContent = `$${Math.max(0, rawExpense).toLocaleString()}`;
+      if (resultEl) resultEl.textContent = `$${Math.max(0, rawExpense).toLocaleString('zh-TW')}`;
       if (retEl) retEl.textContent = '支出';
       validateTxForm();
       return;
@@ -9704,10 +9833,10 @@ body{background:radial-gradient(340px 240px at 88% -60px,rgba(242,193,78,.075),t
     const orBox = document.getElementById('otherReturnBox');
     if (orBox) orBox.classList.toggle('over', otherReturn > 0 && otherReturn > raw);
     const shownAmount = Math.max(0, finalAmount - otherReturn);
-    resultEl.textContent = `$${shownAmount.toLocaleString()}`;
+    resultEl.textContent = `$${shownAmount.toLocaleString('zh-TW')}`;
     const retEl = document.getElementById('calcReturnText');
     const shownReturn = deduction + otherReturn;
-    if (retEl) retEl.textContent = shownReturn > 0 ? `實拿・回金$${shownReturn.toLocaleString()}` : '實拿';
+    if (retEl) retEl.textContent = shownReturn > 0 ? `實拿・回金$${shownReturn.toLocaleString('zh-TW')}` : '實拿';
     validateTxForm();
   }
 
@@ -9733,10 +9862,10 @@ body{background:radial-gradient(340px 240px at 88% -60px,rgba(242,193,78,.075),t
       const planNow = currentFestivalPlan();
       const endedPlan=planNow||festivalOpenedPlan;
       if (festNow > 0 && festivalPlanWasActiveAtOpen && festivalOpenedPlanEnd && Date.now() > festivalOpenedPlanEnd && endedPlan && endedPlan.end && parsePlanDateTime(endedPlan.end).getTime() === festivalOpenedPlanEnd) {
-        if (!(await uiConfirm(`「${endedPlan.name}」方案已於 ${fmtPlanDT(endedPlan.end)} 結束，仍要加上加成 $${festNow.toLocaleString()}？`, { title: '方案剛結束', okText: '仍要加上', danger: false }))) return;
+        if (!(await uiConfirm(`「${endedPlan.name}」方案已於 ${fmtPlanDT(endedPlan.end)} 結束，仍要加上加成 $${festNow.toLocaleString('zh-TW')}？`, { title: '方案剛結束', okText: '仍要加上', danger: false }))) return;
       }
       if (!festivalIncludedMode() && festNow > enteredTotal) {
-        if (!(await uiConfirm(`節日加成 $${festNow.toLocaleString()} 大於總金額 $${enteredTotal.toLocaleString()}，確定沒填錯？`, { title: '加成大於總金額', okText: '確定儲存', danger: false }))) return;
+        if (!(await uiConfirm(`節日加成 $${festNow.toLocaleString('zh-TW')} 大於總金額 $${enteredTotal.toLocaleString('zh-TW')}，確定沒填錯？`, { title: '加成大於總金額', okText: '確定儲存', danger: false }))) return;
       }
     }
     const nextTransactions = transactions.slice();
@@ -9832,6 +9961,7 @@ body{background:radial-gradient(340px 240px at 88% -60px,rgba(242,193,78,.075),t
     const wasEditing = !!editingTxId;
     transactions = nextTransactions;
     markLocalDirty();
+    spawnSaveStars();
     closeModal();
     renderAll();
     uiToast(wasEditing ? '已更新紀錄' : '已儲存紀錄', 'ok');
@@ -10264,6 +10394,7 @@ body{background:radial-gradient(340px 240px at 88% -60px,rgba(242,193,78,.075),t
       };
       const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json;charset=utf-8;' });
       downloadBlob(blob, `運轉帳本備份_${formatDateYMD(new Date())}.json`);
+      markBackupExported();
     } else {
       const headers = ['營業日', '實際日期時間', '時間', '類型', '分類', '原始金額', '實收/支出金額', '回金', '小費', '節日加成', '節日方案', '備註'];
       const csvCell = csvCellSafe;
@@ -11578,9 +11709,11 @@ body{background:radial-gradient(340px 240px at 88% -60px,rgba(242,193,78,.075),t
       if (isFixedDeductExpense(t) || isOtherDeductExpense(t)) return a - (Number(t.amount) || 0);
       return a;
     }, 0);
-    animNum(document.getElementById('dayTakeHome'), dayInc, v => `<small>$</small>${Math.round(v).toLocaleString()}`, true);
+    animNum(document.getElementById('dayTakeHome'), dayInc, v => `<small>$</small>${Math.round(v).toLocaleString('zh-TW')}`, true);
 
     card.classList.toggle('online', !!active);
+    const _kpiCard = document.getElementById('shiftKpiCard');
+    if (_kpiCard) _kpiCard.classList.toggle('online', !!active);
     const btn = document.getElementById('shiftBtn');
     const stText = document.getElementById('shiftStatusText');
     if (active) {
@@ -11595,7 +11728,7 @@ body{background:radial-gradient(340px 240px at 88% -60px,rgba(242,193,78,.075),t
     const rateEl = document.getElementById('shiftRate');
     if (ms >= 60000 && dayInc > 0) {
       const rate = Math.round(dayInc / (ms / 3600000));
-      rateEl.textContent = `$${rate.toLocaleString()}/h`;
+      rateEl.textContent = `$${rate.toLocaleString('zh-TW')}/h`;
     } else if (ms > 0) {
       rateEl.textContent = '$0/h';
     } else {
@@ -11666,11 +11799,11 @@ body{background:radial-gradient(340px 240px at 88% -60px,rgba(242,193,78,.075),t
     const rate = (totalMs >= 60000 && pairedInc > 0)
       ? Math.round(pairedInc / (totalMs / 3600000))
       : 0;
-    const rateStr = rate > 0 ? `$${rate.toLocaleString()}/h` : '--';
+    const rateStr = rate > 0 ? `$${rate.toLocaleString('zh-TW')}/h` : '--';
     const workRateEl = document.getElementById('workMonthRate');
     workRateEl.classList.toggle('is-empty', rate <= 0);
     workRateEl.innerHTML = rate > 0
-      ? `$${rate.toLocaleString()}<small>/h</small>`
+      ? `$${rate.toLocaleString('zh-TW')}<small>/h</small>`
       : '--';
     const fr = document.getElementById('workFoldRate');
     if (fr) fr.textContent = rateStr;
@@ -11680,7 +11813,7 @@ body{background:radial-gradient(340px 240px at 88% -60px,rgba(242,193,78,.075),t
     document.getElementById('workDayAvg').textContent = days > 0 ? formatDuration(totalMs / days) : '--';
     const totalTrips = transactions.filter(t => t.type === 'income' && t.date && t.date.startsWith(prefix)).length;
     const tripsEl = document.getElementById('workTotalTrips');
-    if (tripsEl) tripsEl.textContent = `${totalTrips.toLocaleString()} 趟`;
+    if (tripsEl) tripsEl.textContent = `${totalTrips.toLocaleString('zh-TW')} 趟`;
 
     // 渲染週一～週日平均時薪橫條對比圖
     const wkContainer = document.getElementById('weekdayEffContainer');
@@ -11708,7 +11841,7 @@ body{background:radial-gradient(340px 240px at 88% -60px,rgba(242,193,78,.075),t
             <div class="wk-eff-row${isBest ? ' best' : ''}">
               <span class="wk-eff-day${isWknd ? ' wknd' : ''}">${w.name}</span>
               <div class="wk-eff-track"><div class="wk-eff-fill" style="width:${pct}%"></div></div>
-              <span class="wk-eff-val">${w.rate > 0 ? `$${w.rate.toLocaleString()}/h` : '--'}<small>${w.days > 0 ? `(${w.days}天)` : ''}</small></span>
+              <span class="wk-eff-val">${w.rate > 0 ? `$${w.rate.toLocaleString('zh-TW')}/h` : '--'}<small>${w.days > 0 ? `(${w.days}天)` : ''}</small></span>
             </div>
           `;
         });
@@ -11741,7 +11874,7 @@ body{background:radial-gradient(340px 240px at 88% -60px,rgba(242,193,78,.075),t
       });
       const maxSlotCount = Math.max(0, ...slots.map(slot => slot.count));
       slotBox.innerHTML = `<div class="time-slot-box"><div class="time-slot-title"><span>🕘 時段分布</span><small>有時間收入 ${timedCount} 筆</small></div>${
-        timedCount ? `<div class="time-slot-grid">${slots.map(slot => `<div class="time-slot-card${slot.count > 0 && slot.count === maxSlotCount ? ' hot' : ''}"><span>${slot.label}</span><strong>${slot.count.toLocaleString()} 趟</strong><small>均價 $${slot.count ? Math.round(slot.amount / slot.count).toLocaleString() : 0} · $${slot.amount.toLocaleString()}</small></div>`).join('')}</div>`
+        timedCount ? `<div class="time-slot-grid">${slots.map(slot => `<div class="time-slot-card${slot.count > 0 && slot.count === maxSlotCount ? ' hot' : ''}"><span>${slot.label}</span><strong>${slot.count.toLocaleString('zh-TW')} 趟</strong><small>均價 $${slot.count ? Math.round(slot.amount / slot.count).toLocaleString('zh-TW') : 0} · $${slot.amount.toLocaleString('zh-TW')}</small></div>`).join('')}</div>`
           : '<div class="time-slot-empty">尚無帶時間的收入紀錄；v18.7 起新紀錄會自動記錄時間，之後就能看 22–02 等時段效率。</div>'
       }</div>`;
     }
@@ -11963,6 +12096,316 @@ body{background:radial-gradient(340px 240px at 88% -60px,rgba(242,193,78,.075),t
       navigator.serviceWorker.addEventListener('controllerchange', () => { if (_swControllerSeen) showUpdateBar(); _swControllerSeen = true; });
     });
   }
+
+  /* ===== v18.17.0：搜尋歷史 / 備份提醒 / 黏性日期 / 彈窗下拉 / 圖表滑動 / 儲存星點 ===== */
+  const DT_SEARCH_HISTORY_KEY = 'driver_dt_search_history_v1';
+  function getDtSearchHistory() {
+    try {
+      const raw = JSON.parse(localStorage.getItem(DT_SEARCH_HISTORY_KEY) || '[]');
+      return Array.isArray(raw) ? raw.filter(x => typeof x === 'string' && x.trim()).slice(0, 8) : [];
+    } catch (_) { return []; }
+  }
+  function recordDtSearch(q) {
+    const term = String(q == null ? (document.getElementById('dtSearch')?.value || '') : q).trim().slice(0, 40);
+    if (!term) return getDtSearchHistory();
+    const next = [term, ...getDtSearchHistory().filter(x => x.toLowerCase() !== term.toLowerCase())].slice(0, 8);
+    try { localStorage.setItem(DT_SEARCH_HISTORY_KEY, JSON.stringify(next)); } catch (_) {}
+    renderDtSearchHistory();
+    return next;
+  }
+  function clearDtSearchHistory() {
+    try { localStorage.removeItem(DT_SEARCH_HISTORY_KEY); } catch (_) {}
+    renderDtSearchHistory();
+  }
+  function applyDtSearchHistory(term) {
+    const input = document.getElementById('dtSearch');
+    if (!input) return;
+    input.value = term;
+    detailRenderLimit = 200;
+    recordDtSearch(term);
+    renderDetail();
+  }
+  function renderDtSearchHistory() {
+    const host = document.getElementById('dtSearchHistory');
+    if (!host) return;
+    const list = getDtSearchHistory();
+    host.innerHTML = '';
+    host.hidden = !list.length;
+    if (!list.length) return;
+    const label = document.createElement('span');
+    label.className = 'dsh-label';
+    label.textContent = '常用搜尋';
+    host.appendChild(label);
+    list.forEach(term => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'dsh-chip';
+      b.textContent = term;
+      b.setAttribute('aria-label', `搜尋 ${term}`);
+      b.addEventListener('click', () => applyDtSearchHistory(term));
+      host.appendChild(b);
+    });
+    const clear = document.createElement('button');
+    clear.type = 'button';
+    clear.className = 'dsh-clear';
+    clear.textContent = '清除歷史';
+    clear.addEventListener('click', clearDtSearchHistory);
+    host.appendChild(clear);
+  }
+
+  function updateDtStickyDate() {
+    const pill = document.getElementById('dtStickyDate');
+    const text = document.getElementById('dtStickyDateText');
+    if (!pill || !text) return;
+    const pane = document.getElementById('analysisPaneLedger');
+    const list = document.getElementById('dtList');
+    const visible = document.body.dataset.tab === 'chart' && pane && !pane.hidden && list;
+    if (!visible) { pill.classList.remove('show'); return; }
+    const sections = list.querySelectorAll('.dt-day[data-date]');
+    if (!sections.length) { pill.classList.remove('show'); return; }
+    const listRect = list.getBoundingClientRect();
+    const headerBottom = 64 + (window.visualViewport ? 0 : 0);
+    if (listRect.bottom < headerBottom + 40 || listRect.top > headerBottom + 8) {
+      pill.classList.remove('show');
+      return;
+    }
+    let current = null;
+    sections.forEach(sec => {
+      if (sec.getBoundingClientRect().top <= headerBottom + 28) current = sec;
+    });
+    if (!current) current = sections[0];
+    text.textContent = current.dataset.label || current.dataset.date || '';
+    pill.classList.toggle('show', !!text.textContent);
+  }
+
+  const BACKUP_REMIND_MODE_KEY = 'driver_backup_remind_mode_v1';
+  const BACKUP_LAST_EXPORT_KEY = 'driver_backup_last_export_v1';
+  function getBackupReminderMode() {
+    try {
+      const v = localStorage.getItem(BACKUP_REMIND_MODE_KEY);
+      return ['weekly', 'monthly', 'off'].includes(v) ? v : 'monthly';
+    } catch (_) { return 'monthly'; }
+  }
+  function backupReminderState(now) {
+    const mode = getBackupReminderMode();
+    let last = 0;
+    try { last = Number(localStorage.getItem(BACKUP_LAST_EXPORT_KEY) || 0) || 0; } catch (_) {}
+    const intervalMs = mode === 'weekly' ? 7 * 86400000 : mode === 'monthly' ? 30 * 86400000 : 0;
+    const t = typeof now === 'number' ? now : Date.now();
+    const dueAt = intervalMs ? (last ? last + intervalMs : 0) : 0;
+    const overdue = !!intervalMs && (!last || t >= dueAt);
+    const daysOver = overdue && last ? Math.floor((t - dueAt) / 86400000) : 0;
+    return { mode, last, intervalMs, dueAt, overdue, daysOver, neverExported: !last };
+  }
+  function setBackupReminder(mode) {
+    const v = ['weekly', 'monthly', 'off'].includes(mode) ? mode : 'monthly';
+    try { localStorage.setItem(BACKUP_REMIND_MODE_KEY, v); } catch (_) {}
+    renderBackupReminder();
+    uiToast(v === 'off' ? '備份提醒已關閉' : v === 'weekly' ? '備份提醒：每週' : '備份提醒：每月', 'ok');
+  }
+  function markBackupExported() {
+    try { localStorage.setItem(BACKUP_LAST_EXPORT_KEY, String(Date.now())); } catch (_) {}
+    renderBackupReminder();
+  }
+  function renderBackupReminder() {
+    const st = backupReminderState();
+    const sel = document.getElementById('backupRemindSelect');
+    if (sel) sel.value = st.mode;
+    const note = document.getElementById('backupRemindNote');
+    if (note) {
+      const lastText = st.last ? new Date(st.last).toLocaleString('zh-TW', { hour12: false }) : '尚無匯出紀錄';
+      note.textContent = st.mode === 'off'
+        ? `提醒已關閉 · 上次匯出 JSON：${lastText}`
+        : st.neverExported
+          ? '尚無匯出紀錄，建議先匯出一次 JSON 備份；之後依間隔提醒。'
+          : st.overdue
+            ? `⚠ 已逾期${st.daysOver ? ` ${st.daysOver} 天` : ''}未匯出備份（上次：${lastText}），建議現在匯出 JSON。`
+            : `上次匯出 JSON：${lastText} · 下次提醒：${new Date(st.dueAt).toLocaleDateString('zh-TW')}`;
+      note.classList.toggle('overdue', st.overdue);
+    }
+    const bar = document.getElementById('backupOverdueBar');
+    const barText = document.getElementById('backupOverdueText');
+    if (bar) {
+      const show = st.overdue && document.body.dataset.tab !== 'settings';
+      bar.hidden = !show;
+      if (show && barText) {
+        barText.textContent = st.neverExported
+          ? '尚無備份匯出紀錄，建議匯出 JSON 備份'
+          : `備份已逾期${st.daysOver ? ` ${st.daysOver} 天` : ''}，建議匯出 JSON 備份`;
+      }
+    }
+    return st;
+  }
+  function openBackupExport() {
+    switchTab('settings');
+    const card = document.getElementById('backupCard');
+    if (card) {
+      card.classList.remove('collapsed');
+      setTimeout(() => {
+        card.scrollIntoView({ behavior: _reduceMotion ? 'auto' : 'smooth', block: 'start' });
+        const btn = document.getElementById('backupExportJsonBtn');
+        if (btn) btn.focus({ preventScroll: true });
+      }, 60);
+    }
+    renderBackupReminder();
+  }
+
+  function updateChartAnnot(id, maxLabel, maxValue, avgValue, avgLabel) {
+    const el = document.getElementById(id);
+    if (!el) return;
+    if (!(maxValue > 0) && !(avgValue > 0)) { el.innerHTML = ''; return; }
+    const parts = [];
+    if (maxValue > 0) parts.push(`<span class="ca-max"><i></i>最高${maxLabel ? ` ${safeHtml(maxLabel)}` : ''} <b>${fmtMoney(maxValue)}</b></span>`);
+    if (avgValue > 0) parts.push(`<span class="ca-avg"><i></i>${safeHtml(avgLabel || '平均')} <b>${fmtMoney(avgValue)}</b></span>`);
+    el.innerHTML = parts.join('');
+  }
+
+  function chartSwipeDelta(dx, dy) {
+    if (Math.abs(dx) < 56 || Math.abs(dx) < Math.abs(dy) * 1.4) return 0;
+    return dx < 0 ? 1 : -1;
+  }
+  function bindChartSwipe(el, mode) {
+    if (!el || el.dataset.swipeBound) return;
+    el.dataset.swipeBound = '1';
+    let sx = 0, sy = 0, tracking = false, suppressClickUntil = 0;
+    el.addEventListener('touchstart', e => {
+      tracking = e.touches.length === 1;
+      if (tracking) { sx = e.touches[0].clientX; sy = e.touches[0].clientY; }
+    }, { passive: true });
+    el.addEventListener('touchcancel', () => { tracking = false; }, { passive: true });
+    el.addEventListener('touchend', e => {
+      if (!tracking) return;
+      tracking = false;
+      const t = e.changedTouches[0];
+      const delta = chartSwipeDelta(t.clientX - sx, t.clientY - sy);
+      if (!delta) return;
+      suppressClickUntil = Date.now() + 450;
+      if (mode === 'ops' && operationsRangeMode === 'week') changeWeek(delta);
+      else changePeriod(delta);
+    }, { passive: true });
+    el.addEventListener('click', e => {
+      if (Date.now() < suppressClickUntil) { e.preventDefault(); e.stopPropagation(); }
+    }, true);
+  }
+
+  function sheetDragShouldClose(dy, velocity) {
+    return dy > 90 || (dy > 48 && velocity > 0.55);
+  }
+  function closeSheetByBackdropId(id) {
+    const map = {
+      modalBackdrop: () => closeModal(),
+      festPlanBackdrop: () => closeFestPlanModal(),
+      festPlanEditBackdrop: () => closeFestPlanEdit(),
+      daySummaryBackdrop: () => closeDaySummary(),
+      shiftModalBackdrop: () => closeShiftModal(),
+      catModalBackdrop: () => closeCatModal(),
+      uiSheetBackdrop: () => document.getElementById('uiSheetCancel')?.click(),
+      shiftReminderBackdrop: () => handleShiftReminderAction('continue'),
+      targetRestModal: () => window.closeTargetRestCalculator && window.closeTargetRestCalculator()
+    };
+    if (map[id]) { map[id](); return true; }
+    return false;
+  }
+  function initSheetDrag() {
+    let drag = null;
+    document.addEventListener('pointerdown', e => {
+      if (e.pointerType === 'mouse' && e.button !== 0) return;
+      const zone = e.target.closest('.sheet-grabber, .sheet-header, .tx-titlebar, .target-rest-grabber, .target-rest-head');
+      if (!zone) return;
+      if (e.target.closest('button, input, select, textarea, a, label')) return;
+      const sheet = zone.closest('.bottom-sheet, .target-rest-dialog');
+      if (!sheet) return;
+      const backdrop = sheet.closest('.modal-backdrop, .target-rest-modal');
+      if (!backdrop) return;
+      drag = { sheet, backdrop, startY: e.clientY, startT: performance.now(), dy: 0, pointerId: e.pointerId };
+      sheet.classList.add('sheet-dragging');
+      try { zone.setPointerCapture(e.pointerId); } catch (_) {}
+    }, { passive: true });
+    document.addEventListener('pointermove', e => {
+      if (!drag || e.pointerId !== drag.pointerId) return;
+      const dy = e.clientY - drag.startY;
+      drag.dy = dy;
+      const shown = dy > 0 ? dy : dy * 0.25;
+      drag.sheet.style.transform = `translateY(${shown}px)`;
+      if (dy > 8 && e.cancelable) e.preventDefault();
+    }, { passive: false });
+    const finish = e => {
+      if (!drag || e.pointerId !== drag.pointerId) return;
+      const { sheet, backdrop, dy, startT } = drag;
+      drag = null;
+      const velocity = dy / Math.max(1, performance.now() - startT);
+      sheet.classList.remove('sheet-dragging');
+      if (sheetDragShouldClose(dy, velocity)) {
+        if (document.activeElement && sheet.contains(document.activeElement)) document.activeElement.blur();
+        if (_reduceMotion) {
+          sheet.style.transform = '';
+          closeSheetByBackdropId(backdrop.id);
+        } else {
+          sheet.style.transition = 'transform .2s ease-in';
+          sheet.style.transform = 'translateY(105%)';
+          setTimeout(() => {
+            closeSheetByBackdropId(backdrop.id);
+            sheet.style.transition = '';
+            sheet.style.transform = '';
+          }, 200);
+        }
+      } else {
+        sheet.style.transition = _reduceMotion ? '' : 'transform .22s cubic-bezier(.2,.8,.2,1)';
+        sheet.style.transform = '';
+        setTimeout(() => { sheet.style.transition = ''; }, 240);
+      }
+    };
+    document.addEventListener('pointerup', finish, { passive: true });
+    document.addEventListener('pointercancel', finish, { passive: true });
+  }
+
+  function spawnSaveStars() {
+    if (_reduceMotion) return;
+    const btn = document.getElementById('submitTxBtn');
+    const r = btn ? btn.getBoundingClientRect() : null;
+    const x = r && r.width ? r.left + r.width / 2 : window.innerWidth / 2;
+    const y = r && r.height ? r.top : window.innerHeight - 120;
+    const host = document.createElement('div');
+    host.className = 'save-stars';
+    host.setAttribute('aria-hidden', 'true');
+    host.style.left = `${x}px`;
+    host.style.top = `${y}px`;
+    const offsets = [[-34, -30], [-18, -44], [0, -52], [18, -44], [34, -30], [-26, -16], [26, -16]];
+    offsets.forEach(([sx, sy], i) => {
+      const star = document.createElement('i');
+      star.textContent = '✦';
+      star.style.setProperty('--sx', `${sx}px`);
+      star.style.setProperty('--sy', `${sy}px`);
+      star.style.animationDelay = `${i * 28}ms`;
+      host.appendChild(star);
+    });
+    document.body.appendChild(host);
+    setTimeout(() => host.remove(), 1100);
+  }
+
+  function initV1817() {
+    initSheetDrag();
+    bindChartSwipe(document.getElementById('orderChartWrap'), 'ops');
+    bindChartSwipe(document.getElementById('compareChartWrap'), 'period');
+    bindChartSwipe(document.getElementById('categoryChartWrap'), 'period');
+    const search = document.getElementById('dtSearch');
+    if (search) {
+      search.addEventListener('keydown', e => { if (e.key === 'Enter') { recordDtSearch(); search.blur(); } });
+      search.addEventListener('blur', () => recordDtSearch());
+    }
+    renderDtSearchHistory();
+    renderBackupReminder();
+    let raf = 0;
+    const queueSticky = () => {
+      if (raf) return;
+      raf = requestAnimationFrame(() => { raf = 0; updateDtStickyDate(); });
+    };
+    window.addEventListener('scroll', queueSticky, { passive: true });
+    document.addEventListener('scroll', queueSticky, { passive: true, capture: true });
+    window.addEventListener('resize', queueSticky);
+  }
+  window.__v1817 = { fmtMoney, fmtNum, getDtSearchHistory, recordDtSearch, clearDtSearchHistory, backupReminderState, setBackupReminder, markBackupExported, renderBackupReminder, chartSwipeDelta, sheetDragShouldClose, closeSheetByBackdropId, updateDtStickyDate, spawnSaveStars };
+  initV1817();
 
   init();
 </script>
