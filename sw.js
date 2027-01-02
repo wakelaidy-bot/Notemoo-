@@ -1,6 +1,6 @@
 // 運轉帳本離線快取；API 請求不經過 Service Worker。
-// v18.17.0：使用者選定 11 項（切換動畫/卡片統一/黏性日期/下拉關閉/金額統一/圖表標籤平均線/星點/圖表滑月/搜尋歷史/備份提醒/上線光暈儲存星點）。
-const CACHE = 'driver-ledger-cache-v18-17-0';
+// v18.18.0：Google Drive 雲端備份（設定匯出區＋逾期提示直接備份）。
+const CACHE = 'driver-ledger-cache-v18-18-0';
 const CACHE_PREFIX = 'driver-ledger-cache-';
 const LEGACY_CACHE = 'ledger-v1';
 
