@@ -1533,6 +1533,9 @@
       box-shadow: inset 0 1px 0 rgba(255,255,255,0.04);
     }
     .backup-tile:active { transform: scale(.97); opacity: .88; }
+    .backup-tile-wide { grid-column: 1 / -1; }
+    .backup-tile:disabled { opacity: .55; cursor: wait; }
+    .cloud-backup-note { font-size: 11.5px; color: var(--text-muted); line-height: 1.5; font-variant-numeric: tabular-nums; }
     .bt-ico { font-size: 18px; line-height: 1; margin-bottom: 4px; }
     .bt-lab { font-size: 13.5px; font-weight: 700; }
     .bt-sub { font-size: 11px; color: var(--text-muted); font-weight: 500; }
@@ -4680,7 +4683,7 @@ body{background:radial-gradient(340px 240px at 88% -60px,rgba(242,193,78,.075),t
 .chart-annot .ca-max i{display:inline-block;width:7px;height:7px;border-radius:50%;background:#7DD3FC;vertical-align:middle;margin-right:5px}
 /* 7) 深色背景星點極淡裝飾（僅深色、pointer-events none、不影響捲動） */
 html[data-theme="dark"] body::before{content:'';position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.5;background-image:radial-gradient(1px 1px at 12% 8%,rgba(255,255,255,.20),transparent 60%),radial-gradient(1px 1px at 78% 5%,rgba(255,255,255,.14),transparent 60%),radial-gradient(1.2px 1.2px at 34% 16%,rgba(255,255,255,.12),transparent 60%),radial-gradient(1px 1px at 62% 22%,rgba(255,255,255,.16),transparent 60%),radial-gradient(1px 1px at 90% 30%,rgba(255,255,255,.10),transparent 60%),radial-gradient(1px 1px at 6% 38%,rgba(255,255,255,.10),transparent 60%),radial-gradient(1.2px 1.2px at 48% 44%,rgba(255,255,255,.09),transparent 60%),radial-gradient(1px 1px at 84% 56%,rgba(255,255,255,.10),transparent 60%),radial-gradient(1px 1px at 22% 64%,rgba(255,255,255,.08),transparent 60%),radial-gradient(1px 1px at 68% 78%,rgba(255,255,255,.08),transparent 60%),radial-gradient(1px 1px at 40% 90%,rgba(255,255,255,.07),transparent 60%)}
-header.app-header,.container,.tabbar{position:relative}
+header.app-header,.container{position:relative}
 header.app-header{z-index:20}.container{z-index:1}.tabbar{z-index:25}
 .backup-overdue-bar,.sync-fail-bar{position:relative;z-index:1}
 /* 8) 分析圖表左右滑切換月份提示 */
@@ -4707,6 +4710,11 @@ header.app-header{z-index:20}.container{z-index:1}.tabbar{z-index:25}
 .save-stars{display:none!important}
 .bottom-sheet{transition:none!important}
 }
+/* v18.18.0 底欄貼底：修正 tabbar 被 relative 覆蓋＋safe-area 疊加造成下方大片空白。
+   XS Max safe-area=34px 時底欄下方只留約 12px（Home 指示條間距），內容區留 96px 不被遮。 */
+.tabbar{position:fixed;left:0;right:0;bottom:0;padding:0 10px max(8px,calc(env(safe-area-inset-bottom,0px)*0.35))}
+body{padding-bottom:0}
+.container{padding-bottom:96px}
 </style>
 </head>
 <body data-tab="calendar">
@@ -4738,7 +4746,7 @@ header.app-header{z-index:20}.container{z-index:1}.tabbar{z-index:25}
 </header>
 
 <button type="button" class="sync-fail-bar" id="syncFailBar" hidden onclick="syncWithCloud(true)" aria-label="同步失敗，點此重試"><span class="sync-fail-dot"></span><span>同步失敗</span><span class="sf-reason" id="syncFailReason"></span><span class="sf-retry">重試 ›</span></button>
-<button type="button" class="backup-overdue-bar" id="backupOverdueBar" hidden onclick="openBackupExport()" aria-label="備份已逾期，點此前往匯出備份"><span aria-hidden="true">🗂️</span><span class="bo-txt" id="backupOverdueText">備份已逾期，建議匯出 JSON 備份</span><span class="bo-go">匯出 ›</span></button>
+<button type="button" class="backup-overdue-bar" id="backupOverdueBar" hidden onclick="backupToDrive()" aria-label="備份已逾期，點此直接備份到 Google Drive"><span aria-hidden="true">🗂️</span><span class="bo-txt" id="backupOverdueText">備份已逾期，建議匯出 JSON 備份</span><span class="bo-go">雲端備份 ›</span></button>
 <div class="container">
 
   <!-- 首頁：月行事曆 + 當日收支明細 -->
@@ -5082,7 +5090,7 @@ header.app-header{z-index:20}.container{z-index:1}.tabbar{z-index:25}
         <span class="set-chev">›</span>
       </button>
     </div>
-    <div class="app-version">運轉帳本 v18.17.0</div>
+    <div class="app-version">運轉帳本 v18.18.0</div>
     <div class="set-group-title">同步</div>
     <div class="set-card">
       <div class="set-sync-info" id="settingsSyncInfo">同步狀態讀取中…</div>
@@ -5100,7 +5108,7 @@ header.app-header{z-index:20}.container{z-index:1}.tabbar{z-index:25}
         <div class="backup-bar">
           <label class="set-row backup-remind-row" for="backupRemindSelect" style="border-radius:14px;margin-bottom:6px">
             <span class="set-ico" aria-hidden="true">⏰</span>
-            <span class="set-txt"><strong>備份提醒</strong><small>逾期未匯出 JSON 時在首頁提示</small></span>
+            <span class="set-txt"><strong>備份提醒</strong><small>逾期未備份（匯出或雲端）時在首頁提示</small></span>
             <select id="backupRemindSelect" aria-label="備份提醒間隔" onchange="setBackupReminder(this.value)">
               <option value="weekly">每週</option>
               <option value="monthly">每月</option>
@@ -5109,6 +5117,11 @@ header.app-header{z-index:20}.container{z-index:1}.tabbar{z-index:25}
           </label>
           <div class="backup-remind-note" id="backupRemindNote" aria-live="polite"></div>
           <div class="backup-grid">
+            <button type="button" class="backup-tile backup-tile-wide" id="cloudBackupBtn" onclick="backupToDrive()">
+              <span class="bt-ico" aria-hidden="true">☁️</span>
+              <span class="bt-lab">備份到 Google Drive</span>
+              <span class="bt-sub">完整 JSON 存到「運轉帳本備份」資料夾（保留最近 12 份）</span>
+            </button>
             <button type="button" class="backup-tile" id="backupExportJsonBtn" onclick="exportData('json')">
               <span class="bt-ico"><svg viewBox="0 0 24 24"><path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 20h16"/></svg></span>
               <span class="bt-lab">匯出 JSON</span>
@@ -5135,6 +5148,7 @@ header.app-header{z-index:20}.container{z-index:1}.tabbar{z-index:25}
               <span class="bt-sub">時段備份</span>
             </button>
           </div>
+          <div id="cloudBackupNote" class="cloud-backup-note" aria-live="polite"></div>
           <div id="shiftBackupHint" class="backup-hint"></div>
           <input type="file" id="importJsonInput" aria-label="選擇 JSON 備份檔" accept="application/json,.json" hidden onchange="handleImportJsonFile(event)" />
         </div>
@@ -10373,9 +10387,8 @@ header.app-header{z-index:20}.container{z-index:1}.tabbar{z-index:25}
     return true;
   }
 
-  function exportData(format) {
-    if (format === 'json') {
-      const payload = {
+  function buildJsonBackupPayload() {
+      return {
         exportedAt: new Date().toISOString(),
         version: 'v6',
         transactions: transactions.slice().sort((a,b)=>String(a.date).localeCompare(String(b.date))||transactionSortTimestamp(a)-transactionSortTimestamp(b)),
@@ -10392,6 +10405,10 @@ header.app-header{z-index:20}.container{z-index:1}.tabbar{z-index:25}
           defaultCategories: defaultCats || {}
         }
       };
+  }
+  function exportData(format) {
+    if (format === 'json') {
+      const payload = buildJsonBackupPayload();
       const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json;charset=utf-8;' });
       downloadBlob(blob, `運轉帳本備份_${formatDateYMD(new Date())}.json`);
       markBackupExported();
@@ -10415,6 +10432,62 @@ header.app-header{z-index:20}.container{z-index:1}.tabbar{z-index:25}
       const csvContent = '\uFEFF' + [headers.map(csvCell).join(','), ...rows].join('\r\n');
       const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
       downloadBlob(blob, `運轉帳本報表_${formatDateYMD(new Date())}.csv`);
+    }
+  }
+
+
+  let _cloudBackupBusy = false;
+  function cloudBackupErrorText(err) {
+    const msg = String((err && err.message) || err || '');
+    if (/不支援的操作|UNSUPPORTED/i.test(msg)) return '雲端備份失敗：目前部署的 Code.gs 還是舊版，不支援雲端備份。請把 v18.18.0 的 Code.gs 貼到 Apps Script 重新部署新版本後再試。';
+    if (/UNAUTHORIZED|存取碼/.test(msg)) return '雲端備份失敗：同步存取碼不正確。請確認設定裡的存取碼與 Apps Script 指令碼屬性 SYNC_ACCESS_KEY 相同。';
+    if (/DRIVE_PERMISSION|permission|authorization|授權|權限|DriveApp|scope/i.test(msg)) return '雲端備份失敗：Google Drive 權限尚未授權。請到 Apps Script 編輯器選函式「authorizeDriveBackup」按執行，允許 Drive 權限後再回來備份。';
+    if (/HTTP 40[13]/.test(msg)) return '雲端備份失敗：同步網址權限異常（' + msg + '）。請確認 Apps Script 部署存取權設定與存取碼。';
+    if (/HTTP 404/.test(msg)) return '雲端備份失敗：同步網址失效（HTTP 404）。請確認 Apps Script 部署仍存在。';
+    if (/AbortError|timeout|逾時/i.test(msg) || (err && err.name === 'AbortError')) return '雲端備份逾時：網路較慢或資料較大，請確認網路後再試一次；不確定是否已存入時，可先到 Drive「運轉帳本備份」資料夾確認。';
+    if (/Failed to fetch|NetworkError|network|離線/i.test(msg)) return '雲端備份失敗：目前離線或網路不穩，請恢復網路後再試。';
+    if (/格式不相容/.test(msg)) return '雲端備份失敗：後端回應格式不相容，請確認 Code.gs 已重新部署 v18.18.0。';
+    return '雲端備份失敗：' + (msg || '未知錯誤') + '。可先用「匯出 JSON」下載備份。';
+  }
+  async function backupToDrive() {
+    if (_cloudBackupBusy) return;
+    if (typeof navigator !== 'undefined' && navigator.onLine === false) { uiAlert(cloudBackupErrorText(new Error('離線'))); return; }
+    _cloudBackupBusy = true;
+    const btn = document.getElementById('cloudBackupBtn');
+    const note = document.getElementById('cloudBackupNote');
+    const lab = btn ? btn.querySelector('.bt-lab') : null;
+    const oldLab = lab ? lab.textContent : '';
+    if (btn) btn.disabled = true;
+    if (lab) lab.textContent = '備份到 Drive 中…';
+    if (note) note.textContent = '正在把完整 JSON 備份送到 Google Drive…';
+    try {
+      const content = JSON.stringify(buildJsonBackupPayload(), null, 2);
+      const res = await fetchWithTimeout(API_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify(withAccessKey({ action: 'backupToDrive', content }))
+      }, 90000);
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      let data;
+      try { data = await res.json(); } catch (_) { throw new Error('格式不相容'); }
+      if (!data || data.success === false) {
+        const e = new Error((data && (data.code ? data.code + ' ' : '') + (data.message || '')) || '雲端回應錯誤');
+        throw e;
+      }
+      markBackupExported();
+      const sizeKb = data.size ? Math.max(1, Math.round(data.size / 1024)) : Math.max(1, Math.round(content.length / 1024));
+      const when = data.createdAt ? new Date(data.createdAt).toLocaleString('zh-TW', { hour12: false }) : new Date().toLocaleString('zh-TW', { hour12: false });
+      const text = `☁️ 已備份到 Google Drive「${data.folderName || '運轉帳本備份'}」：${data.fileName || ''}（${sizeKb} KB，${when}）` + (data.trashed ? `，已清理 ${data.trashed} 份舊備份` : '');
+      if (note) note.textContent = text;
+      uiToast('已備份到 Google Drive', 'ok');
+    } catch (err) {
+      const text = cloudBackupErrorText(err);
+      if (note) note.textContent = text;
+      uiAlert(text);
+    } finally {
+      _cloudBackupBusy = false;
+      if (btn) btn.disabled = false;
+      if (lab) lab.textContent = oldLab || '備份到 Google Drive';
     }
   }
 
@@ -12217,9 +12290,9 @@ header.app-header{z-index:20}.container{z-index:1}.tabbar{z-index:25}
       note.textContent = st.mode === 'off'
         ? `提醒已關閉 · 上次匯出 JSON：${lastText}`
         : st.neverExported
-          ? '尚無匯出紀錄，建議先匯出一次 JSON 備份；之後依間隔提醒。'
+          ? '尚無備份紀錄，建議先備份到 Google Drive 或匯出一次 JSON；之後依間隔提醒。'
           : st.overdue
-            ? `⚠ 已逾期${st.daysOver ? ` ${st.daysOver} 天` : ''}未匯出備份（上次：${lastText}），建議現在匯出 JSON。`
+            ? `⚠ 已逾期${st.daysOver ? ` ${st.daysOver} 天` : ''}未匯出備份（上次：${lastText}），建議現在備份到 Google Drive 或匯出 JSON。`
             : `上次匯出 JSON：${lastText} · 下次提醒：${new Date(st.dueAt).toLocaleDateString('zh-TW')}`;
       note.classList.toggle('overdue', st.overdue);
     }
@@ -12230,8 +12303,8 @@ header.app-header{z-index:20}.container{z-index:1}.tabbar{z-index:25}
       bar.hidden = !show;
       if (show && barText) {
         barText.textContent = st.neverExported
-          ? '尚無備份匯出紀錄，建議匯出 JSON 備份'
-          : `備份已逾期${st.daysOver ? ` ${st.daysOver} 天` : ''}，建議匯出 JSON 備份`;
+          ? '尚無備份紀錄，點此直接備份到 Google Drive'
+          : `備份已逾期${st.daysOver ? ` ${st.daysOver} 天` : ''}，點此直接備份到 Google Drive`;
       }
     }
     return st;
