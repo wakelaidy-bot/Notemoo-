@@ -1,6 +1,6 @@
 // 運轉帳本離線快取；API 請求不經過 Service Worker。
-// v18.18.0：Google Drive 雲端備份（設定匯出區＋逾期提示直接備份）。
-const CACHE = 'driver-ledger-cache-v18-18-0';
+// v18.18.1：設定頁同步區簡化收折（Code.gs 不變）。
+const CACHE = 'driver-ledger-cache-v18-18-1';
 const CACHE_PREFIX = 'driver-ledger-cache-';
 const LEGACY_CACHE = 'ledger-v1';
 
