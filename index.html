@@ -4715,6 +4715,30 @@ header.app-header{z-index:20}.container{z-index:1}.tabbar{z-index:25}
 .tabbar{position:fixed;left:0;right:0;bottom:0;padding:0 10px max(8px,calc(env(safe-area-inset-bottom,0px)*0.35))}
 body{padding-bottom:0}
 .container{padding-bottom:96px}
+
+/* v18.18.1 設定頁簡化：同步預設一行狀態＋Drive 備份，進階收折 */
+#settingsView .sync-compact{padding:12px var(--card-pad-x) 12px}
+#settingsView .sync-status-line{display:flex;align-items:center;gap:8px;min-height:28px;font-size:14px;font-weight:800;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums}
+#settingsView .sync-status-line .ssl-dot{width:9px;height:9px;flex:none;border-radius:50%;background:var(--income,#30D158);box-shadow:0 0 0 3px color-mix(in srgb,var(--income,#30D158) 18%,transparent)}
+#settingsView .sync-status-line[data-state="warn"] .ssl-dot{background:#F2C14E;box-shadow:0 0 0 3px rgba(242,193,78,.18)}
+#settingsView .sync-status-line[data-state="error"] .ssl-dot{background:#FF453A;box-shadow:0 0 0 3px rgba(255,69,58,.18)}
+#settingsView .sync-status-line[data-state="busy"] .ssl-dot{background:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 18%,transparent)}
+#settingsView .sync-status-line .ssl-txt{min-width:0;overflow:hidden;text-overflow:ellipsis}
+#settingsView .sync-drive-btn{width:100%;margin-top:10px;text-align:left}
+#settingsView .cloud-backup-note{margin-top:8px}
+#settingsView .cloud-backup-note:empty{display:none}
+#settingsView .sync-advanced-toggle{border-top:.5px solid var(--border);min-height:52px}
+#settingsView .sync-advanced-toggle .set-txt strong{font-size:15px}
+#settingsView .sync-advanced-toggle .set-chev{transition:transform .25s var(--ease)}
+#settingsView .sync-advanced-toggle[aria-expanded="true"] .set-chev{transform:rotate(90deg)}
+#settingsView .sync-advanced-panel{border-top:.5px solid var(--border);background:color-mix(in srgb,var(--card-elevated) 45%,transparent)}
+#settingsView .sync-advanced-panel[hidden]{display:none!important}
+#settingsView .sync-advanced-panel .set-sync-info{padding-top:12px}
+#settingsView .sync-advanced-panel .backup-remind-row{border-bottom:.5px solid var(--border)}
+#settingsView .sync-advanced-panel .backup-remind-note{padding-top:8px}
+#settingsView .sync-url-row{cursor:default}
+#settingsView .sync-url-val{flex:none;max-width:42%;font-size:12px;color:var(--text-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums}
+@media (prefers-reduced-motion:reduce){#settingsView .sync-advanced-toggle .set-chev{transition:none}}
 </style>
 </head>
 <body data-tab="calendar">
@@ -5084,29 +5108,38 @@ body{padding-bottom:0}
         </select>
       </label>
       <div class="cutoff-axis" id="cutoffAxis" aria-hidden="true"></div>
+    </div>
+    <div class="set-group-title">同步與備份</div>
+    <div class="set-card" id="syncCard">
+      <div class="sync-compact">
+        <div class="sync-status-line" id="settingsSyncInfo" data-state="idle" aria-live="polite"><span class="ssl-dot" aria-hidden="true"></span><span class="ssl-txt">同步狀態讀取中…</span></div>
+            <button type="button" class="backup-tile backup-tile-wide sync-drive-btn" id="cloudBackupBtn" onclick="backupToDrive()">
+              <span class="bt-ico" aria-hidden="true">☁️</span>
+              <span class="bt-lab">備份到 Google Drive</span>
+              <span class="bt-sub">完整 JSON 存到「運轉帳本備份」資料夾（保留最近 12 份）</span>
+            </button>
+          <div id="cloudBackupNote" class="cloud-backup-note" aria-live="polite"></div>
+      </div>
+      <button type="button" class="set-row sync-advanced-toggle" id="syncAdvancedToggle" aria-expanded="false" aria-controls="syncAdvancedPanel" onclick="toggleSyncAdvanced()">
+        <span class="set-ico" aria-hidden="true">⚙️</span>
+        <span class="set-txt"><strong>同步進階設定</strong><small>紀錄、存取碼、還原與提醒</small></span>
+        <span class="set-chev" aria-hidden="true">›</span>
+      </button>
+      <div class="sync-advanced-panel" id="syncAdvancedPanel" hidden>
+        <div class="set-sync-info" id="settingsSyncDetail">同步狀態讀取中…</div>
+        <div class="sync-history" id="syncHistory">尚無同步紀錄</div>
+        <div class="set-sync-actions"><button type="button" class="btn-primary-x" onclick="syncWithCloud(true)">立即完整同步</button><button type="button" class="btn-ghost-x" onclick="restorePreSyncSnapshot()">還原同步前快照</button></div>
       <button type="button" class="set-row" onclick="configureSyncAccessKey()">
         <span class="set-ico">🔐</span>
-        <span class="set-txt"><strong>同步存取碼</strong><small id="accessKeyHint">⚠️ 未啟用存取碼：知道同步網址的人可讀寫你的帳本。點此依引導啟用。</small></span>
+        <span class="set-txt"><strong>同步存取碼</strong><small id="accessKeyHint">未啟用（選用保護）· 點此設定</small></span>
         <span class="set-chev">›</span>
       </button>
-    </div>
-    <div class="app-version">運轉帳本 v18.18.0</div>
-    <div class="set-group-title">同步</div>
-    <div class="set-card">
-      <div class="set-sync-info" id="settingsSyncInfo">同步狀態讀取中…</div>
-      <div class="sync-history" id="syncHistory">尚無同步紀錄</div>
-      <div class="set-sync-actions"><button type="button" class="btn-primary-x" onclick="syncWithCloud(true)">立即完整同步</button><button type="button" class="btn-ghost-x" onclick="restorePreSyncSnapshot()">還原同步前快照</button></div>
-    </div>
-    <!-- 資料管理 -->
-    <div class="set-group-title">資料與備份</div>
-    <div class="chart-card fold" id="backupCard">
-      <div class="fold-head" onclick="toggleFold('backupCard')">
-        <span class="fold-title">資料管理</span>
-        <span class="fold-right"><span class="fold-chev">›</span></span>
-      </div>
-      <div class="fold-body"><div class="fold-inner">
-        <div class="backup-bar">
-          <label class="set-row backup-remind-row" for="backupRemindSelect" style="border-radius:14px;margin-bottom:6px">
+        <div class="set-row sync-url-row">
+          <span class="set-ico" aria-hidden="true">🔗</span>
+          <span class="set-txt"><strong>同步網址</strong><small>Apps Script 部署網址（已設定）</small></span>
+          <span class="sync-url-val" id="syncUrlVal">script.google.com</span>
+        </div>
+          <label class="set-row backup-remind-row" for="backupRemindSelect">
             <span class="set-ico" aria-hidden="true">⏰</span>
             <span class="set-txt"><strong>備份提醒</strong><small>逾期未備份（匯出或雲端）時在首頁提示</small></span>
             <select id="backupRemindSelect" aria-label="備份提醒間隔" onchange="setBackupReminder(this.value)">
@@ -5116,12 +5149,18 @@ body{padding-bottom:0}
             </select>
           </label>
           <div class="backup-remind-note" id="backupRemindNote" aria-live="polite"></div>
+      </div>
+    </div>
+    <!-- 資料管理 -->
+    <div class="set-group-title">資料管理</div>
+    <div class="chart-card fold collapsed" id="backupCard">
+      <div class="fold-head" onclick="toggleFold('backupCard')">
+        <span class="fold-title">匯出／匯入／還原</span>
+        <span class="fold-right"><span class="fold-chev">›</span></span>
+      </div>
+      <div class="fold-body"><div class="fold-inner">
+        <div class="backup-bar">
           <div class="backup-grid">
-            <button type="button" class="backup-tile backup-tile-wide" id="cloudBackupBtn" onclick="backupToDrive()">
-              <span class="bt-ico" aria-hidden="true">☁️</span>
-              <span class="bt-lab">備份到 Google Drive</span>
-              <span class="bt-sub">完整 JSON 存到「運轉帳本備份」資料夾（保留最近 12 份）</span>
-            </button>
             <button type="button" class="backup-tile" id="backupExportJsonBtn" onclick="exportData('json')">
               <span class="bt-ico"><svg viewBox="0 0 24 24"><path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 20h16"/></svg></span>
               <span class="bt-lab">匯出 JSON</span>
@@ -5148,12 +5187,12 @@ body{padding-bottom:0}
               <span class="bt-sub">時段備份</span>
             </button>
           </div>
-          <div id="cloudBackupNote" class="cloud-backup-note" aria-live="polite"></div>
           <div id="shiftBackupHint" class="backup-hint"></div>
           <input type="file" id="importJsonInput" aria-label="選擇 JSON 備份檔" accept="application/json,.json" hidden onchange="handleImportJsonFile(event)" />
         </div>
       </div></div>
     </div>
+    <div class="app-version">運轉帳本 v18.18.1</div>
   </div>
 </div>
 
@@ -5676,7 +5715,7 @@ body{padding-bottom:0}
   // v18.14.2 同步存取碼：預設未啟用；使用者在設定填入後才隨請求送出，Code.gs 有設定才驗證。
   function getSyncAccessKey() { try { return String(localStorage.getItem('driver_access_key_v1') || '').trim(); } catch (_) { return ''; } }
   function withAccessKey(payload) { const k=getSyncAccessKey(); return k ? { ...payload, accessKey:k } : payload; }
-  function updateAccessKeyHint() { const el=document.getElementById('accessKeyHint'); if(el) el.textContent=getSyncAccessKey() ? '已設定存取碼（不顯示原碼）；需與 Apps Script 指令碼屬性 SYNC_ACCESS_KEY 相同' : '⚠️ 未啟用存取碼：知道同步網址的人可讀寫你的帳本。點此依引導啟用。'; }
+  function updateAccessKeyHint() { const el=document.getElementById('accessKeyHint'); if(el) el.textContent=getSyncAccessKey() ? '已設定（不顯示原碼）· 需與後端 SYNC_ACCESS_KEY 相同' : '⚠️ 未啟用（選用）· 知道同步網址的人可讀寫帳本，點此設定'; }
   async function configureSyncAccessKey() {
     const cur=getSyncAccessKey();
     const guide='啟用步驟：1) 在 Apps Script「專案設定→指令碼屬性」新增 SYNC_ACCESS_KEY（自訂一串密碼）2) 重新部署 Code.gs（新版本）3) 回到這裡輸入同一串存取碼。未啟用時，知道同步網址的人可讀寫你的帳本。';
@@ -6187,11 +6226,46 @@ body{padding-bottom:0}
   }
   function updateSettingsInfo() {
     const info = document.getElementById('settingsSyncInfo');
-    if (!info) return;
     const count = countPendingSyncItems();
-    info.textContent = `目前狀態：${_lastSyncState}\n待補傳：${count} 項\n最後成功同步：${formatLastSyncFull()}`;
+    if (info) {
+      const busy = _lastSyncState === '同步中...' || _lastSyncState === '上傳中...';
+      let line, state;
+      if (busy) { line = '🌙 同步中…'; state = 'busy'; }
+      else if (_syncFailReason && _lastSyncState !== '已同步') { line = '⚠ 同步失敗，點上方重試'; state = 'error'; }
+      else if (count > 0 || _lastSyncState === '待補傳') { line = `⏳ 待同步 ${count} 項`; state = 'warn'; }
+      else if (lastSyncedAt || lastSyncedClock) { line = `✓ 已同步 ${formatLastSyncDisplay()}`; state = 'ok'; }
+      else { line = '尚無成功同步記錄'; state = 'idle'; }
+      info.dataset.state = state;
+      const txt = info.querySelector('.ssl-txt');
+      if (txt) txt.textContent = line; else info.textContent = line;
+      info.title = `目前狀態：${_lastSyncState}；待補傳：${count} 項；最後成功同步：${formatLastSyncFull()}`;
+    }
+    const detail = document.getElementById('settingsSyncDetail');
+    if (detail) detail.textContent = `目前狀態：${_lastSyncState}\n待補傳：${count} 項\n最後成功同步：${formatLastSyncFull()}`;
     renderSyncHistory();
     renderBackupReminder();
+  }
+
+  // v18.18.1：同步進階設定收折（記住展開狀態）
+  const SYNC_ADVANCED_KEY = 'driver_settings_sync_advanced_v1';
+  function applySyncAdvanced(expanded) {
+    const panel = document.getElementById('syncAdvancedPanel');
+    const btn = document.getElementById('syncAdvancedToggle');
+    if (panel) panel.hidden = !expanded;
+    if (btn) btn.setAttribute('aria-expanded', expanded ? 'true' : 'false');
+  }
+  function toggleSyncAdvanced(force) {
+    const panel = document.getElementById('syncAdvancedPanel');
+    if (!panel) return;
+    const expanded = typeof force === 'boolean' ? force : panel.hidden;
+    applySyncAdvanced(expanded);
+    try { localStorage.setItem(SYNC_ADVANCED_KEY, expanded ? '1' : '0'); } catch (_) {}
+    if (expanded) updateSettingsInfo();
+  }
+  function initSyncAdvanced() {
+    let expanded = false;
+    try { expanded = localStorage.getItem(SYNC_ADVANCED_KEY) === '1'; } catch (_) {}
+    applySyncAdvanced(expanded);
   }
 
   function renderSyncMeta(stateText = '準備中') {
@@ -7120,6 +7194,7 @@ body{padding-bottom:0}
   function init() {
     initTheme();
     initShiftKpi();
+    initSyncAdvanced();
     try {
       sanitizeStoredData();
       ensureDefaultCategories();
